@@ -41,7 +41,7 @@ Pregunta solo lo que falte (revisa primero lo que el usuario ya dio). Guarda las
 | Fotos de producto/clase | Cuadradas ≥ 600 px, una por producto del menú (pedidos) o 1–2 de clase/servicio | Wikimedia Commons; anotar créditos en `public/<negocio>/CREDITOS.md` |
 | Capturas de Instagram | Perfil, historias destacadas y 9 fotos del feed, si se usa la escena de Instagram | Omitir la escena de Instagram y usar `entryPoints` |
 | Voz | Guion en `narracion.json`; ElevenLabs. Defaults: Sarah (femenina) o Eric (masculina) | — |
-| Música | `public/musica/sunset-groove.mp3` (no va en el repo; la tiene el usuario) | Pedirla al usuario |
+| Música | `public/musica/sunset-groove.mp3` (no va en el repo; la tiene el usuario. Se baja de Pixabay: *Chill House · Sunset Groove* de TurtleBeats, archivo `turtlebeats-chill-house-sunset-groove-251697.mp3`; buscar "sunset groove 251697") | Pedirla al usuario |
 
 ## Bases de las que partir (`npm run new -- <base> …`)
 
