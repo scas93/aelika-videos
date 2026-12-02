@@ -127,9 +127,11 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .filters select { width: auto; font-size: 14px; padding: 7px 10px; }
 .pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-.piece { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: grid; align-content: start; background: var(--surface); }
-.piece .media { background: var(--surface-sunken); aspect-ratio: 4 / 5; display: grid; place-items: center; color: var(--ink-subtle); font-size: 13px; text-align: center; padding: 0; }
-.piece .media img, .piece .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.piece { min-width: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; background: var(--surface); }
+/* todas las vistas previas miden lo mismo (4:5, como el feed): la imagen o el video llenan el marco sin estirarlo */
+.piece .media { position: relative; overflow: hidden; background: var(--surface-sunken); aspect-ratio: 4 / 5; display: grid; place-items: center; color: var(--ink-subtle); font-size: 13px; text-align: center; padding: 0; }
+.piece .media img, .piece .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: var(--surface-sunken); }
+.piece .body > b { overflow-wrap: anywhere; }
 .piece .body { padding: 12px; display: grid; gap: 8px; }
 .piece .body .name { font-size: 12px; }
 .pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; justify-self: start; }
@@ -617,13 +619,19 @@ function renderPieces() {
   if (!list.length) { $("pieces").replaceChildren(h("p", { class: "empty", text: pedidos.length ? "Ninguna pieza con esos filtros." : "Aquí aparecen tus piezas en cuanto guardes el primer pedido." })); return; }
   $("pieces").replaceChildren(...list.map(({ id, data: d }) => {
     const files = Array.isArray(d.archivos) ? d.archivos.filter((a) => a && typeof a.id === "string" && /^[0-9a-f]{32}$/.test(a.id)) : [];
-    const first = files[0];
     const isVideo = (a) => /video|mp4/.test(String(a.tipo)) || /\.mp4$/i.test(String(a.nombre));
-    const media = h("div", { class: "media" }, first ? (isVideo(first) ? h("video", { src: "/_blob/" + first.id, controls: true, playsinline: true, preload: "metadata" }) : h("img", { src: "/_blob/" + first.id, alt: String(d.gancho || "") }))
+    // vista previa: el video de feed (4:5) si existe, con la portada como imagen inicial; si no, el primer archivo
+    const videos = files.filter(isVideo);
+    const imgs = files.filter((a) => !isVideo(a));
+    const vid = videos.find((a) => /4x5/.test(String(a.nombre))) || videos[0];
+    const portada = imgs.find((a) => /portada/.test(String(a.nombre))) || (vid ? imgs[0] : null);
+    const first = vid || imgs[0];
+    const media = h("div", { class: "media" }, first ? (vid ? h("video", { src: "/_blob/" + vid.id, controls: true, playsinline: true, preload: "metadata", ...(portada ? { poster: "/_blob/" + portada.id } : {}) }) : h("img", { src: "/_blob/" + first.id, alt: String(d.gancho || "") }))
       : h("span", { text: d.estado === "en-produccion" ? "En producción…" : "Aún sin archivos" }));
     const estado = h("select", { "aria-label": "Estado", style: "width:auto;font-size:13px;padding:6px 8px", on: { change: (e) => db.collection("pedidos").doc(id).update({ estado: e.target.value }).catch(() => {}) } },
       Object.entries(ESTADOS).map(([k, v]) => h("option", { value: k, text: v, selected: d.estado === k })));
-    const btns = files.map((a) => h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Descargar " + String(a.nombre || "archivo"), on: { click: () => descargar(a) } }));
+    const etiqueta = (a) => { const n = String(a.nombre || ""); return isVideo(a) ? (/4x5/.test(n) ? "Video 4:5" : "Video 9:16") : /portada/.test(n) ? "Portada" : (/-(\d+)\.png$/i.exec(n) ? "Lámina " + /-(\d+)\.png$/i.exec(n)[1] : "Imagen"); };
+    const btns = files.map((a) => h("button", { type: "button", class: "btn btn-secondary btn-sm", title: "Descargar " + String(a.nombre || "archivo"), text: "↓ " + etiqueta(a), on: { click: () => descargar(a) } }));
     const copyCap = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Copiar caption", on: { click: async (e) => { try { await navigator.clipboard.writeText(String(d.caption || "")); e.target.textContent = "Caption copiado"; } catch { e.target.textContent = "No se pudo copiar"; } } } });
     const reuse = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Usar de base", on: { click: () => { try { S = { ...DEFAULT, ...JSON.parse(d.respuestas) }; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} } } });
     return h("article", { class: "piece" }, media, h("div", { class: "body" },
