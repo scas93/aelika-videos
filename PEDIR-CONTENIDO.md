@@ -6,7 +6,7 @@
 
 Usa la skill `contenido-instagram` (ficha `src/videos/marketing/TIPO.md`).
 
-**Pieza:** nombre-corto-de-la-pieza
+**Pieza:** `AAAAMMDD-formato-negocio-tema` (el estudio lo pone solo; a mano, sigue esa forma)
 **Formato:** reel 9:16 · post 4:5 · carrusel 4:5 (N láminas) · historia 9:16
 **Objetivo:** alcance / mensajes por WhatsApp / demos agendadas / registro
 **Audiencia:** giro y tipo de negocio

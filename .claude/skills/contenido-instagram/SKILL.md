@@ -19,6 +19,8 @@ description: Produce contenido de Instagram para la cuenta de Aelika — reels, 
 - Pregunta solo si algo contradice la ficha (p. ej. una función que Aelika no tiene) o falta un asset imprescindible.
 - Si el prompt menciona `pedidos/<id>`, ese pedido está guardado en el estudio: puedes leerlo con `ArtifactData`
   (`action: "get"`, `collection: "pedidos"`) y, al entregar, cambiar su `estado` a `enviado` o `publicado` si el usuario lo pide.
+- Usa el **nombre que trae el prompt** (`AAAAMMDD-formato-negocio-tema`); no inventes otro. Marca el pedido como
+  `en-produccion` en el estudio (`ArtifactData` `update` de `pedidos/<nombre>`, campo `estado`).
 - Crea `src/videos/marketing/<pieza>/brief.md` y **pega ahí el prompt original completo**, más tus decisiones.
 
 ## 2. Junta los assets
@@ -50,7 +52,11 @@ Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto 
 
 1. `npm run check -- <Id> --sheet` sin errores y revisa la hoja de cuadros (zonas seguras, texto legible, gancho).
 2. `npm run render -- <Id>` (agrega `--formats 9x16,4x5` si se pidió feed).
-3. Entrega con `SendUserFile` el MP4/PNG y el caption.
+3. Sube los archivos finales al estudio (https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy): `Artifact` publish con
+   `url` del estudio, `asset: true` y `file_path` (o `file_paths`). Luego `ArtifactData` `update` de `pedidos/<nombre>`:
+   `estado: "lista"`, `archivos: [{id, nombre, tipo}]` (id = los 32 caracteres del `/_blob/<id>` que devuelve la subida)
+   y `caption`. El usuario los descarga desde la sección Piezas.
+4. Entrega también con `SendUserFile` el MP4/PNG y el caption.
 
 ## 5. Al terminar (no lo saltes)
 

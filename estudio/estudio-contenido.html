@@ -3,8 +3,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: estudio de dos columnas (pedido a la izquierda, prompt en vivo a la derecha); una columna en celular. Tokens del sistema de diseño de Aelika. */
+/* Layout: preguntas guiadas a la izquierda, resumen y prompt fijos a la derecha, piezas guardadas abajo. Solo vista de día, tokens del sistema de diseño de Aelika. */
 :root {
+  color-scheme: light;
   --surface-page: #F6F6F9; --surface: #FFFFFF; --surface-sunken: #F1F1F6;
   --line: #E2E2EA; --line-strong: #C9C9D6;
   --ink: #0B0B14; --ink-body: #3A3A4A; --ink-muted: #4B4B5C; --ink-subtle: #6B6B7B;
@@ -14,385 +15,348 @@
   --accent-text: #6A3DF0; --blue-text: #1F4FD6; --violet-text: #5A2FD6; --pink-text: #B0215E;
   --blue-tint: #E8EFFF; --violet-tint: #EFE8FF; --pink-tint: #FFE6F0;
   --success: #15703F; --success-tint: #E3F6EC; --focus: #2F6BFF;
-  --shadow-card: 0 10px 24px rgba(11,11,20,.06);
   --font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --surface-page: #0E0E16; --surface: #171722; --surface-sunken: #21212E;
-  --line: #2C2C3B; --line-strong: #44445A;
-  --ink: #F3F3F8; --ink-body: #C9C9D6; --ink-muted: #A9A9BC; --ink-subtle: #8C8CA0;
-  --action: #F3F3F8; --on-action: #0B0B14; --on-inverse: #F3F3F8; --on-inverse-muted: #A9A9BC;
-  --blue: #6C95FF; --violet: #A58BFF; --pink: #FF8DBE;
-  --accent-text: #B39DFF; --blue-text: #8FB0FF; --violet-text: #C2B1FF; --pink-text: #FF9CC8;
-  --blue-tint: #1C2747; --violet-tint: #261F45; --pink-tint: #3A1A2A;
-  --success: #5BD69A; --success-tint: #163526; --focus: #6C95FF;
-  --shadow-card: 0 10px 24px rgba(0,0,0,.35); color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --surface-page: #0E0E16; --surface: #171722; --surface-sunken: #21212E;
-  --line: #2C2C3B; --line-strong: #44445A;
-  --ink: #F3F3F8; --ink-body: #C9C9D6; --ink-muted: #A9A9BC; --ink-subtle: #8C8CA0;
-  --action: #F3F3F8; --on-action: #0B0B14; --on-inverse: #F3F3F8; --on-inverse-muted: #A9A9BC;
-  --blue: #6C95FF; --violet: #A58BFF; --pink: #FF8DBE;
-  --accent-text: #B39DFF; --blue-text: #8FB0FF; --violet-text: #C2B1FF; --pink-text: #FF9CC8;
-  --blue-tint: #1C2747; --violet-tint: #261F45; --pink-tint: #3A1A2A;
-  --success: #5BD69A; --success-tint: #163526; --focus: #6C95FF;
-  --shadow-card: 0 10px 24px rgba(0,0,0,.35); color-scheme: dark; }
-
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { background: var(--surface-page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
-.wrap { max-width: 1240px; margin: 0 auto; }
-header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 24px 20px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 20px; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 24px 0; }
 .brand { display: flex; align-items: center; gap: 12px; }
-.top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.theme { display: flex; gap: 6px; }
-a { color: var(--accent-text); font-weight: 600; }
-.guia { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
 .mark { display: flex; }
 .mark i { width: 14px; height: 14px; border-radius: 50%; display: block; margin-left: -4px; mix-blend-mode: multiply; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mark i { mix-blend-mode: normal; } }
-:root[data-theme="dark"] .mark i { mix-blend-mode: normal; }
 .mark i:first-child { margin-left: 0; }
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
-h1 { font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; margin: 2px 0 0; text-wrap: balance; }
+h1 { font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; margin: 2px 0 0; }
 h2 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
-h3 { font-size: 14px; font-weight: 700; margin: 0; }
+h3 { font-size: 15px; font-weight: 700; margin: 0; }
 p { margin: 0; }
+a { color: var(--accent-text); font-weight: 600; }
 .muted { color: var(--ink-muted); }
 .subtle { color: var(--ink-subtle); font-size: 13px; }
 
-.grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .col { display: grid; gap: 16px; min-width: 0; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
-.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.step { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-sunken); color: var(--ink-muted); font-size: 12px; font-weight: 800; margin-right: 8px; }
 .sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
 @media (max-width: 900px) { .sticky { position: static; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 18px; min-width: 0; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
-/* formato */
-.formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.q { display: grid; gap: 10px; }
+.q + .q { border-top: 1px solid var(--line); padding-top: 18px; }
+.q-head { display: flex; gap: 10px; align-items: baseline; }
+.num { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--violet-tint); color: var(--violet-text); font-size: 12px; font-weight: 800; }
+.hint { font-size: 13px; color: var(--ink-subtle); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 9px 14px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; min-height: 40px; text-align: left; }
+.opt:hover { border-color: var(--ink-subtle); }
+.opt[aria-pressed="true"] { background: var(--action); color: var(--on-action); border-color: var(--action); }
+.opt small { font-weight: 500; opacity: .75; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.card-opt { border: 1px solid var(--line-strong); border-radius: 14px; padding: 12px 14px; background: var(--surface); font: inherit; color: var(--ink); cursor: pointer; text-align: left; display: grid; gap: 2px; }
+.card-opt b { font-size: 14px; }
+.card-opt span { font-size: 13px; color: var(--ink-muted); }
+.card-opt[aria-pressed="true"] { border-color: var(--violet); background: var(--violet-tint); box-shadow: inset 0 0 0 1px var(--violet); }
+.card-opt[aria-pressed="true"] span { color: var(--violet-text); }
+
+.formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 560px) { .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.fmt { position: relative; border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: var(--surface); cursor: pointer; display: grid; gap: 8px; justify-items: start; text-align: left; font: inherit; color: inherit; }
-.fmt:hover { border-color: var(--line-strong); }
+.fmt { border: 1px solid var(--line-strong); border-radius: 14px; padding: 12px; background: var(--surface); cursor: pointer; display: grid; gap: 6px; justify-items: start; font: inherit; color: inherit; text-align: left; }
 .fmt[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.fmt .shape { border: 2px solid currentColor; border-radius: 4px; color: var(--ink-subtle); }
-.fmt[aria-pressed="true"] .shape { color: var(--violet); background: var(--violet-tint); }
+.fmt .shape { border: 2px solid var(--ink-subtle); border-radius: 4px; }
+.fmt[aria-pressed="true"] .shape { border-color: var(--violet); background: var(--violet-tint); }
 .fmt b { font-size: 15px; }
-.fmt span { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.fmt span { font-size: 12px; color: var(--ink-muted); }
 
-/* campos */
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
-.full { grid-column: 1 / -1; }
-label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-muted); min-width: 0; }
-input[type=text], input[type=number], select, textarea {
-  font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
-textarea { resize: vertical; min-height: 64px; line-height: 1.45; }
+.yn { display: grid; gap: 8px; }
+.yn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: var(--surface-sunken); }
+.yn-row > span { font-weight: 600; font-size: 14px; flex: 1 1 220px; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px; }
+.seg button { font: inherit; font-size: 13px; font-weight: 700; border: 0; background: transparent; color: var(--ink-muted); padding: 6px 14px; border-radius: 999px; cursor: pointer; min-width: 48px; }
+.seg button[aria-pressed="true"] { background: var(--action); color: var(--on-action); }
+.sub-q { padding: 4px 0 0 12px; display: grid; gap: 8px; }
+
+input[type=text], select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 60px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 7px 12px; background: var(--surface); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--action); color: var(--on-action); border-color: var(--action); }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
 .btn-primary { background: var(--action); color: var(--on-action); }
 .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
 .btn-sm { min-height: 34px; padding: 0 14px; font-size: 13px; font-weight: 700; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn-ghost { background: transparent; color: var(--ink-muted); border: 0; padding: 0 8px; min-height: 34px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
-.btn-ghost:hover { color: var(--ink); }
-
-/* Claude */
-.claude-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: var(--violet-tint); border-radius: 16px; padding: 14px 16px; }
-.claude-bar p { color: var(--violet-text); font-weight: 600; font-size: 14px; flex: 1 1 240px; }
-.status { font-size: 13px; color: var(--ink-muted); }
-.status.err { color: var(--pink-text); }
-
-.hooks { display: grid; gap: 8px; }
-.hook { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
-.hook input { margin-top: 4px; accent-color: var(--violet); }
-.hook:has(input:checked) { border-color: var(--violet); background: var(--violet-tint); }
-
-.beats { display: grid; gap: 10px; }
-.beat { border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
-.beat .n { display: grid; gap: 6px; }
-.beat .n b { font-size: 12px; color: var(--ink-subtle); font-weight: 700; }
-.beat textarea { min-height: 54px; font-size: 14px; }
-.beat .meta { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; gap: 10px; }
-@media (max-width: 640px) { .beat { grid-template-columns: minmax(0, 1fr); } .beat .meta { grid-column: auto; grid-template-columns: minmax(0, 1fr); } }
-.tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
-.tag.ex { background: var(--pink-tint); color: var(--pink-text); }
 
 /* fotos */
-.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.photo { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: grid; background: var(--surface); }
-.photo .img { position: relative; aspect-ratio: 4 / 5; background: var(--surface-sunken); }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.photo { position: relative; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--surface-sunken); cursor: pointer; padding: 0; font: inherit; }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo .pick { position: absolute; top: 8px; left: 8px; }
-.photo .body { padding: 8px; display: grid; gap: 6px; }
-.photo textarea { min-height: 44px; font-size: 13px; padding: 6px 8px; border-radius: 8px; }
-.photo.sel { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-.drop { border: 1.5px dashed var(--line-strong); border-radius: 16px; padding: 18px; display: grid; gap: 8px; justify-items: center; text-align: center; color: var(--ink-muted); background: var(--surface-sunken); }
+.photo .badge { position: absolute; left: 8px; top: 8px; background: var(--surface); color: var(--ink); font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+.photo[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 3px var(--blue); }
+.photo[aria-pressed="true"] .badge { background: var(--blue); color: #fff; }
+.drop { border: 1.5px dashed var(--line-strong); border-radius: 14px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; color: var(--ink-muted); background: var(--surface-sunken); }
 .drop.over { border-color: var(--blue); background: var(--blue-tint); }
 
-.capgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 560px) { .capgrid { grid-template-columns: minmax(0, 1fr); } }
-.cap { border-radius: 16px; padding: 12px 14px; display: grid; gap: 4px; }
-.cap b { font-size: 14px; }
-.cap span { font-size: 13px; }
-.cap.c1 { background: var(--blue-tint); } .cap.c1 b { color: var(--blue-text); }
-.cap.c2 { background: var(--violet-tint); } .cap.c2 b { color: var(--violet-text); }
-.cap.c3 { background: var(--pink-tint); } .cap.c3 b { color: var(--pink-text); }
-.cap.c4 { background: var(--success-tint); } .cap.c4 b { color: var(--success); }
-.cap span { color: var(--ink-body); }
+/* resumen */
+.summary { display: grid; gap: 10px; }
+.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; font-size: 14px; }
+.kv dt { color: var(--ink-subtle); font-weight: 600; }
+.kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--surface-sunken); color: var(--ink-muted); }
+.tag.f { background: var(--blue-tint); color: var(--blue-text); }
+.tag.g { background: var(--violet-tint); color: var(--violet-text); }
+.tag.t { background: var(--pink-tint); color: var(--pink-text); }
+.name { font-family: var(--mono); font-size: 13px; background: var(--surface-sunken); padding: 6px 10px; border-radius: 8px; display: inline-block; overflow-wrap: anywhere; }
+.beats { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.beats li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; font-size: 14px; }
+.beats li b { color: var(--ink-subtle); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; }
 
-/* prompt */
 .prompt { background: var(--inverse); color: var(--on-inverse); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
 .prompt .eyebrow { color: var(--on-inverse-muted); }
-.prompt pre { margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 62vh; overflow: auto; color: var(--on-inverse); }
+.prompt pre { margin: 0; font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 40vh; overflow: auto; color: var(--on-inverse); }
 .prompt .btn-primary { background: #FFFFFF; color: #0B0B14; }
 .prompt .btn-secondary { background: transparent; color: var(--on-inverse); border-color: #44445A; }
-.prompt .status { color: var(--on-inverse-muted); }
-.count { font-variant-numeric: tabular-nums; }
+.prompt .status { color: var(--on-inverse-muted); font-size: 13px; }
+details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--on-inverse-muted); }
 
-.list { display: grid; gap: 8px; }
-.item { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; flex-wrap: wrap; }
-.item .t { display: grid; min-width: 0; flex: 1 1 200px; }
-.item .t b { overflow-wrap: anywhere; }
-.pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
-.pill.borrador { background: var(--blue-tint); color: var(--blue-text); }
-.pill.enviado { background: var(--violet-tint); color: var(--violet-text); }
-.pill.publicado { background: var(--success-tint); color: var(--success); }
-.empty { color: var(--ink-subtle); font-size: 14px; padding: 8px 0; }
-details > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
-@media (prefers-reduced-motion: no-preference) { .btn, .chip, .fmt { transition: background-color .15s, border-color .15s, color .15s; } }
+/* piezas */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters select { width: auto; font-size: 14px; padding: 7px 10px; }
+.pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.piece { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: grid; align-content: start; background: var(--surface); }
+.piece .media { background: var(--surface-sunken); aspect-ratio: 4 / 5; display: grid; place-items: center; color: var(--ink-subtle); font-size: 13px; text-align: center; padding: 0; }
+.piece .media img, .piece .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.piece .body { padding: 12px; display: grid; gap: 8px; }
+.piece .body .name { font-size: 12px; }
+.pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; justify-self: start; }
+.pill.pedido { background: var(--blue-tint); color: var(--blue-text); }
+.pill.en-produccion { background: var(--violet-tint); color: var(--violet-text); }
+.pill.lista { background: var(--pink-tint); color: var(--pink-text); }
+.pill.publicada { background: var(--success-tint); color: var(--success); }
+.empty { color: var(--ink-subtle); font-size: 14px; }
+.status { font-size: 13px; color: var(--ink-muted); }
+@media (prefers-reduced-motion: no-preference) { .opt, .card-opt, .fmt, .btn { transition: background-color .15s, border-color .15s, color .15s; } }
 </style>
 
 <div class="wrap">
   <header class="top">
     <div class="brand">
       <div class="mark" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--violet)"></i><i style="background:var(--pink)"></i></div>
-      <div>
-        <div class="eyebrow">Instagram de Aelika</div>
-        <h1>Estudio de contenido</h1>
-      </div>
+      <div><div class="eyebrow">Instagram de Aelika</div><h1>Estudio de contenido</h1></div>
     </div>
-    <div class="top-right">
-      <p class="muted" style="max-width:520px">Arma el pedido aquí, pide propuestas a Claude y copia el prompt. Pégalo en una sesión de Claude Code de <b>aelika-videos</b> y ahí se produce con Remotion, ElevenLabs y Gemini, siguiendo la guía <a href="https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK" target="_blank" rel="noopener">Aelika Redes</a>.</p>
-      <div class="theme" role="group" aria-label="Vista">
-        <button type="button" class="chip" id="th-light" aria-pressed="true">Día</button>
-        <button type="button" class="chip" id="th-dark" aria-pressed="false">Noche</button>
-      </div>
-    </div>
+    <p class="muted" style="max-width:560px">Contesta las preguntas y el estudio arma el pedido: nombre, gancho, guion, caption y audio, con la guía <a href="https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK" target="_blank" rel="noopener">Aelika Redes</a>. Luego copia el prompt y pégalo en una sesión de <b>aelika-videos</b>.</p>
   </header>
 
   <div class="grid">
-    <div class="col">
-
-      <section class="panel" aria-labelledby="h-formato">
-        <div class="panel-head"><h2 id="h-formato"><span class="step">1</span>Formato</h2><span class="subtle" id="fmt-spec"></span></div>
-        <div class="formats" id="formats"></div>
-        <div class="fields">
-          <label class="f" id="lbl-dur">Duración (s)<input type="number" id="duracion" min="5" max="90" step="1"></label>
-          <label class="f" id="lbl-lam">Láminas<input type="number" id="laminas" min="2" max="20" step="1"></label>
-          <label class="f">Nombre de la pieza<input type="text" id="pieza" placeholder="p. ej. reel-pedidos-sin-fila"></label>
-          <label class="f" style="align-self:end"><span class="row"><input type="checkbox" id="feed45"> También en 4:5 para el feed</span></label>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="h-brief">
-        <div class="panel-head"><h2 id="h-brief"><span class="step">2</span>Qué queremos decir</h2></div>
-        <div class="fields">
-          <label class="f full">Tipo de pieza<select id="tipo"></select></label>
-          <label class="f">Objetivo<select id="objetivo"></select></label>
-          <label class="f">Audiencia<select id="audiencia"></select></label>
-          <label class="f full">Mensaje principal (un solo beneficio)<input type="text" id="mensaje"></label>
-          <label class="f full">Llamada a la acción<input type="text" id="cta"></label>
-          <label class="f full">Ideas o contexto para Claude (opcional)<textarea id="ideas" placeholder="Una anécdota, una temporada, una función nueva, un estilo que te gustó…"></textarea></label>
-          <label class="f full">No decir / no mostrar<input type="text" id="nodecir" placeholder="p. ej. precios de Aelika, nombres de clientes reales"></label>
-        </div>
-        <div class="claude-bar">
-          <p id="claude-msg">Claude propone ganchos, guion, prompts de imagen, música y caption con la voz de Aelika.</p>
-          <div class="row">
-            <span class="status" id="claude-status" role="status"></span>
-            <button class="btn btn-primary" id="btn-proponer" type="button">Proponer con Claude</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="h-guion">
-        <div class="panel-head">
-          <h2 id="h-guion"><span class="step">3</span><span id="guion-title">Gancho y guion</span></h2>
-          <span class="tag ex" id="ejemplo-tag">Ejemplo: cámbialo o pide una propuesta</span>
-        </div>
-        <div>
-          <h3 style="margin-bottom:8px">Gancho (0–3 s o lámina 1)</h3>
-          <div class="hooks" id="hooks"></div>
-        </div>
-        <div class="beats" id="beats"></div>
-        <div class="row"><button class="btn btn-secondary btn-sm" type="button" id="add-beat">Agregar escena</button></div>
-      </section>
-
-      <section class="panel" aria-labelledby="h-visual">
-        <div class="panel-head"><h2 id="h-visual"><span class="step">4</span>Visuales</h2><span class="subtle" id="fotos-count"></span></div>
+    <section class="panel" aria-label="Preguntas">
+      <div class="q">
+        <div class="q-head"><span class="num">1</span><h3>¿Qué vamos a hacer?</h3></div>
+        <div class="formats" id="q-formato"></div>
+        <div class="opts" id="q-largo"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">2</span><h3>¿De qué trata?</h3></div>
+        <p class="hint">Elige lo que Aelika le resuelve al negocio. De aquí salen el mensaje, el gancho y el guion.</p>
+        <div class="cards" id="q-tema"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">3</span><h3>¿Para qué tipo de negocio?</h3></div>
+        <div class="opts" id="q-giro"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">4</span><h3>¿Cómo lo contamos?</h3></div>
+        <div class="cards" id="q-estilo"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">5</span><h3>¿Con cuál gancho abrimos?</h3></div>
+        <p class="hint">Sugerencias según el tema y el negocio. Es lo primero que se lee.</p>
+        <div class="cards" id="q-gancho"></div>
+        <input type="text" id="gancho-propio" placeholder="O escribe el tuyo" aria-label="Gancho propio">
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">6</span><h3>¿Qué debe hacer quien lo ve?</h3></div>
+        <div class="opts" id="q-cta"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">7</span><h3>Preguntas rápidas</h3></div>
+        <div class="yn" id="q-yn"></div>
+      </div>
+      <div class="q" id="q-fotos-wrap">
+        <div class="q-head"><span class="num">8</span><h3>¿Cuáles fotos usamos?</h3></div>
         <div class="drop" id="drop">
-          <b>Sube tus fotos</b>
-          <span class="subtle">Arrástralas aquí o elígelas. Se guardan en este estudio y la sesión las descarga por su id.</span>
-          <label class="btn btn-secondary btn-sm" style="cursor:pointer">Elegir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>
+          <span>Arrastra fotos aquí o elígelas. Quedan guardadas para otros pedidos.</span>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer">Subir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>
           <span class="status" id="upload-status" role="status"></span>
         </div>
         <div class="photos" id="photos"></div>
-        <div>
-          <h3 style="margin-bottom:8px">Imágenes a generar con Gemini</h3>
-          <div class="list" id="gemini"></div>
-          <div class="row" style="margin-top:8px"><button class="btn btn-secondary btn-sm" type="button" id="add-gem">Agregar imagen</button></div>
-        </div>
-        <div>
-          <h3 style="margin-bottom:8px">Escenas de la app (de las demos)</h3>
-          <div class="row" id="escenas"></div>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="h-audio">
-        <div class="panel-head"><h2 id="h-audio"><span class="step">5</span>Audio y caption</h2></div>
-        <div class="fields">
-          <label class="f">Voz (ElevenLabs)<select id="voz"></select></label>
-          <label class="f">Velocidad<input type="number" id="velocidad" min="0.7" max="1.2" step="0.05"></label>
-          <label class="f">Música<select id="musica"></select></label>
-          <label class="f" id="lbl-mprompt">Prompt de música<input type="text" id="musicaPrompt"></label>
-          <label class="f full">Efectos de sonido<input type="text" id="efectos" placeholder="p. ej. notificación de WhatsApp al llegar el pedido"></label>
-          <label class="f full">Caption<textarea id="caption" rows="4"></textarea></label>
-          <label class="f full">Hashtags (máx. 5)<input type="text" id="hashtags"></label>
-        </div>
-      </section>
-
-      <section class="panel" aria-labelledby="h-caps">
-        <div class="panel-head"><h2 id="h-caps">Con qué se produce</h2><span class="subtle">Lo hace la sesión de Claude Code</span></div>
-        <div class="capgrid">
-          <div class="cap c1"><b>Remotion</b><span>Reels e historias en MP4, posts y carruseles en PNG, con escenas de las demos y la marca.</span></div>
-          <div class="cap c2"><b>ElevenLabs</b><span>Narración con voces mexicanas, música instrumental a la medida y efectos de sonido.</span></div>
-          <div class="cap c3"><b>Gemini</b><span>Fondos, ambientes y ediciones de tus fotos. Sin texto ni pantallas de la app.</span></div>
-          <div class="cap c4"><b>Tus fotos</b><span>Las reales mandan sobre las generadas. Súbelas aquí y quedan guardadas.</span></div>
-        </div>
-        <div class="guia">
-          <span class="subtle">Las propuestas de Claude y la producción siguen la guía de diseño de redes: voz, ganchos, fotografía, movimiento y sonido.</span>
-          <a href="https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK" target="_blank" rel="noopener">Abrir Aelika Redes</a>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
     <div class="col sticky">
-      <section class="prompt" aria-labelledby="h-prompt">
-        <div class="panel-head">
-          <div><div class="eyebrow">Para pegar en la sesión</div><h2 id="h-prompt" style="color:var(--on-inverse)">Prompt</h2></div>
-          <span class="status count" id="prompt-count"></span>
+      <section class="panel" aria-labelledby="h-res">
+        <div class="panel-head"><h2 id="h-res">Así queda</h2><span class="tags" id="res-tags"></span></div>
+        <div class="summary">
+          <dl class="kv" style="margin:0">
+            <dt>Nombre</dt><dd><span class="name" id="res-nombre"></span></dd>
+            <dt>Gancho</dt><dd id="res-gancho"></dd>
+            <dt>Mensaje</dt><dd id="res-mensaje"></dd>
+            <dt>Llamada</dt><dd id="res-cta"></dd>
+            <dt id="res-voz-dt">Audio</dt><dd id="res-audio"></dd>
+          </dl>
+          <div><h3 style="font-size:13px;color:var(--ink-subtle);margin-bottom:6px" id="res-guion-t">Guion sugerido</h3><ul class="beats" id="res-guion"></ul></div>
         </div>
-        <pre id="prompt-out" tabindex="0"></pre>
+      </section>
+      <section class="prompt" aria-labelledby="h-prompt">
+        <div><div class="eyebrow">Para pegar en la sesión</div><h2 id="h-prompt" style="color:var(--on-inverse)">Prompt listo</h2></div>
         <div class="row">
-          <button class="btn btn-primary" type="button" id="btn-copy">Copiar prompt</button>
-          <button class="btn btn-secondary btn-sm" type="button" id="btn-save">Guardar pedido</button>
-          <button class="btn btn-secondary btn-sm" type="button" id="btn-dl">Descargar .md</button>
+          <button class="btn btn-primary" type="button" id="btn-go">Guardar y copiar prompt</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="btn-copy">Solo copiar</button>
         </div>
         <span class="status" id="copy-status" role="status"></span>
-      </section>
-
-      <section class="panel" aria-labelledby="h-pedidos">
-        <div class="panel-head"><h2 id="h-pedidos">Pedidos guardados</h2><span class="subtle" id="db-status"></span></div>
-        <div class="list" id="pedidos"><p class="empty">Aquí aparecen los pedidos que guardes, para retomarlos o marcar cuáles ya se publicaron.</p></div>
-        <div class="row"><button class="btn-ghost" type="button" id="btn-new">Empezar un pedido nuevo</button></div>
+        <details><summary>Ver el prompt</summary><pre id="prompt-out" tabindex="0" style="margin-top:10px"></pre></details>
       </section>
     </div>
   </div>
+
+  <section class="panel" aria-labelledby="h-piezas">
+    <div class="panel-head">
+      <div><h2 id="h-piezas">Piezas</h2><p class="subtle">Cada pedido guardado. La sesión sube aquí el video o las imágenes terminadas para que las descargues y publiques.</p></div>
+      <div class="filters">
+        <select id="f-formato" aria-label="Filtrar por formato"></select>
+        <select id="f-giro" aria-label="Filtrar por negocio"></select>
+        <select id="f-tema" aria-label="Filtrar por tema"></select>
+        <select id="f-estado" aria-label="Filtrar por estado"></select>
+      </div>
+    </div>
+    <div class="pieces" id="pieces"><p class="empty">Aquí aparecen tus piezas en cuanto guardes el primer pedido.</p></div>
+    <span class="status" id="db-status" role="status"></span>
+  </section>
 </div>
 
 <script>
 (() => {
 "use strict";
 const ARTIFACT_URL = "https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy";
-
-const FORMATS = {
-  reel:     { name: "Reel", ratio: "9:16", size: "1080×1920", w: 18, h: 32, video: true,  spec: "1080×1920 · 15–30 s · gancho en 0–3 s" },
-  post:     { name: "Post", ratio: "4:5", size: "1080×1350", w: 24, h: 30, video: false, spec: "1080×1350 · una imagen" },
-  carrusel: { name: "Carrusel", ratio: "4:5", size: "1080×1350", w: 24, h: 30, video: false, spec: "1080×1350 · 3–10 láminas" },
-  historia: { name: "Historia", ratio: "9:16", size: "1080×1920", w: 18, h: 32, video: true,  spec: "1080×1920 · 5–15 s por pantalla" },
-};
-const OBJETIVOS = ["Mensajes por WhatsApp", "Demos agendadas", "Alcance (que nos conozcan)", "Visitas a aelika.com", "Registro"];
-const AUDIENCIAS = ["Todos los giros", "Retail: tiendas y panaderías", "Cafeterías y restaurantes", "Gimnasios y estudios", "Salones de belleza", "Venta B2B / mayoreo"];
-const VOCES = [
-  ["qRUgOhnxGASxirG4fKjv", "David C · storytelling viral (MX)"],
-  ["m7yTemJqdIqrcNleANfX", "Ana María · calmada, profesional (MX)"],
-  ["twZzvyYIl5ntDHC1Vatv", "Angélica · locutora comercial (MX)"],
-  ["FIhWHKTvfI9sX1beLEJ8", "Diana Sánchez (MX)"],
-  ["LnGOA2SxH2fX1e1iNzEp", "Carlos Corella · grave, fuerte (MX)"],
-  ["z365btkMkbqu8wJGFTrh", "Abel Quiñonez (MX)"],
-  ["iDEmt5MnqUotdwCIVplo", "Enrique Mondragón (MX)"],
-  ["htFfPSZGJwjBv1CL0aMD", "Antonio · conversacional (latino)"],
-  ["cjVigY5qzO86Huf0OWal", "Eric · la de las demos"],
-  ["EXAVITQu4vr4xnSDxMaL", "Sarah · la de las demos"],
-  ["", "Sin voz (solo texto en pantalla)"],
-];
-const MUSICAS = [
-  ["elevenlabs", "Generar con ElevenLabs Music"],
-  ["biblioteca", "Biblioteca: Sunset Groove"],
-  ["pixabay", "Buscar en Pixabay Music"],
-  ["tendencia", "Sin música: audio en tendencia en Instagram"],
-  ["ninguna", "Sin música"],
-];
-const ESCENAS = ["Entrada desde Instagram/Maps/QR", "Chat de WhatsApp con el bot", "Storefront de pedidos", "Storefront de citas", "Storefront de clases", "Pago con Apple Pay o tarjeta", "Panel del negocio en teléfono", "Pedidos en el iPad del local", "Comanda impresa", "Logo y outro de Aelika"];
-const FUENTES = ["Foto subida", "Escena de la app", "Gemini", "Solo texto"];
 const GUIA_URL = "https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK";
-const TIPOS = [
-  ["gancho", "Gancho: problema del dueño → Aelika lo resuelve"],
-  ["explicativo", "Explicativo: cómo funciona, paso a paso"],
-  ["anuncio", "Anuncio o promo"],
-];
-/* Elenco de voces de la guía Aelika Redes (sección Sonido) */
-function vozSugerida() {
-  if (S.formato === "historia") return "htFfPSZGJwjBv1CL0aMD";
-  return { gancho: "qRUgOhnxGASxirG4fKjv", explicativo: "m7yTemJqdIqrcNleANfX", anuncio: "twZzvyYIl5ntDHC1Vatv" }[S.tipo] || "qRUgOhnxGASxirG4fKjv";
-}
-/* Resumen de la guía Aelika Redes para que Claude proponga con sus reglas */
-const GUIA = `GUÍA AELIKA REDES (síguela):
-- Principios: se gana en 3 s (el gancho escrito desde el primer cuadro, el logo nunca abre); un mensaje por pieza; se entiende sin sonido; fotos reales primero.
-- Texto en pantalla: 8 palabras o menos por cuadro o lámina; una sola frase resaltada por titular.
-- Fórmulas de gancho: pregunta con el dolor del dueño ("¿Contestas WhatsApp mientras cobras?"); antes/ahora ("Antes: 12 mensajes por pedido. Ahora: uno."); "Así se ve…" ("Así se ve una cafetería sin fila."); el cliente habla ("¿Me lo apartas para las 6?"); contraste ("Tus clientes ya están en WhatsApp. Tu caja, no."). Nombra el problema, no la función.
-- Cifras: solo como ejemplo ("Imagina 40 pedidos antes de abrir"), nunca como resultado real.
-- Caption: primera línea ≤125 caracteres con el gancho; 1–3 líneas de beneficio; CTA con verbo al final ("Escríbenos por WhatsApp", "Pide una demo"); emojis: ninguno o uno al final, nunca viñetas; hasta 5 hashtags específicos del giro e incluye #aelika.
-- Plantillas: REEL = 0–3 s gancho sobre foto real o el problema; 3–8 s problema (opcional en 15 s); luego Aelika lo resuelve con mockup de teléfono y escenas de las demos (2–3 pasos, un subtítulo por paso); últimos 2.5 s cierre con logo, frase de marca y CTA. Un plano nuevo cada 1.5–3 s. CARRUSEL = lámina 1 gancho (o un dato grande) con flecha de deslizar; intermedias una idea cada una ("Paso 1 de 3", titular, cuerpo ≤20 palabras, visual); última CTA sobre tinta con sello. POST = titular ≤8 palabras + un visual protagonista. HISTORIA = 1–3 pantallas: pregunta o dato grande, opcional cómo se ve en Aelika, última con CTA ("Responde DEMO" o enlace).
-- Narración: ~2.5 palabras por segundo; números escritos como se dicen ("ocho de la mañana"); una voz por pieza.
-- Fotos con Gemini (prompt en español): "Fotografía realista de [quién y qué hace] en [negocio] pequeño en México, [luz natural del momento], [encuadre vertical], espacio libre [arriba/abajo] para texto. Estilo documental, lente de 35 mm, poca profundidad de campo, colores cálidos y neutros, ligeramente desaturado. Sin texto, sin letreros, sin logotipos, sin pantallas legibles." Nunca la app de Aelika.
-- Música: instrumental, lo-fi house / acoustic pop / soft funk, 100–120 BPM, cálida, sin voces, con ritmo desde el primer segundo. Prompt: "Instrumental [estilo], [BPM] BPM, [instrumentos], upbeat but relaxed, warm and friendly mood, no vocals, steady groove from the first second, clean ending."
-- Efectos (máx. 3–4, ligados a una acción): notificación al llegar un mensaje o pedido, "ding" de pago confirmado, whoosh suave en un cambio importante, toque en pantalla, comanda impresa.
-- Voces: reels con gancho = David C; explicativos = Ana María; anuncios = Angélica; historias = Antonio; continuidad con demos = Eric o Sarah.`;
 
-const EXAMPLE = {
-  formato: "reel", tipo: "gancho", vozManual: false, duracion: 20, laminas: 5, pieza: "reel-pedidos-sin-fila", feed45: true,
-  objetivo: OBJETIVOS[0], audiencia: AUDIENCIAS[2],
-  mensaje: "Tus clientes piden y pagan desde WhatsApp antes de llegar: sin fila.",
-  cta: "Escríbenos por WhatsApp y pruébalo en tu negocio.",
-  ideas: "", nodecir: "Precios de Aelika. Funciones que no existen.",
-  ganchos: ["¿Tu fila de las 8 am espanta clientes?", "Tus clientes ya están en WhatsApp. Tu caja, no.", "Así se ve una cafetería sin fila."],
-  gancho: 0,
-  guion: [
-    { t: "0–3 s", pantalla: "¿Tu fila de las 8 am espanta clientes?", narracion: "¿Tu fila de las ocho espanta clientes?", visual: "Foto de la barra llena, zoom lento", fuente: "Foto subida" },
-    { t: "3–10 s", pantalla: "Piden por WhatsApp", narracion: "Con Aelika, tus clientes piden desde WhatsApp antes de llegar.", visual: "Chat con el bot y menú del storefront", fuente: "Escena de la app" },
-    { t: "10–16 s", pantalla: "Pagan y pasan a recoger", narracion: "Pagan con Apple Pay y solo pasan por su café.", visual: "Pago y pedido en el iPad del local", fuente: "Escena de la app" },
-    { t: "16–20 s", pantalla: "Pruébalo en tu negocio", narracion: "Escríbenos y pruébalo esta semana.", visual: "Outro de Aelika con contacto", fuente: "Escena de la app" },
-  ],
-  fotos: [], fotoUso: {},
-  gemini: [{ prompt: "Barra de una cafetería mexicana pequeña por la mañana, luz natural cálida, clientes esperando, sin texto ni logotipos, foto realista", uso: "Respaldo de la escena 1 si no hay foto propia", aspecto: "9:16" }],
-  escenas: ["Chat de WhatsApp con el bot", "Pago con Apple Pay o tarjeta", "Pedidos en el iPad del local", "Logo y outro de Aelika"],
-  voz: "qRUgOhnxGASxirG4fKjv", velocidad: 1.05,
-  musica: "elevenlabs", musicaPrompt: "Instrumental lo-fi house, 110 BPM, clean guitar, soft percussion, warm keys, upbeat but relaxed, warm and friendly mood, no vocals, steady groove from the first second, clean ending.",
-  efectos: "Notificación de WhatsApp al llegar el pedido; 'ding' al pagar",
-  caption: "Tu fila de la mañana no tiene que ser así.\nCon Aelika tus clientes piden y pagan desde WhatsApp antes de llegar, y solo pasan por su café.\nEscríbenos y pruébalo en tu negocio.",
-  hashtags: "#cafeteria #emprendedoresmx #whatsappbusiness #negociolocal #aelika",
-  ejemplo: true,
+/* ================= Biblioteca de contenido (guía Aelika Redes) ================= */
+const FORMATOS = {
+  reel:     { name: "Reel", ratio: "9:16", size: "1080×1920", w: 18, h: 32, video: true,  abbr: "reel" },
+  carrusel: { name: "Carrusel", ratio: "4:5", size: "1080×1350", w: 24, h: 30, video: false, abbr: "carrusel" },
+  post:     { name: "Post", ratio: "4:5", size: "1080×1350", w: 24, h: 30, video: false, abbr: "post" },
+  historia: { name: "Historia", ratio: "9:16", size: "1080×1920", w: 18, h: 32, video: true,  abbr: "historia" },
 };
+const GIROS = {
+  todos:       { name: "Todos los negocios", negocio: "negocio", clientes: "clientes", tags: ["#emprendedoresmx", "#negociolocal"], foto: "Dueño de un negocio pequeño atendiendo a un cliente en el mostrador" },
+  cafeterias:  { name: "Cafeterías", negocio: "cafetería", clientes: "clientes", tags: ["#cafeteria", "#cafemexicano"], foto: "Barista entregando un café en vaso de papel sobre la barra, cliente con el teléfono en la mano de espaldas" },
+  panaderias:  { name: "Panaderías", negocio: "panadería", clientes: "clientes", tags: ["#panaderia", "#panmexicano"], foto: "Panadera acomodando conchas y cuernitos en charolas de una vitrina de madera" },
+  restaurantes:{ name: "Restaurantes", negocio: "restaurante", clientes: "comensales", tags: ["#restaurante", "#comidamexicana"], foto: "Cocinero entregando un plato por la ventanilla de una cocina pequeña" },
+  tiendas:     { name: "Tiendas", negocio: "tienda", clientes: "clientes", tags: ["#tiendalocal", "#compralocal"], foto: "Dueña de una tienda de barrio empacando un pedido en bolsa de papel sobre el mostrador" },
+  gimnasios:   { name: "Gimnasios y estudios", negocio: "estudio", clientes: "alumnos", tags: ["#gimnasio", "#fitnessmexico"], foto: "Instructora ajustando la postura de una alumna en un estudio pequeño con piso de madera" },
+  salones:     { name: "Salones de belleza", negocio: "salón", clientes: "clientas", tags: ["#salondebelleza", "#estilista"], foto: "Estilista cortando el cabello de una clienta frente al espejo, sin reflejos de texto" },
+  b2b:         { name: "Mayoreo / B2B", negocio: "negocio", clientes: "clientes", tags: ["#mayoreo", "#distribuidores"], foto: "Encargado revisando cajas apiladas en una bodega pequeña" },
+};
+/* Cada tema: lo que Aelika resuelve. {n} = negocio, {c} = clientes */
+const TEMAS = {
+  "sin-fila": {
+    name: "Pedir y pagar antes de llegar", desc: "Sin fila: el pedido ya está listo", giros: ["cafeterias", "panaderias", "restaurantes"],
+    mensaje: "Tus {c} piden y pagan antes de llegar: solo pasan por su pedido.",
+    titular: "Tus {c} ya pagaron antes de llegar",
+    ganchos: ["¿Tu fila de la mañana espanta {c}?", "Así se ve una {n} sin fila.", "Tus {c} ya pagaron antes de entrar."],
+    problema: ["Fila larga, {c} que se van", "La fila de la mañana te cuesta {c} que no esperan."],
+    pasos: [["Piden por WhatsApp", "Tus {c} piden desde WhatsApp antes de llegar.", "Chat de WhatsApp con el bot"], ["Pagan en dos toques", "Pagan con tarjeta o Apple Pay.", "Pago con Apple Pay o tarjeta"], ["Pasan y se lo llevan", "Y solo pasan por su pedido, sin fila.", "Pedidos en el iPad del local"]],
+    caption: "Con Aelika tus {c} piden y pagan desde WhatsApp antes de llegar, y solo pasan por su pedido.", tag: "#sinfila" },
+  "whatsapp": {
+    name: "WhatsApp que toma pedidos", desc: "Sin contestar uno por uno", giros: ["todos"],
+    mensaje: "Tu WhatsApp toma pedidos solo, aunque estés atendiendo.",
+    titular: "Tu WhatsApp toma pedidos solo",
+    ganchos: ["¿Contestas WhatsApp mientras cobras?", "Antes: 12 mensajes por pedido. Ahora: uno.", "Tu WhatsApp ya puede tomar pedidos solo."],
+    problema: ["12 mensajes por pedido", "Contestar uno por uno se come tu día."],
+    pasos: [["Te escriben", "Tu cliente te escribe como siempre.", "Chat de WhatsApp con el bot"], ["Elige del menú", "Elige del menú en tu enlace, sin esperar respuesta.", "Storefront de pedidos"], ["Te llega completo", "Y a ti te llega el pedido completo.", "Panel del negocio en teléfono"]],
+    caption: "Con Aelika tu WhatsApp responde, muestra tu menú y te entrega el pedido completo, aunque estés atendiendo.", tag: "#whatsappbusiness" },
+  "citas": {
+    name: "Citas sin llamadas", desc: "Agendan solos a cualquier hora", giros: ["salones"],
+    mensaje: "Tus {c} agendan solos su cita, a cualquier hora.",
+    titular: "Tus {c} agendan solos",
+    ganchos: ["¿Sigues agendando citas por llamada?", "Tus {c} agendan mientras duermes.", "“¿Tienes lugar el sábado a las 11?”"],
+    problema: ["Llamadas y mensajes para cada cita", "Agendar por teléfono te interrumpe todo el día."],
+    pasos: [["Eligen servicio", "Tu clienta elige el servicio.", "Storefront de citas"], ["Eligen día y hora", "Escoge el día y la hora libres.", "Storefront de citas"], ["Cita confirmada", "Y la cita queda confirmada, con recordatorio.", "Panel del negocio en teléfono"]],
+    caption: "Con Aelika tus {c} eligen servicio, día y hora desde tu enlace, y la cita queda confirmada sin una sola llamada.", tag: "#citasenlinea" },
+  "clases": {
+    name: "Clases y cupos", desc: "Reservan su lugar y pagan", giros: ["gimnasios"],
+    mensaje: "Tus {c} reservan su lugar en la clase y pagan desde el teléfono.",
+    titular: "Clase llena, sin mandar mensajes",
+    ganchos: ["¿Llevas los cupos en una libreta?", "Clase llena, sin mandar un solo mensaje.", "Así se reserva una clase en 20 segundos."],
+    problema: ["Cupos en la libreta", "Llevar los lugares a mano termina en clases dobles o vacías."],
+    pasos: [["Ven el horario", "Tus alumnos ven el horario de la semana.", "Storefront de clases"], ["Reservan y pagan", "Reservan su lugar y pagan ahí mismo.", "Pago con Apple Pay o tarjeta"], ["Tú ves la lista", "Y tú ves quién viene a cada clase.", "Panel del negocio en teléfono"]],
+    caption: "Con Aelika tus {c} ven el horario, reservan su lugar y pagan desde el teléfono. Tú solo das la clase.", tag: "#reservas" },
+  "cobros": {
+    name: "Cobrar con tarjeta y Apple Pay", desc: "Desde un enlace, sin transferencias", giros: ["todos"],
+    mensaje: "Cobra con tarjeta o Apple Pay desde un enlace, sin pedir capturas.",
+    titular: "Tu cliente paga en dos toques",
+    ganchos: ["¿Todavía pides transferencia y captura?", "Tu cliente paga en dos toques.", "Cobrar ya no es perseguir a nadie."],
+    problema: ["Transferencias y capturas", "Revisar capturas y perseguir pagos te quita tiempo."],
+    pasos: [["Recibe su enlace", "Tu cliente recibe su enlace de pago.", "Chat de WhatsApp con el bot"], ["Paga en dos toques", "Paga con tarjeta o Apple Pay.", "Pago con Apple Pay o tarjeta"], ["Pagado, sin revisar", "Y el pedido te llega marcado como pagado.", "Panel del negocio en teléfono"]],
+    caption: "Con Aelika tus clientes pagan con tarjeta o Apple Pay desde un enlace, y tú ves el pedido ya pagado.", tag: "#pagosdigitales" },
+  "encargos": {
+    name: "Encargos para otro día", desc: "Eligen día y hora; tú confirmas", giros: ["panaderias", "tiendas"],
+    mensaje: "Tus {c} encargan para el día y la hora que quieren, y tú confirmas.",
+    titular: "Los encargos de la semana, en orden",
+    ganchos: ["“¿Me apartas un pastel para el sábado?”", "Encargos sin libreta ni recados perdidos.", "Así llegan los encargos de la semana."],
+    problema: ["Recados en la libreta", "Un encargo perdido es un cliente que no vuelve."],
+    pasos: [["Eligen qué y cuándo", "Tu cliente elige qué quiere y para cuándo.", "Storefront de pedidos"], ["Tú confirmas", "Tú confirmas o propones otra hora.", "Panel del negocio en teléfono"], ["Listo el día acordado", "Y el día acordado, pasa por él.", "Comanda impresa"]],
+    caption: "Con Aelika tus clientes encargan para el día y la hora que quieren, tú confirmas, y nada se queda en un recado.", tag: "#encargos" },
+  "domicilio": {
+    name: "Pedidos a domicilio", desc: "Desde tu propio enlace", giros: ["restaurantes", "tiendas"],
+    mensaje: "Tus {c} piden a domicilio desde tu propio enlace, con tu marca.",
+    titular: "Tu propio pedido a domicilio",
+    ganchos: ["¿Tomas pedidos a domicilio por mensaje?", "Tu propio pedido a domicilio, con tu marca.", "Así pide a domicilio tu cliente."],
+    problema: ["Direcciones por mensaje", "Tomar dirección, pedido y pago por chat se presta a errores."],
+    pasos: [["Eligen del menú", "Tu cliente elige del menú en tu enlace.", "Storefront de pedidos"], ["Ponen su dirección y pagan", "Pone su dirección y paga.", "Pago con Apple Pay o tarjeta"], ["Te llega para enviar", "Y te llega listo para preparar y enviar.", "Panel del negocio en teléfono"]],
+    caption: "Con Aelika tus clientes piden a domicilio desde tu enlace: eligen, ponen su dirección y pagan. A ti te llega listo.", tag: "#adomicilio" },
+  "panel": {
+    name: "Todo en un solo lugar", desc: "Pedidos, citas y cobros en tu panel", giros: ["todos"],
+    mensaje: "Todos tus pedidos, citas y cobros en un solo lugar.",
+    titular: "Tu mostrador, en una pantalla",
+    ganchos: ["¿Pedidos en WhatsApp, libreta y caja?", "Tu mostrador, en una pantalla.", "Así se ve tu día en Aelika."],
+    problema: ["Pedidos regados por todos lados", "Entre chats, libreta y caja, algo se pierde."],
+    pasos: [["Llegan los pedidos", "Los pedidos te llegan a un solo lugar.", "Pedidos en el iPad del local"], ["Ves su estado", "Ves qué está pagado y qué falta.", "Panel del negocio en teléfono"], ["Sale la comanda", "Y la comanda sale lista para preparar.", "Comanda impresa"]],
+    caption: "Con Aelika tus pedidos, citas y cobros llegan a un solo panel, en tu teléfono o en el iPad del mostrador.", tag: "#tunegocio" },
+  "sin-app": {
+    name: "Sin descargar nada", desc: "Tu enlace o tu QR y listo", giros: ["todos"],
+    mensaje: "Tus {c} compran desde tu enlace o tu QR, sin descargar nada.",
+    titular: "0 apps que descargar",
+    ganchos: ["¿Les pides a tus {c} bajar otra app?", "0 apps que descargar.", "Un QR en tu mostrador y listo."],
+    problema: ["Otra app más", "Nadie quiere descargar una app para comprar una vez."],
+    pasos: [["Escanean tu QR", "Tu cliente escanea tu QR o abre tu enlace.", "Entrada desde Instagram/Maps/QR"], ["Piden ahí mismo", "Pide ahí mismo, desde su navegador.", "Storefront de pedidos"], ["Pagan y listo", "Paga y listo. Sin descargar nada.", "Pago con Apple Pay o tarjeta"]],
+    caption: "Con Aelika tus clientes compran desde tu enlace o tu código QR, sin descargar ninguna app.", tag: "#codigoqr" },
+};
+const ESTILOS = {
+  gancho:      { name: "Problema → solución", desc: "Abre con el dolor del dueño", voz: "qRUgOhnxGASxirG4fKjv" },
+  explicativo: { name: "Paso a paso", desc: "Cómo funciona, en 3 pasos", voz: "m7yTemJqdIqrcNleANfX" },
+  anuncio:     { name: "Anuncio directo", desc: "Beneficio y llamada, rápido", voz: "twZzvyYIl5ntDHC1Vatv" },
+};
+const CTAS = {
+  whatsapp: { name: "Escribirnos por WhatsApp", texto: "Escríbenos por WhatsApp", caption: "Escríbenos por WhatsApp y te mostramos cómo funciona en tu negocio." },
+  demo:     { name: "Pedir una demo", texto: "Pide una demo", caption: "Pide tu demo: el enlace está en nuestro perfil." },
+  web:      { name: "Visitar aelika.com", texto: "Conoce más en aelika.com", caption: "Conoce más en aelika.com." },
+  seguir:   { name: "Seguir la cuenta", texto: "Síguenos para más ideas", caption: "Síguenos para más ideas para tu negocio." },
+  guardar:  { name: "Guardar o compartir", texto: "Guárdalo para después", caption: "Guárdalo y compártelo con alguien que tenga un negocio." },
+};
+const VOCES = {
+  qRUgOhnxGASxirG4fKjv: "David C", m7yTemJqdIqrcNleANfX: "Ana María", twZzvyYIl5ntDHC1Vatv: "Angélica", htFfPSZGJwjBv1CL0aMD: "Antonio",
+  cjVigY5qzO86Huf0OWal: "Eric (demos)", EXAVITQu4vr4xnSDxMaL: "Sarah (demos)",
+};
+const MUSICAS = { medida: "A la medida (ElevenLabs)", biblioteca: "Sunset Groove", tendencia: "Audio en tendencia (al publicar)", ninguna: "Sin música" };
+const TEMPORADAS = ["Buen Fin", "Navidad", "Día de Reyes", "San Valentín", "Día de las Madres", "Regreso a clases", "Fin de año"];
+const MUSIC_PROMPT = "Instrumental lo-fi house, 110 BPM, clean guitar, soft percussion, warm keys, upbeat but relaxed, warm and friendly mood, no vocals, steady groove from the first second, clean ending.";
+const ESTADOS = { pedido: "Pedido", "en-produccion": "En producción", lista: "Lista para publicar", publicada: "Publicada" };
 
+/* ================= Estado ================= */
 const $ = (id) => document.getElementById(id);
 const h = (tag, attrs = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -405,136 +369,161 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null) el.append(kid);
   return el;
 };
-const clone = (o) => JSON.parse(JSON.stringify(o));
+const DEFAULT = { formato: "reel", largo: 20, laminas: 5, tema: "sin-fila", giro: "cafeterias", estilo: "gancho", gancho: 0, ganchoPropio: "",
+  cta: "whatsapp", app: true, negocio: false, voz: true, vozId: "", musica: "medida", gemini: true, usarFotos: false, temporada: "", promo: "", feed: false, fotos: [] };
+let S = load() || { ...DEFAULT };
+function load() { try { const v = JSON.parse(localStorage.getItem("estudio-v2") || "null"); return v ? { ...DEFAULT, ...v } : null; } catch { return null; } }
+function save() { try { localStorage.setItem("estudio-v2", JSON.stringify(S)); } catch {} }
+let db = null, assets = null, dl = null;
+let fotosDb = [], pedidos = [];
+const localFiles = new Map();
 
-let S = loadDraft() || clone(EXAMPLE);
-let currentId = null;      // id del pedido guardado que se está editando
-let db = null, sample = null, assets = null, dl = null;
-let fotosDb = [];          // [{id, descripcion}]
-const localFiles = new Map(); // id -> File (subidas en esta visita, para mandarlas a Claude)
+const fill = (s) => s.replaceAll("{n}", GIROS[S.giro].negocio).replaceAll("{c}", GIROS[S.giro].clientes);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ganchos = () => TEMAS[S.tema].ganchos.map((g) => cap(fill(g)));
+const ganchoFinal = () => (S.ganchoPropio.trim() || ganchos()[S.gancho] || ganchos()[0]);
+const vozFinal = () => S.vozId || (S.formato === "historia" ? "htFfPSZGJwjBv1CL0aMD" : ESTILOS[S.estilo].voz);
 
-function loadDraft() { try { const v = localStorage.getItem("estudio-borrador"); return v ? JSON.parse(v) : null; } catch { return null; } }
-let saveTimer;
-function saveDraft() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem("estudio-borrador", JSON.stringify(S)); } catch {} }, 300); }
-function touch() { if (S.ejemplo) { S.ejemplo = false; $("ejemplo-tag").hidden = true; } saveDraft(); renderPrompt(); }
-
-/* ---------- formularios simples ---------- */
-function fillSelect(sel, opts) { sel.replaceChildren(...opts.map((o) => Array.isArray(o) ? h("option", { value: o[0], text: o[1] }) : h("option", { value: o, text: o }))); }
-fillSelect($("tipo"), TIPOS); fillSelect($("objetivo"), OBJETIVOS); fillSelect($("audiencia"), AUDIENCIAS); fillSelect($("voz"), VOCES); fillSelect($("musica"), MUSICAS);
-const SIMPLE = ["tipo", "duracion", "laminas", "pieza", "objetivo", "audiencia", "mensaje", "cta", "ideas", "nodecir", "voz", "velocidad", "musica", "musicaPrompt", "efectos", "caption", "hashtags"];
-for (const k of SIMPLE) $(k).addEventListener("input", (e) => { S[k] = e.target.type === "number" ? Number(e.target.value) : e.target.value; if (k === "musica") syncVisibility(); if (k === "voz") S.vozManual = true; if (k === "tipo") sugerirVoz(); touch(); });
-function sugerirVoz() { if (!S.vozManual) { S.voz = vozSugerida(); if (document.activeElement !== $("voz")) $("voz").value = S.voz; } }
-$("feed45").addEventListener("change", (e) => { S.feed45 = e.target.checked; touch(); });
-
-function renderFormats() {
-  $("formats").replaceChildren(...Object.entries(FORMATS).map(([k, f]) =>
-    h("button", { type: "button", class: "fmt", "aria-pressed": String(S.formato === k), on: { click: () => { S.formato = k; sugerirVoz(); renderAll(); touch(); } } },
-      h("div", { class: "shape", style: `width:${f.w}px;height:${f.h}px` }),
-      h("b", { text: f.name }), h("span", { text: f.ratio + " · " + f.size }))));
-}
-function syncVisibility() {
-  const f = FORMATS[S.formato];
-  $("fmt-spec").textContent = f.spec;
-  $("lbl-dur").hidden = !f.video;
-  $("lbl-lam").hidden = S.formato !== "carrusel";
-  $("feed45").closest("label").hidden = S.formato !== "reel";
-  $("lbl-mprompt").hidden = S.musica !== "elevenlabs";
-  $("h-audio").lastChild.textContent = f.video ? "Audio y caption" : "Caption";
-  for (const id of ["voz", "velocidad", "musica", "efectos"]) $(id).closest("label").hidden = !f.video;
-  $("lbl-mprompt").hidden = !f.video || S.musica !== "elevenlabs";
-  $("guion-title").textContent = f.video ? "Gancho y guion" : "Gancho y láminas";
-  $("add-beat").textContent = f.video ? "Agregar escena" : "Agregar lámina";
-}
-function renderFields() {
-  for (const k of SIMPLE) { const el = $(k); if (document.activeElement !== el) el.value = S[k] ?? ""; }
-  $("feed45").checked = !!S.feed45;
-  $("ejemplo-tag").hidden = !S.ejemplo;
+/* Nombre automático: fecha-formato-negocio-tema (+ -2, -3 si ya existe) */
+function hoy() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; }
+function nombreBase() { return [hoy(), FORMATOS[S.formato].abbr, S.giro, S.tema].join("-"); }
+function nombre() {
+  const base = nombreBase(); const ids = new Set(pedidos.map((p) => p.id));
+  if (!ids.has(base)) return base;
+  let i = 2; while (ids.has(`${base}-${i}`)) i++; return `${base}-${i}`;
 }
 
-/* ---------- ganchos y guion ---------- */
-function renderHooks() {
-  const list = S.ganchos.length ? S.ganchos : [""];
-  $("hooks").replaceChildren(...list.map((g, i) => {
-    const input = h("input", { type: "text", value: g, "aria-label": "Gancho " + (i + 1), on: { input: (e) => { S.ganchos[i] = e.target.value; touch(); } } });
-    input.style.border = "0"; input.style.padding = "2px 0"; input.style.background = "transparent";
-    return h("label", { class: "hook" },
-      h("input", { type: "radio", name: "gancho", checked: S.gancho === i, on: { change: () => { S.gancho = i; touch(); } } }), input);
-  }));
-  if (!S.ganchos.length) S.ganchos = [""];
-}
-function renderBeats() {
-  const video = FORMATS[S.formato].video;
-  $("beats").replaceChildren(...S.guion.map((b, i) => {
-    const upd = (k) => (e) => { S.guion[i][k] = e.target.value; touch(); };
-    const fuente = h("select", { "aria-label": "Fuente del visual", on: { change: upd("fuente") } }, FUENTES.map((f) => h("option", { value: f, text: f, selected: b.fuente === f })));
-    return h("div", { class: "beat" },
-      h("div", { class: "n" }, h("b", { text: (video ? "Escena " : "Lámina ") + (i + 1) }),
-        h("input", { type: "text", value: b.t || "", "aria-label": "Tiempo", placeholder: video ? "0–3 s" : "", hidden: !video, on: { input: upd("t") } })),
-      h("label", { class: "f" }, "Texto en pantalla", h("textarea", { on: { input: upd("pantalla") } }, b.pantalla || "")),
-      video ? h("label", { class: "f" }, "Narración", h("textarea", { on: { input: upd("narracion") } }, b.narracion || ""))
-            : h("label", { class: "f" }, "Texto secundario", h("textarea", { on: { input: upd("narracion") } }, b.narracion || "")),
-      h("div", { class: "meta" },
-        h("label", { class: "f" }, "Visual", h("input", { type: "text", value: b.visual || "", on: { input: upd("visual") } })),
-        h("label", { class: "f" }, "Fuente", fuente),
-        h("button", { type: "button", class: "btn-ghost", style: "align-self:end", "aria-label": "Quitar " + (i + 1), text: "Quitar", on: { click: () => { S.guion.splice(i, 1); renderBeats(); touch(); } } })));
-  }));
-}
-$("add-beat").addEventListener("click", () => { S.guion.push({ t: "", pantalla: "", narracion: "", visual: "", fuente: "Foto subida" }); renderBeats(); touch(); });
-
-/* ---------- Gemini y escenas ---------- */
-function renderGemini() {
-  $("gemini").replaceChildren(...(S.gemini.length ? S.gemini.map((g, i) => {
-    const upd = (k) => (e) => { S.gemini[i][k] = e.target.value; touch(); };
-    return h("div", { class: "item", style: "align-items:stretch" },
-      h("div", { class: "t", style: "gap:8px" },
-        h("textarea", { "aria-label": "Prompt de imagen " + (i + 1), on: { input: upd("prompt") } }, g.prompt || ""),
-        h("div", { class: "row" },
-          h("input", { type: "text", value: g.uso || "", placeholder: "Dónde se usa", "aria-label": "Uso", style: "flex:1 1 200px", on: { input: upd("uso") } }),
-          h("select", { "aria-label": "Proporción", style: "width:auto", on: { change: upd("aspecto") } }, ["9:16", "4:5", "1:1", "16:9"].map((a) => h("option", { value: a, text: a, selected: g.aspecto === a }))),
-          h("button", { type: "button", class: "btn-ghost", text: "Quitar", on: { click: () => { S.gemini.splice(i, 1); renderGemini(); touch(); } } }))));
-  }) : [h("p", { class: "empty", text: "Ninguna. Claude puede proponer prompts si faltan fotos." })]));
-}
-$("add-gem").addEventListener("click", () => { S.gemini.push({ prompt: "", uso: "", aspecto: FORMATS[S.formato].ratio }); renderGemini(); touch(); });
-function renderEscenas() {
-  $("escenas").replaceChildren(...ESCENAS.map((e) => h("button", { type: "button", class: "chip", "aria-pressed": String(S.escenas.includes(e)), text: e,
-    on: { click: () => { S.escenas = S.escenas.includes(e) ? S.escenas.filter((x) => x !== e) : [...S.escenas, e]; renderEscenas(); touch(); } } })));
-}
-
-/* ---------- fotos ---------- */
-function renderPhotos() {
-  $("fotos-count").textContent = fotosDb.length ? `${S.fotos.length} de ${fotosDb.length} elegidas` : "";
-  if (!fotosDb.length) {
-    $("photos").replaceChildren(h("p", { class: "empty", text: assets ? "Aún no hay fotos. Las que subas quedan guardadas para todos los pedidos." : "Subir fotos no está disponible en esta vista." }));
-    return;
+/* Guion sugerido a partir del tema, estilo y formato */
+function guion() {
+  const t = TEMAS[S.tema], cta = CTAS[S.cta];
+  const g = ganchoFinal();
+  const fotoVisual = S.usarFotos && S.fotos.length ? "Foto subida" : (S.gemini ? "Gemini" : "Solo texto");
+  const pasos = t.pasos.map(([p, n, e]) => ({ pantalla: fill(p), narracion: fill(n), visual: e, fuente: S.app ? "Escena de la app" : fotoVisual }));
+  if (!S.negocio) pasos.forEach((p) => { if (/Panel|iPad|Comanda/.test(p.visual)) p.visual = "Confirmación en el teléfono del cliente"; });
+  const cierre = { pantalla: cta.texto, narracion: cta.texto + ".", visual: "Cierre de Aelika: logo, frase de marca y CTA", fuente: "Escena de la app" };
+  if (S.formato === "post") return [{ pantalla: fill(t.titular), narracion: fill(t.mensaje), visual: S.app ? "Mockup de teléfono con la app" : "Foto protagonista", fuente: S.app ? "Escena de la app" : fotoVisual }];
+  if (S.formato === "carrusel") {
+    const mid = [];
+    if (S.estilo === "gancho") mid.push({ pantalla: fill(t.problema[0]), narracion: fill(t.problema[1]), visual: "El problema en una foto", fuente: fotoVisual });
+    pasos.forEach((p, i) => mid.push({ ...p, pantalla: `Paso ${i + 1}: ${p.pantalla}` }));
+    while (mid.length > S.laminas - 2) mid.pop();
+    return [{ pantalla: g, narracion: "Desliza →", visual: "Gancho grande", fuente: fotoVisual }, ...mid, { ...cierre, visual: "Lámina de CTA sobre tinta con sello" }];
   }
+  if (S.formato === "historia") {
+    const out = [{ pantalla: g, narracion: g, visual: "Pregunta grande", fuente: fotoVisual }];
+    if (S.app) out.push({ pantalla: pasos[1].pantalla, narracion: fill(t.mensaje), visual: pasos[1].visual, fuente: "Escena de la app" });
+    out.push({ pantalla: S.cta === "whatsapp" ? "Responde DEMO" : cta.texto, narracion: cta.texto + ".", visual: "CTA con sticker o respuesta", fuente: "Solo texto" });
+    return out;
+  }
+  // reel
+  const L = S.largo, beats = [{ pantalla: g, narracion: g, visual: "Foto del negocio", fuente: fotoVisual, d: 3 }];
+  if (S.estilo === "gancho" && L >= 20) beats.push({ pantalla: fill(t.problema[0]), narracion: fill(t.problema[1]), visual: "El problema en escena", fuente: fotoVisual, d: 4 });
+  const nPasos = S.estilo === "anuncio" ? 1 : (L >= 20 ? 3 : 2);
+  const resto = L - 2.5 - beats.reduce((a, b) => a + b.d, 0);
+  if (S.estilo === "anuncio") beats.push({ pantalla: fill(t.titular), narracion: fill(t.mensaje), visual: pasos[0].visual, fuente: pasos[0].fuente, d: resto });
+  else pasos.slice(0, nPasos).forEach((p) => beats.push({ ...p, d: resto / nPasos }));
+  beats.push({ ...cierre, d: 2.5 });
+  let t0 = 0; return beats.map((b) => { const r = { ...b, t: `${fmt(t0)}–${fmt(t0 + b.d)} s` }; t0 += b.d; return r; });
+}
+const fmt = (n) => (Math.round(n * 2) / 2).toString();
+function caption() {
+  const t = TEMAS[S.tema];
+  const lines = [ganchoFinal(), fill(t.caption)];
+  if (S.promo.trim()) lines.push(S.promo.trim());
+  lines.push(CTAS[S.cta].caption);
+  const tags = [...GIROS[S.giro].tags, t.tag, "#aelika"].slice(0, 5);
+  return lines.join("\n") + "\n\n" + tags.join(" ");
+}
+
+/* ================= Render de preguntas ================= */
+function optBtn(label, pressed, onClick, small) { return h("button", { type: "button", class: "opt", "aria-pressed": String(pressed), on: { click: onClick } }, label, small ? h("small", { text: small }) : null); }
+function cardBtn(title, desc, pressed, onClick) { return h("button", { type: "button", class: "card-opt", "aria-pressed": String(pressed), on: { click: onClick } }, h("b", { text: title }), desc ? h("span", { text: desc }) : null); }
+function set(patch) { Object.assign(S, patch); save(); render(); }
+
+function renderQuestions() {
+  $("q-formato").replaceChildren(...Object.entries(FORMATOS).map(([k, f]) =>
+    h("button", { type: "button", class: "fmt", "aria-pressed": String(S.formato === k), on: { click: () => set({ formato: k }) } },
+      h("div", { class: "shape", style: `width:${f.w}px;height:${f.h}px` }), h("b", { text: f.name }), h("span", { text: `${f.ratio} · ${f.size}` }))));
+  const f = FORMATOS[S.formato];
+  if (S.formato === "reel") $("q-largo").replaceChildren(...[15, 20, 30].map((n) => optBtn(`${n} s`, S.largo === n, () => set({ largo: n }))));
+  else if (S.formato === "carrusel") $("q-largo").replaceChildren(...[4, 5, 6, 7].map((n) => optBtn(`${n} láminas`, S.laminas === n, () => set({ laminas: n }))));
+  else $("q-largo").replaceChildren();
+  $("q-largo").hidden = !$("q-largo").childElementCount;
+
+  // temas: primero los que encajan con el negocio
+  const temas = Object.entries(TEMAS).sort(([, a], [, b]) => fit(b) - fit(a));
+  $("q-tema").replaceChildren(...temas.map(([k, t]) => cardBtn(t.name, t.desc, S.tema === k, () => set({ tema: k, gancho: 0, ganchoPropio: "" }))));
+  $("q-giro").replaceChildren(...Object.entries(GIROS).map(([k, g]) => optBtn(g.name, S.giro === k, () => set({ giro: k }))));
+  $("q-estilo").replaceChildren(...Object.entries(ESTILOS).map(([k, e]) => cardBtn(e.name, e.desc, S.estilo === k, () => set({ estilo: k }))));
+  $("q-gancho").replaceChildren(...ganchos().map((g, i) => cardBtn(g, null, !S.ganchoPropio.trim() && S.gancho === i, () => { $("gancho-propio").value = ""; set({ gancho: i, ganchoPropio: "" }); })));
+  if (document.activeElement !== $("gancho-propio")) $("gancho-propio").value = S.ganchoPropio;
+  $("q-cta").replaceChildren(...Object.entries(CTAS).map(([k, c]) => optBtn(c.name, S.cta === k, () => set({ cta: k }))));
+
+  // sí / no
+  const yn = (label, key) => h("div", { class: "yn-row" }, h("span", { text: label }),
+    h("div", { class: "seg", role: "group", "aria-label": label },
+      h("button", { type: "button", "aria-pressed": String(!!S[key]), text: "Sí", on: { click: () => set({ [key]: true }) } }),
+      h("button", { type: "button", "aria-pressed": String(!S[key]), text: "No", on: { click: () => set({ [key]: false }) } })));
+  const rows = [
+    yn("¿Mostramos la app en un teléfono?", "app"),
+    yn("¿Mostramos también lo que ve el negocio (panel, iPad)?", "negocio"),
+    yn("¿Usamos tus fotos?", "usarFotos"),
+    yn("¿Generamos imágenes con Gemini si faltan fotos?", "gemini"),
+  ];
+  if (f.video) {
+    rows.push(yn("¿Lleva voz?", "voz"));
+    if (S.voz) rows.push(h("div", { class: "sub-q" }, h("div", { class: "opts" },
+      ...Object.entries(VOCES).map(([id, n]) => optBtn(n, vozFinal() === id, () => set({ vozId: id }), id === (S.formato === "historia" ? "htFfPSZGJwjBv1CL0aMD" : ESTILOS[S.estilo].voz) ? "sugerida" : null)))));
+    rows.push(h("div", { class: "yn-row" }, h("span", { text: "Música" }), h("div", { class: "opts" }, ...Object.entries(MUSICAS).map(([k, m]) => optBtn(m, S.musica === k, () => set({ musica: k }))))));
+  }
+  if (S.formato === "reel") rows.push(yn("¿También en 4:5 para el feed?", "feed"));
+  const tempOn = !!S.temporada;
+  rows.push(h("div", { class: "yn-row" }, h("span", { text: "¿Es por una fecha o temporada?" }),
+    h("div", { class: "seg" },
+      h("button", { type: "button", "aria-pressed": String(tempOn), text: "Sí", on: { click: () => set({ temporada: S.temporada || TEMPORADAS[1] }) } }),
+      h("button", { type: "button", "aria-pressed": String(!tempOn), text: "No", on: { click: () => set({ temporada: "" }) } }))));
+  if (tempOn) rows.push(h("div", { class: "sub-q" }, h("div", { class: "opts" }, ...TEMPORADAS.map((t) => optBtn(t, S.temporada === t, () => set({ temporada: t }))))));
+  const promoOn = S.promo !== "";
+  rows.push(h("div", { class: "yn-row" }, h("span", { text: "¿Mencionamos una promoción de Aelika?" }),
+    h("div", { class: "seg" },
+      h("button", { type: "button", "aria-pressed": String(promoOn), text: "Sí", on: { click: () => set({ promo: S.promo || " " }) } }),
+      h("button", { type: "button", "aria-pressed": String(!promoOn), text: "No", on: { click: () => set({ promo: "" }) } }))));
+  if (promoOn) {
+    const inp = h("input", { type: "text", value: S.promo.trim(), placeholder: "¿Cuál? p. ej. primer mes sin costo", "aria-label": "Promoción", on: { input: (e) => { S.promo = e.target.value || " "; save(); renderSummary(); } } });
+    rows.push(h("div", { class: "sub-q" }, inp));
+  }
+  $("q-yn").replaceChildren(...rows);
+  $("q-fotos-wrap").hidden = !S.usarFotos;
+}
+function fit(t) { return t.giros.includes(S.giro) ? 2 : t.giros.includes("todos") ? 1 : 0; }
+$("gancho-propio").addEventListener("input", (e) => { S.ganchoPropio = e.target.value; save(); renderSummary(); renderGanchoSel(); });
+function renderGanchoSel() { [...$("q-gancho").children].forEach((b, i) => b.setAttribute("aria-pressed", String(!S.ganchoPropio.trim() && S.gancho === i))); }
+
+/* ================= Fotos ================= */
+function renderPhotos() {
+  if (!fotosDb.length) { $("photos").replaceChildren(h("p", { class: "empty", text: assets ? "Aún no hay fotos." : "Subir fotos solo funciona dentro de claude.ai." })); return; }
   $("photos").replaceChildren(...fotosDb.map((f) => {
     const sel = S.fotos.includes(f.id);
-    const desc = h("textarea", { "aria-label": "Descripción de la foto", placeholder: "¿Qué se ve?", on: { change: (e) => { f.descripcion = e.target.value; db?.collection("fotos").doc(f.id).update({ descripcion: f.descripcion }).catch(() => {}); touch(); } } }, f.descripcion || "");
-    const uso = h("input", { type: "text", value: S.fotoUso[f.id] || "", placeholder: "Uso en esta pieza", "aria-label": "Uso de la foto", on: { input: (e) => { S.fotoUso[f.id] = e.target.value; touch(); } } });
-    uso.hidden = !sel;
-    return h("div", { class: "photo" + (sel ? " sel" : "") },
-      h("div", { class: "img" }, h("img", { src: "/_blob/" + f.id, alt: f.descripcion || "Foto subida", loading: "lazy" }),
-        h("label", { class: "chip pick", "aria-pressed": String(sel) }, h("input", { type: "checkbox", checked: sel, on: { change: () => { S.fotos = sel ? S.fotos.filter((x) => x !== f.id) : [...S.fotos, f.id]; renderPhotos(); touch(); } } }), sel ? "Elegida" : "Usar")),
-      h("div", { class: "body" }, desc, uso));
+    return h("button", { type: "button", class: "photo", "aria-pressed": String(sel), "aria-label": sel ? "Quitar foto" : "Usar foto",
+      on: { click: () => set({ fotos: sel ? S.fotos.filter((x) => x !== f.id) : [...S.fotos, f.id] }) } },
+      h("img", { src: "/_blob/" + f.id, alt: "", loading: "lazy" }), h("span", { class: "badge", text: sel ? "Usar ✓" : "Usar" }));
   }));
 }
 async function uploadFiles(files) {
-  if (!assets) { $("upload-status").textContent = "Subir fotos no está disponible en esta vista."; return; }
-  const imgs = [...files].filter((f) => f.type.startsWith("image/"));
-  let n = 0;
+  if (!assets) { $("upload-status").textContent = "Subir fotos solo funciona dentro de claude.ai."; return; }
+  const imgs = [...files].filter((f) => f.type.startsWith("image/")); let n = 0;
   for (const file of imgs) {
     $("upload-status").textContent = `Subiendo ${++n} de ${imgs.length}…`;
     try {
-      const r = await assets.upload(file);
-      localFiles.set(r.id, file);
-      const doc = { descripcion: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), nombre: file.name, creada: new Date().toISOString() };
+      const r = await assets.upload(file); localFiles.set(r.id, file);
+      const doc = { nombre: file.name, creada: new Date().toISOString() };
       if (db) await db.collection("fotos").doc(r.id).set(doc);
-      if (!fotosDb.some((f) => f.id === r.id)) fotosDb.push({ id: r.id, ...doc });
+      if (!fotosDb.some((x) => x.id === r.id)) fotosDb.push({ id: r.id, ...doc });
       if (!S.fotos.includes(r.id)) S.fotos.push(r.id);
-    } catch (e) { $("upload-status").textContent = `No se subió ${file.name}: ${e?.message || e?.code || "error"}`; return; }
+    } catch (e) { $("upload-status").textContent = `No se subió ${file.name}.`; return; }
   }
-  $("upload-status").textContent = imgs.length ? `Listo: ${imgs.length} foto${imgs.length > 1 ? "s" : ""}.` : "Elige archivos de imagen.";
-  renderPhotos(); touch();
+  $("upload-status").textContent = imgs.length ? "Listo." : "Elige archivos de imagen.";
+  save(); render();
 }
 $("file").addEventListener("change", (e) => { uploadFiles(e.target.files); e.target.value = ""; });
 const drop = $("drop");
@@ -542,222 +531,135 @@ drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.ad
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); uploadFiles(e.dataTransfer.files); });
 
-/* ---------- prompt ---------- */
-function buildPrompt() {
-  const f = FORMATS[S.formato], video = f.video;
-  const L = [];
-  const gancho = (S.ganchos[S.gancho] || S.ganchos[0] || "").trim();
-  L.push(`# Pedido de contenido de Instagram · Aelika`, ``);
-  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía de diseño Aelika Redes (\`guia-redes/project/\`, ${GUIA_URL}). Sigue la ficha y la guía en lo que este pedido no diga y dime qué decidiste.`, ``);
-  L.push(`**Pieza:** ${S.pieza || "(ponle nombre)"}`);
-  const fmt = S.formato === "carrusel" ? `carrusel ${f.ratio} ${f.size} (${S.laminas} láminas)` : `${f.name.toLowerCase()} ${f.ratio} ${f.size}`;
-  L.push(`**Formato:** ${fmt}${S.formato === "reel" && S.feed45 ? " + versión 4:5 para el feed" : ""}`);
-  if (video) L.push(`**Duración:** ${S.duracion} s`);
-  L.push(`**Tipo de pieza:** ${(TIPOS.find((t) => t[0] === S.tipo) || TIPOS[0])[1]}`);
-  L.push(`**Objetivo:** ${S.objetivo}`, `**Audiencia:** ${S.audiencia}`, `**Mensaje principal:** ${S.mensaje}`, `**Gancho:** ${gancho}`, `**CTA:** ${S.cta}`);
-  const otros = S.ganchos.filter((g, i) => i !== S.gancho && g.trim());
-  if (otros.length) L.push(`**Ganchos alternativos (por si el elegido no funciona):** ${otros.join(" · ")}`);
-  if (S.ideas.trim()) L.push(`**Contexto:** ${S.ideas.trim()}`);
-  L.push(``, video ? `## Guion` : `## Láminas`, ``);
-  if (video) {
-    L.push(`| # | Tiempo | Texto en pantalla | Narración | Visual | Fuente |`, `|---|---|---|---|---|---|`);
-    S.guion.forEach((b, i) => L.push(`| ${i + 1} | ${cell(b.t)} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`));
-  } else {
-    L.push(`| # | Texto principal | Texto secundario | Visual | Fuente |`, `|---|---|---|---|---|`);
-    S.guion.forEach((b, i) => L.push(`| ${i + 1} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`));
-  }
-  L.push(``, `## Visuales`, ``);
-  const fotos = fotosDb.filter((x) => S.fotos.includes(x.id));
-  if (fotos.length) {
-    L.push(`**Fotos subidas** (artefacto ${ARTIFACT_URL}; descárgalas con la herramienta Artifact, \`action: "read"\`, \`path: "<id>"\`):`);
-    for (const x of fotos) L.push(`- \`${x.id}\` · ${x.descripcion || "sin descripción"}${S.fotoUso[x.id] ? " · uso: " + S.fotoUso[x.id] : ""}`);
-  } else L.push(`**Fotos subidas:** ninguna.`);
-  const gem = S.gemini.filter((g) => g.prompt.trim());
-  if (gem.length) { L.push(``, `**Imágenes a generar con Gemini** (\`scripts/imagen.mjs\`):`); gem.forEach((g, i) => L.push(`${i + 1}. [${g.aspecto}] ${g.prompt.trim()}${g.uso ? " · uso: " + g.uso : ""}`)); }
-  if (S.escenas.length) L.push(``, `**Escenas de la app (de las demos):** ${S.escenas.join(" · ")}`);
-  if (video) {
-    const voz = VOCES.find((v) => v[0] === S.voz);
-    const mus = MUSICAS.find((m) => m[0] === S.musica);
-    L.push(``, `## Audio`, ``);
-    L.push(`- **Voz:** ${S.voz ? `${voz[1]} (\`${S.voz}\`), velocidad ${S.velocidad}` : "sin voz; todo el mensaje en texto en pantalla"}`);
-    L.push(`- **Música:** ${mus[1]}${S.musica === "elevenlabs" && S.musicaPrompt ? ` · prompt: "${S.musicaPrompt}"` : ""}${S.musica === "tendencia" ? " (exporta sin música)" : ""}`);
-    if (S.efectos.trim()) L.push(`- **Efectos:** ${S.efectos.trim()}`);
-  }
-  L.push(``, `## Caption y hashtags`, ``, S.caption.trim() || "(propón uno)", ``, S.hashtags.trim() || "(propón hasta 5)");
-  if (S.nodecir.trim()) L.push(``, `## No decir / no mostrar`, ``, S.nodecir.trim());
-  L.push(``, `## Entregables`, ``);
-  L.push(video ? `- MP4 ${f.ratio}${S.formato === "reel" && S.feed45 ? " y 4:5" : ""} + portada PNG + \`caption.txt\` en \`out/marketing/${S.pieza || "<pieza>"}/\``
-               : `- PNG por lámina a ${f.size} + \`caption.txt\` en \`out/marketing/${S.pieza || "<pieza>"}/\``);
-  L.push(`- Guarda este pedido completo en \`src/videos/marketing/${S.pieza || "<pieza>"}/brief.md\` y, al terminar, agrega lo aprendido a *Aprendizajes* de la ficha.`);
-  if (currentId) L.push(``, `_Pedido guardado en el estudio: \`pedidos/${currentId}\`._`);
-  return L.join("\n");
+/* ================= Resumen y prompt ================= */
+function renderSummary() {
+  const f = FORMATOS[S.formato], t = TEMAS[S.tema];
+  $("res-nombre").textContent = nombre();
+  $("res-tags").replaceChildren(h("span", { class: "tag f", text: f.name }), h("span", { class: "tag g", text: GIROS[S.giro].name }), h("span", { class: "tag t", text: t.name }), ...(S.temporada ? [h("span", { class: "tag", text: S.temporada })] : []));
+  $("res-gancho").textContent = ganchoFinal();
+  $("res-mensaje").textContent = fill(t.mensaje);
+  $("res-cta").textContent = CTAS[S.cta].texto;
+  $("res-voz-dt").hidden = $("res-audio").hidden = !f.video;
+  $("res-audio").textContent = `${S.voz ? "Voz de " + VOCES[vozFinal()] : "Sin voz"} · ${MUSICAS[S.musica]}`;
+  $("res-guion-t").textContent = f.video ? "Guion sugerido" : (S.formato === "post" ? "Contenido" : "Láminas");
+  $("res-guion").replaceChildren(...guion().map((b, i) => h("li", {}, h("b", { text: b.t || (S.formato === "carrusel" ? `${i + 1}` : "") }), h("span", { text: b.pantalla }))));
+  $("prompt-out").textContent = buildPrompt();
 }
 const cell = (s) => String(s || "").replace(/\|/g, "/").replace(/\n+/g, " ").trim();
-function renderPrompt() { const p = buildPrompt(); $("prompt-out").textContent = p; $("prompt-count").textContent = p.length.toLocaleString("es-MX") + " caracteres"; }
-
-$("btn-copy").addEventListener("click", () => {
-  const p = buildPrompt();
-  const done = (msg) => { $("copy-status").textContent = msg; };
-  try {
-    navigator.clipboard.writeText(p).then(() => done("Copiado. Pégalo en una sesión de aelika-videos."), () => { selectPrompt(); done("Seleccioné el prompt: cópialo con Ctrl/Cmd + C."); });
-  } catch { selectPrompt(); done("Seleccioné el prompt: cópialo con Ctrl/Cmd + C."); }
-});
-function selectPrompt() { const r = document.createRange(); r.selectNodeContents($("prompt-out")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
-$("btn-dl").addEventListener("click", async () => {
-  if (!dl) { $("copy-status").textContent = "Descargar no está disponible aquí: usa Copiar prompt."; return; }
-  try { await dl.save({ filename: `${S.pieza || "pedido"}.md`, data: buildPrompt() }); $("copy-status").textContent = "Descargado."; }
-  catch (e) { $("copy-status").textContent = e?.code === "dismissed" || e?.code === "declined" ? "Descarga cancelada." : "No se pudo descargar."; }
-});
-
-/* ---------- Claude ---------- */
-const BRAND = `Aelika es "el mostrador digital" para negocios en México: sus clientes piden, reservan y pagan desde WhatsApp, Instagram, Facebook o un código QR, sin descargar apps. Giros: retail (tiendas, panaderías), cafeterías y restaurantes, gimnasios y estudios, salones de belleza, venta B2B.
-Funciones que SÍ existen (no inventes otras): chatbot de WhatsApp con menú; storefront para pedidos (recoger ahora, elegir día y hora, envío), citas y clases; pago con tarjeta y Apple Pay; confirmación del negocio antes de pagar; panel del negocio en teléfono e iPad; comanda impresa; recordatorios.
-Voz: habla de tú, español de México, frases cortas, voz activa, beneficio primero, palabras del negocio (pedido, cita, reserva, cobro, mostrador), nada de tecnicismos. Frases de marca: "El mostrador digital de tu negocio", "Sin descargar nada", "Tus clientes llegan desde donde ya están", "Pedidos, reservas y cobros en un solo lugar". Cifras de ejemplo nunca se presentan como resultados reales.`;
-function rulesFor(f) {
-  if (S.formato === "reel") return `Reel 9:16 de ${S.duracion} s: gancho en 0–3 s, el logo NO abre (va al final), un solo mensaje, máximo ~8 palabras por pantalla, subtítulos que repiten la narración palabra por palabra. Narración a ~2.5 palabras por segundo. 4 a 6 escenas con tiempos que sumen ${S.duracion} s.`;
-  if (S.formato === "historia") return `Historia 9:16 de ${S.duracion} s: 1 a 3 pantallas, texto grande, la última con CTA claro (respuesta por mensaje o enlace).`;
-  if (S.formato === "carrusel") return `Carrusel 4:5 de ${S.laminas} láminas: la 1 es el gancho, la última el CTA, una idea por lámina, título de máximo 8 palabras y texto secundario de máximo 20.`;
-  return `Post 4:5 de una sola imagen: un titular de máximo 8 palabras y un texto secundario breve.`;
-}
-async function proponer() {
-  if (!sample) return;
-  const btn = $("btn-proponer"), st = $("claude-status");
-  btn.disabled = true; st.className = "status"; st.textContent = "Pensando…";
-  const f = FORMATS[S.formato];
-  const fotos = fotosDb.filter((x) => S.fotos.includes(x.id));
-  let blobs = [];
-  try {
-    const lim = await sample.limits().catch(() => null);
-    if (lim?.images && fotos.length) {
-      for (const x of fotos.slice(0, lim.images.maxCount)) {
-        const local = localFiles.get(x.id);
-        if (local) { blobs.push(local); continue; }
-        try { const r = await fetch("/_blob/" + x.id); if (r.ok) blobs.push(await r.blob()); } catch {}
-      }
-    }
-  } catch {}
-  const prompt = `Eres el creativo de contenido de Instagram de Aelika.
-
-${BRAND}
-
-${GUIA}
-
-Pieza: ${f.name} (${f.ratio}), tipo ${(TIPOS.find((t) => t[0] === S.tipo) || TIPOS[0])[1]}. ${rulesFor(f)}
-Objetivo: ${S.objetivo}. Audiencia: ${S.audiencia}.
-Mensaje principal: ${S.mensaje || "(propón uno)"}
-CTA: ${S.cta || "(propón uno)"}
-Contexto del usuario: ${S.ideas || "ninguno"}
-No decir / no mostrar: ${S.nodecir || "nada en especial"}
-Fotos reales disponibles (${fotos.length}): ${fotos.map((x, i) => `foto ${i + 1} id=${x.id}: ${x.descripcion || "sin descripción"}`).join("; ") || "ninguna"}.${blobs.length ? " Te adjunto esas fotos en el mismo orden: úsalas donde mejor encajen y descríbelas." : ""}
-Escenas de la app disponibles (simuladas en Remotion): ${ESCENAS.join("; ")}.
-Voces disponibles (voiceId · nombre): ${VOCES.filter((v) => v[0]).map((v) => v[0] + " · " + v[1]).join("; ")}.
-Fuentes válidas para cada visual: ${FUENTES.join(", ")}. Prefiere las fotos reales; usa "Gemini" solo para ambientes o fondos sin texto ni pantallas de la app.
-
-Responde SOLO con un objeto JSON con esta forma:
-{"pieza":"nombre-corto-en-kebab-case","mensaje":"…","cta":"…","ganchos":["3 ganchos distintos"],"guion":[{"t":"${f.video ? "0–3 s" : ""}","pantalla":"texto en pantalla","narracion":"${f.video ? "lo que dice la voz" : "texto secundario"}","visual":"qué se ve","fuente":"Foto subida|Escena de la app|Gemini|Solo texto"}],"fotos":[{"id":"id de la foto","descripcion":"qué se ve","uso":"dónde se usa"}],"gemini":[{"prompt":"prompt detallado en español para una foto realista, sin texto ni logotipos","uso":"…","aspecto":"${f.ratio}"}],"escenas":["nombres exactos de la lista de escenas que se usan"],"voz":"voiceId de la lista según el elenco de la guía","musicaPrompt":"prompt de música con la plantilla de la guía","efectos":"…","caption":"caption según la guía","hashtags":"hasta 5 hashtags separados por espacio, incluye #aelika"}`;
-  try {
-    const opts = { modelTier: "default", cache: false };
-    if (blobs.length) opts.images = blobs;
-    const r = await sample.json(prompt, opts);
-    applyProposal(r);
-    st.textContent = "Listo. Revisa y ajusta lo que quieras.";
-  } catch (e) {
-    st.className = "status err";
-    st.textContent = e?.code === "not_granted" ? "No se dio permiso para usar Claude aquí." : e?.code === "rate_limited" ? "Demasiadas solicitudes: espera un momento." : e?.code === "invalid_json" ? "La respuesta salió incompleta. Intenta de nuevo o pide menos escenas." : "No se pudo generar: " + (e?.message || "error");
-  } finally { btn.disabled = false; }
-}
-function applyProposal(r) {
-  if (!r || typeof r !== "object") throw { code: "invalid_json" };
-  const str = (v) => (typeof v === "string" ? v : "");
-  if (str(r.pieza)) S.pieza = str(r.pieza).toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 60);
-  if (str(r.mensaje) && !S.mensaje) S.mensaje = str(r.mensaje);
-  if (str(r.cta) && !S.cta) S.cta = str(r.cta);
-  if (Array.isArray(r.ganchos)) { S.ganchos = r.ganchos.map(str).filter(Boolean).slice(0, 5); S.gancho = 0; }
-  if (Array.isArray(r.guion)) S.guion = r.guion.map((b) => ({ t: str(b?.t), pantalla: str(b?.pantalla), narracion: str(b?.narracion), visual: str(b?.visual), fuente: FUENTES.includes(b?.fuente) ? b.fuente : "Solo texto" }));
-  if (Array.isArray(r.fotos)) for (const x of r.fotos) {
-    const f = fotosDb.find((y) => y.id === x?.id); if (!f) continue;
-    if (str(x.uso)) S.fotoUso[f.id] = str(x.uso);
-    if (str(x.descripcion) && (!f.descripcion || f.descripcion === (f.nombre || "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "))) { f.descripcion = str(x.descripcion); db?.collection("fotos").doc(f.id).update({ descripcion: f.descripcion }).catch(() => {}); }
+function buildPrompt() {
+  const f = FORMATOS[S.formato], t = TEMAS[S.tema], g = GIROS[S.giro], id = nombre();
+  const L = [];
+  L.push(`# Pedido de contenido de Instagram · Aelika`, ``);
+  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía de diseño Aelika Redes (\`guia-redes/project/\`, ${GUIA_URL}). El guion es un punto de partida: mejóralo siguiendo la guía, sin cambiar el tema, el gancho elegido ni la llamada a la acción, y dime qué decidiste.`, ``);
+  L.push(`**Pieza:** \`${id}\` (pedido guardado en el estudio: \`pedidos/${id}\`)`);
+  L.push(`**Categorías:** formato \`${S.formato}\` · negocio \`${S.giro}\` · tema \`${S.tema}\`${S.temporada ? ` · temporada ${S.temporada}` : ""}`);
+  L.push(`**Formato:** ${f.name.toLowerCase()} ${f.ratio} ${f.size}${S.formato === "reel" ? `, ${S.largo} s${S.feed ? " + versión 4:5 para el feed" : ""}` : ""}${S.formato === "carrusel" ? `, ${S.laminas} láminas` : ""}`);
+  L.push(`**Para:** ${g.name} · **Cómo lo contamos:** ${ESTILOS[S.estilo].name}`);
+  L.push(`**Tema:** ${t.name}`, `**Mensaje principal:** ${fill(t.mensaje)}`, `**Gancho:** ${ganchoFinal()}`, `**CTA:** ${CTAS[S.cta].texto}`);
+  if (S.temporada) L.push(`**Temporada:** ${S.temporada}. Adapta el gancho, los visuales y el caption a la fecha sin perder el mensaje.`);
+  if (S.promo.trim()) L.push(`**Promoción a mencionar:** ${S.promo.trim()}`);
+  L.push(`**Mostrar la app en teléfono:** ${S.app ? "sí" : "no"} · **Mostrar lo que ve el negocio:** ${S.negocio ? "sí" : "no"}`);
+  L.push(``, f.video ? `## Guion sugerido` : `## ${S.formato === "post" ? "Contenido" : "Láminas"} sugeridas`, ``);
+  const G = guion();
+  if (f.video) { L.push(`| # | Tiempo | Texto en pantalla | Narración | Visual | Fuente |`, `|---|---|---|---|---|---|`); G.forEach((b, i) => L.push(`| ${i + 1} | ${b.t} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`)); }
+  else { L.push(`| # | Texto principal | Texto de apoyo | Visual | Fuente |`, `|---|---|---|---|---|`); G.forEach((b, i) => L.push(`| ${i + 1} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`)); }
+  L.push(``, `## Visuales`, ``);
+  const fotos = S.usarFotos ? fotosDb.filter((x) => S.fotos.includes(x.id)) : [];
+  if (fotos.length) { L.push(`**Fotos subidas** (artefacto ${ARTIFACT_URL}; descárgalas con la herramienta Artifact, \`action: "read"\`, \`path: "<id>"\`):`); fotos.forEach((x) => L.push(`- \`${x.id}\`${x.nombre ? " · " + x.nombre : ""}`)); }
+  else L.push(`**Fotos subidas:** ninguna.`);
+  if (S.gemini) L.push(``, `**Gemini** (si faltan fotos; plantilla de la guía): ${g.foto}, en un negocio pequeño en México, luz natural, ${f.ratio}, espacio libre para texto. Sin texto, sin logotipos, sin pantallas legibles.`);
+  if (S.app) L.push(``, `**Escenas de la app (de las demos):** ${[...new Set(G.filter((b) => b.fuente === "Escena de la app").map((b) => b.visual))].join(" · ")}`);
+  if (f.video) {
+    L.push(``, `## Audio`, ``);
+    L.push(`- **Voz:** ${S.voz ? `${VOCES[vozFinal()]} (\`${vozFinal()}\`), según el elenco de la guía` : "sin voz; todo el mensaje en texto en pantalla"}`);
+    L.push(`- **Música:** ${MUSICAS[S.musica]}${S.musica === "medida" ? ` · prompt: "${MUSIC_PROMPT}"` : ""}${S.musica === "tendencia" ? " (exporta sin música)" : ""}`);
+    L.push(`- **Efectos:** los de la guía que correspondan (notificación al llegar el pedido, "ding" al pagar), máximo 3–4.`);
   }
-  if (Array.isArray(r.gemini)) S.gemini = r.gemini.map((g) => ({ prompt: str(g?.prompt), uso: str(g?.uso), aspecto: str(g?.aspecto) || FORMATS[S.formato].ratio })).filter((g) => g.prompt);
-  if (Array.isArray(r.escenas)) S.escenas = r.escenas.filter((e) => ESCENAS.includes(e));
-  if (FORMATS[S.formato].video && !S.vozManual && VOCES.some((v) => v[0] && v[0] === r.voz)) S.voz = r.voz;
-  for (const k of ["musicaPrompt", "efectos", "caption", "hashtags"]) if (str(r[k])) S[k] = str(r[k]);
-  S.ejemplo = false;
-  renderAll(); saveDraft();
+  L.push(``, `## Caption y hashtags`, ``, caption());
+  L.push(``, `## Entregables y guardado`, ``);
+  L.push(f.video ? `- MP4 ${f.ratio}${S.formato === "reel" && S.feed ? " y 4:5" : ""} + portada PNG + \`caption.txt\` en \`out/marketing/${id}/\`.` : `- PNG por lámina a ${f.size} + \`caption.txt\` en \`out/marketing/${id}/\`.`);
+  L.push(`- Fuente en el repo: \`src/videos/marketing/${id}/\` con \`brief.md\` (este pedido completo) y su config. Id de composición en Remotion: \`${idRemotion(id)}\`.`);
+  L.push(`- Al terminar, sube los archivos finales (MP4/PNG) al estudio (${ARTIFACT_URL}) con \`asset: true\` y actualiza el documento \`pedidos/${id}\` con \`ArtifactData\`: \`estado: "lista"\`, \`archivos: [{id, nombre, tipo}]\` y \`caption\`. Mientras trabajas, ponlo en \`estado: "en-produccion"\`.`);
+  L.push(`- Agrega a *Aprendizajes* de la ficha lo que salga de esta pieza.`);
+  return L.join("\n");
 }
-$("btn-proponer").addEventListener("click", proponer);
+function idRemotion(id) { return "Ig" + id.split("-").slice(1).map(cap).join(""); }
 
-/* ---------- pedidos guardados (db) ---------- */
-let pedidos = [];
-function renderPedidos() {
+/* copiar y guardar */
+async function copiar() {
+  const p = buildPrompt();
+  try { await navigator.clipboard.writeText(p); return true; }
+  catch { $("prompt-out").closest("details").open = true; const r = document.createRange(); r.selectNodeContents($("prompt-out")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return false; }
+}
+$("btn-copy").addEventListener("click", async () => { $("copy-status").textContent = (await copiar()) ? "Copiado. Pégalo en una sesión de aelika-videos." : "Seleccioné el prompt: cópialo con Ctrl/Cmd + C."; });
+$("btn-go").addEventListener("click", async () => {
+  const id = nombre(), prompt = buildPrompt();
+  const copied = await copiar();
+  if (!db) { $("copy-status").textContent = (copied ? "Copiado" : "Prompt seleccionado") + ". Guardar solo funciona dentro de claude.ai."; return; }
+  try {
+    await db.collection("pedidos").doc(id).set({ nombre: id, formato: S.formato, giro: S.giro, tema: S.tema, estilo: S.estilo, temporada: S.temporada || "",
+      gancho: ganchoFinal(), cta: CTAS[S.cta].texto, caption: caption(), prompt, estado: "pedido", archivos: [], creado: new Date().toISOString(), respuestas: JSON.stringify(S) });
+    $("copy-status").textContent = `Guardado como ${id}. ${copied ? "Prompt copiado: pégalo en una sesión de aelika-videos." : "Copia el prompt seleccionado."}`;
+  } catch (e) { $("copy-status").textContent = "No se pudo guardar. " + (copied ? "El prompt sí se copió." : ""); }
+});
+
+/* ================= Piezas ================= */
+const filt = { formato: "", giro: "", tema: "", estado: "" };
+function fillFilter(sel, label, entries, key) {
+  sel.replaceChildren(h("option", { value: "", text: label }), ...entries.map(([k, v]) => h("option", { value: k, text: v })));
+  sel.addEventListener("change", () => { filt[key] = sel.value; renderPieces(); });
+}
+fillFilter($("f-formato"), "Todos los formatos", Object.entries(FORMATOS).map(([k, v]) => [k, v.name]), "formato");
+fillFilter($("f-giro"), "Todos los negocios", Object.entries(GIROS).map(([k, v]) => [k, v.name]), "giro");
+fillFilter($("f-tema"), "Todos los temas", Object.entries(TEMAS).map(([k, v]) => [k, v.name]), "tema");
+fillFilter($("f-estado"), "Todos los estados", Object.entries(ESTADOS), "estado");
+function renderPieces() {
   if (!db) return;
-  if (!pedidos.length) { $("pedidos").replaceChildren(h("p", { class: "empty", text: "Aún no guardas pedidos. Usa Guardar pedido para tenerlos aquí y marcar cuáles ya se publicaron." })); return; }
-  $("pedidos").replaceChildren(...pedidos.map((p) => {
-    const d = p.data;
-    const estado = h("select", { "aria-label": "Estado de " + (d.pieza || "pedido"), style: "width:auto", on: { change: (e) => db.collection("pedidos").doc(p.id).update({ estado: e.target.value }).catch(() => {}) } },
-      [["borrador", "Borrador"], ["enviado", "Enviado a sesión"], ["publicado", "Publicado"]].map(([v, t]) => h("option", { value: v, text: t, selected: d.estado === v })));
-    const fecha = d.actualizado ? new Date(d.actualizado).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : "";
-    return h("div", { class: "item" },
-      h("div", { class: "t" }, h("b", { text: d.pieza || "Sin nombre" }), h("span", { class: "subtle", text: `${FORMATS[d.formato]?.name || ""} · ${fecha}` })),
-      h("span", { class: "pill " + (d.estado || "borrador"), text: { borrador: "Borrador", enviado: "Enviado", publicado: "Publicado" }[d.estado || "borrador"] }),
-      estado,
-      h("button", { type: "button", class: "btn btn-secondary btn-sm", text: currentId === p.id ? "Abierto" : "Abrir", disabled: currentId === p.id, on: { click: () => { try { S = { ...clone(EXAMPLE), ...JSON.parse(d.estadoJson), ejemplo: false }; } catch { return; } currentId = p.id; renderAll(); saveDraft(); renderPedidos(); window.scrollTo({ top: 0, behavior: "smooth" }); } } }));
+  const list = pedidos.filter((p) => Object.entries(filt).every(([k, v]) => !v || p.data[k] === v));
+  if (!list.length) { $("pieces").replaceChildren(h("p", { class: "empty", text: pedidos.length ? "Ninguna pieza con esos filtros." : "Aquí aparecen tus piezas en cuanto guardes el primer pedido." })); return; }
+  $("pieces").replaceChildren(...list.map(({ id, data: d }) => {
+    const files = Array.isArray(d.archivos) ? d.archivos.filter((a) => a && typeof a.id === "string" && /^[0-9a-f]{32}$/.test(a.id)) : [];
+    const first = files[0];
+    const isVideo = (a) => /video|mp4/.test(String(a.tipo)) || /\.mp4$/i.test(String(a.nombre));
+    const media = h("div", { class: "media" }, first ? (isVideo(first) ? h("video", { src: "/_blob/" + first.id, controls: true, playsinline: true, preload: "metadata" }) : h("img", { src: "/_blob/" + first.id, alt: String(d.gancho || "") }))
+      : h("span", { text: d.estado === "en-produccion" ? "En producción…" : "Aún sin archivos" }));
+    const estado = h("select", { "aria-label": "Estado", style: "width:auto;font-size:13px;padding:6px 8px", on: { change: (e) => db.collection("pedidos").doc(id).update({ estado: e.target.value }).catch(() => {}) } },
+      Object.entries(ESTADOS).map(([k, v]) => h("option", { value: k, text: v, selected: d.estado === k })));
+    const btns = files.map((a) => h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Descargar " + String(a.nombre || "archivo"), on: { click: () => descargar(a) } }));
+    const copyCap = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Copiar caption", on: { click: async (e) => { try { await navigator.clipboard.writeText(String(d.caption || "")); e.target.textContent = "Caption copiado"; } catch { e.target.textContent = "No se pudo copiar"; } } } });
+    const reuse = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Usar de base", on: { click: () => { try { S = { ...DEFAULT, ...JSON.parse(d.respuestas) }; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} } } });
+    return h("article", { class: "piece" }, media, h("div", { class: "body" },
+      h("span", { class: "pill " + (ESTADOS[d.estado] ? d.estado : "pedido"), text: ESTADOS[d.estado] || "Pedido" }),
+      h("b", { text: String(d.gancho || "") }),
+      h("div", { class: "tags" }, h("span", { class: "tag f", text: FORMATOS[d.formato]?.name || "" }), h("span", { class: "tag g", text: GIROS[d.giro]?.name || "" }), h("span", { class: "tag t", text: TEMAS[d.tema]?.name || "" })),
+      h("span", { class: "name", text: id }),
+      h("div", { class: "row" }, estado, copyCap, reuse, ...btns)));
   }));
 }
-$("btn-save").addEventListener("click", async () => {
-  if (!db) { $("copy-status").textContent = "Guardar no está disponible en esta vista; el borrador queda en este navegador."; return; }
-  const data = { pieza: S.pieza || "sin-nombre", formato: S.formato, prompt: buildPrompt(), estadoJson: JSON.stringify(S), actualizado: new Date().toISOString() };
-  try {
-    if (currentId) await db.collection("pedidos").doc(currentId).update(data);
-    else { const ref = await db.collection("pedidos").add({ ...data, estado: "borrador", creado: data.actualizado }); currentId = ref.id; await db.collection("pedidos").doc(currentId).update({ prompt: buildPrompt() }); }
-    $("copy-status").textContent = "Pedido guardado."; renderPrompt();
-  } catch (e) { $("copy-status").textContent = "No se pudo guardar: " + (e?.message || e?.code || "error"); }
-});
-$("btn-new").addEventListener("click", () => {
-  S = clone(EXAMPLE); S.ejemplo = false; S.pieza = ""; S.mensaje = ""; S.cta = ""; S.ideas = ""; S.ganchos = [""]; S.guion = [{ t: "", pantalla: "", narracion: "", visual: "", fuente: "Foto subida" }];
-  S.gemini = []; S.escenas = []; S.fotos = []; S.fotoUso = {}; S.vozManual = false; S.voz = vozSugerida(); S.caption = ""; S.hashtags = ""; S.efectos = ""; S.musicaPrompt = "";
-  currentId = null; renderAll(); saveDraft(); renderPedidos();
-});
-
-/* ---------- render ---------- */
-function renderAll() { renderFormats(); syncVisibility(); renderFields(); renderHooks(); renderBeats(); renderGemini(); renderEscenas(); renderPhotos(); renderPrompt(); }
-/* ---------- vista de día / noche ---------- */
-function setTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  $("th-light").setAttribute("aria-pressed", String(t === "light"));
-  $("th-dark").setAttribute("aria-pressed", String(t === "dark"));
-  try { localStorage.setItem("estudio-tema", t); } catch {}
+async function descargar(a) {
+  if (!dl) { $("db-status").textContent = "Descargar solo funciona dentro de claude.ai."; return; }
+  try { const r = await fetch("/_blob/" + a.id); const blob = await r.blob(); await dl.save({ filename: String(a.nombre || a.id), data: blob }); }
+  catch (e) { $("db-status").textContent = "No se pudo descargar " + String(a.nombre || "el archivo") + "."; }
 }
-let temaGuardado = null; try { temaGuardado = localStorage.getItem("estudio-tema"); } catch {}
-setTheme(temaGuardado === "dark" ? "dark" : "light");
-$("th-light").addEventListener("click", () => setTheme("light"));
-$("th-dark").addEventListener("click", () => setTheme("dark"));
 
-if (!S.tipo) S.tipo = "gancho";
-renderAll();
-
-/* ---------- capacidades ---------- */
+/* ================= Arranque ================= */
+function render() { renderQuestions(); renderPhotos(); renderSummary(); }
+render();
 (async () => {
-  if (!window.claude?.use) { $("btn-proponer").hidden = true; $("claude-msg").textContent = "Abre el estudio en claude.ai para usar Claude, subir fotos y guardar pedidos. Aquí puedes llenarlo a mano y copiar el prompt."; return; }
-  const [s, a, d, dlc] = await Promise.all(["sample", "assets", "db", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
-  sample = s; assets = a; db = d; dl = dlc;
-  if (!sample) { $("btn-proponer").hidden = true; $("claude-msg").textContent = "Claude no está disponible en esta vista. Llena el pedido a mano y copia el prompt."; }
-  if (!assets) { $("drop").querySelector("label").hidden = true; $("drop").querySelector(".subtle").textContent = "Subir fotos solo está disponible para quien puede editar el estudio."; }
-  renderPhotos();
-  if (!db) { $("db-status").textContent = "Sin guardado en esta vista"; return; }
-  $("db-status").textContent = "Cargando…";
-  const t = setTimeout(() => { $("db-status").textContent = "No se pudo conectar todavía"; }, 10000);
+  if (!window.claude?.use) return;
+  const [a, d, dlc] = await Promise.all(["assets", "db", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
+  assets = a; db = d; dl = dlc; renderPhotos();
+  if (!db) { $("db-status").textContent = "Las piezas guardadas no están disponibles en esta vista."; return; }
+  const timer = setTimeout(() => { $("db-status").textContent = "No se pudo conectar todavía."; }, 10000);
   db.collection("fotos").onSnapshot((snap) => {
-    fotosDb = snap.docs.map((x) => ({ id: x.id, ...x.data() })).sort((a, b) => String(a.creada).localeCompare(String(b.creada)));
-    S.fotos = S.fotos.filter((id) => fotosDb.some((f) => f.id === id));
-    renderPhotos(); renderPrompt();
+    fotosDb = snap.docs.map((x) => ({ id: x.id, ...x.data() })).sort((p, q) => String(p.creada).localeCompare(String(q.creada)));
+    renderPhotos(); renderSummary();
   }, () => {});
   db.collection("pedidos").onSnapshot((snap) => {
-    if (!snap.metadata?.fromCache) { clearTimeout(t); $("db-status").textContent = ""; }
-    pedidos = snap.docs.map((x) => ({ id: x.id, data: x.data() })).sort((a, b) => String(b.data.actualizado).localeCompare(String(a.data.actualizado)));
-    renderPedidos();
-  }, () => { clearTimeout(t); $("db-status").textContent = "No se pudieron cargar los pedidos"; });
+    if (!snap.metadata?.fromCache) { clearTimeout(timer); $("db-status").textContent = ""; }
+    pedidos = snap.docs.map((x) => ({ id: x.id, data: x.data() })).sort((p, q) => String(q.data.creado).localeCompare(String(p.data.creado)));
+    renderPieces(); renderSummary();
+  }, () => { clearTimeout(timer); $("db-status").textContent = "No se pudieron cargar las piezas."; });
 })();
 })();
 </script>

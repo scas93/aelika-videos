@@ -14,6 +14,24 @@ Los pedidos llegan casi siempre como un **prompt generado por el artefacto "Estu
 música, efectos). Está basada en el sistema de diseño de Aelika (https://claude.ai/artifact/VaERcioyH13GQ9fLsmYeS6),
 que manda en lo que la guía no cambie. Cuando un aprendizaje de aquí se confirma, pasa a la guía (sección o token).
 
+## Nombres, categorías y dónde se guardan
+
+- **Nombre automático** (lo pone el estudio, nadie lo inventa): `AAAAMMDD-formato-negocio-tema`, p. ej.
+  `20261202-reel-cafeterias-sin-fila`; si ya existe ese día, `-2`, `-3`. Se usa igual en todos lados: carpeta del repo,
+  `out/`, documento del estudio. El id de la composición de Remotion es `Ig` + el nombre en CamelCase sin la fecha
+  (p. ej. `IgReelCafeteriasSinFila`), con sufijo si se repite.
+- **Categorías:** formato (`reel`, `carrusel`, `post`, `historia`), negocio (`todos`, `cafeterias`, `panaderias`,
+  `restaurantes`, `tiendas`, `gimnasios`, `salones`, `b2b`), tema (`sin-fila`, `whatsapp`, `citas`, `clases`, `cobros`,
+  `encargos`, `domicilio`, `panel`, `sin-app`) y temporada opcional. Los temas y negocios viven en el estudio
+  (`estudio/estudio-contenido.html`, constantes `TEMAS` y `GIROS`): un tema nuevo se agrega ahí.
+- **Dónde se guarda cada cosa:**
+  - **Repo** (`src/videos/marketing/<nombre>/`): la fuente: `brief.md` con el pedido, config de Remotion, guion de
+    narración. Con eso se regenera la pieza.
+  - **Estudio** (colección `pedidos`, documento `<nombre>`): el estado (`pedido` → `en-produccion` → `lista` →
+    `publicada`), el caption y los **archivos finales** (MP4/PNG subidos como assets del estudio, campo
+    `archivos: [{id, nombre, tipo}]`). Desde ahí el usuario los ve, los descarga y copia el caption para publicar.
+  - **`out/`**: solo de trabajo; no se sube al repo (los MP4 pesan y se regeneran).
+
 ## Onboarding: qué preguntar (solo si el prompt no lo trae)
 
 1. **Formato:** reel · post · carrusel · historia.
