@@ -559,7 +559,7 @@ function buildPrompt() {
   if (S.temporada) L.push(`**Temporada:** ${S.temporada}. Adapta el gancho, los visuales y el caption a la fecha sin perder el mensaje.`);
   if (S.promo.trim()) L.push(`**Promoción a mencionar:** ${S.promo.trim()}`);
   L.push(`**Mostrar la app en teléfono:** ${S.app ? "sí" : "no"} · **Mostrar lo que ve el negocio:** ${S.negocio ? "sí" : "no"}`);
-  L.push(``, f.video ? `## Guion sugerido` : `## ${S.formato === "post" ? "Contenido" : "Láminas"} sugeridas`, ``);
+  L.push(``, f.video ? `## Guion sugerido` : (S.formato === "post" ? `## Contenido sugerido` : `## Láminas sugeridas`), ``);
   const G = guion();
   if (f.video) { L.push(`| # | Tiempo | Texto en pantalla | Narración | Visual | Fuente |`, `|---|---|---|---|---|---|`); G.forEach((b, i) => L.push(`| ${i + 1} | ${b.t} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`)); }
   else { L.push(`| # | Texto principal | Texto de apoyo | Visual | Fuente |`, `|---|---|---|---|---|`); G.forEach((b, i) => L.push(`| ${i + 1} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`)); }
