@@ -29,9 +29,13 @@ fs.mkdirSync('out', {recursive: true});
   const os = await import('os');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aelika-render-'));
   fs.writeFileSync(path.join(tmp, 'e.ts'), `import {PIEZAS} from '${path.resolve('src/videos/index.ts')}';
-export const p = PIEZAS.map((x) => ({id: x.id, nombre: x.nombre, laminas: x.laminas.map((l) => l.id)}));`);
+export const p = PIEZAS.map((x) => ({id: x.id, nombre: x.nombre, laminas: x.laminas.map((l) => l.id)}));
+import {REELS} from '${path.resolve('src/videos/index.ts')}';
+export const r = REELS.map((x) => ({id: x.id, nombre: x.nombre, feed: !!x.feed}));`);
   await build({entryPoints: [path.join(tmp, 'e.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: path.join(tmp, 'b.cjs'), logLevel: 'error', loader: {'.css': 'empty', '.woff': 'empty', '.woff2': 'empty'}, jsx: 'automatic'});
-  const pieza = (await import(path.join(tmp, 'b.cjs'))).p.find((x) => x.id === id);
+  const mod = await import(path.join(tmp, 'b.cjs'));
+  const pieza = mod.p.find((x) => x.id === id);
+  var reel = mod.r.find((x) => x.id === id);
   fs.rmSync(tmp, {recursive: true, force: true});
   if (pieza) {
     const dir = path.join('out', 'marketing', pieza.nombre);
@@ -46,27 +50,49 @@ export const p = PIEZAS.map((x) => ({id: x.id, nombre: x.nombre, laminas: x.lami
   }
 }
 
-const out = path.join('out', `${id}.mp4`);
-const raw = path.join('out', `${id}.raw.mp4`);
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...a], {stdio: 'inherit'});
 
-// 1. render
-execFileSync('npx', ['remotion', 'render', 'src/index.ts', id, norm ? raw : out, '--codec=h264', '--crf=18'], {stdio: 'inherit'});
-
-// 2. audio a -14 LUFS (dos pasadas de loudnorm; el video se copia sin recodificar)
-const hasAudio = norm && execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', raw]).toString().trim() !== '';
-if (norm && !hasAudio) {
-  fs.renameSync(raw, out);
-  console.log('audio: el video no tiene audio, no se normaliza');
+// Reel de Instagram (plantilla de reel): MP4 9:16 + portada PNG y, con `feed`, MP4 4:5 renderizado de su
+// propia composición (<Id>-4x5, contenido acomodado al lienzo, no el vertical estirado). Todo en out/marketing/<nombre>/.
+if (reel) {
+  const dir = path.join('out', 'marketing', reel.nombre);
+  fs.mkdirSync(dir, {recursive: true});
+  const outs = [];
+  for (const [comp, file] of [[id, `${reel.nombre}.mp4`], ...(reel.feed ? [[`${id}-4x5`, `${reel.nombre}-4x5.mp4`]] : [])]) {
+    const o = path.join(dir, file);
+    renderNorm(comp, o);
+    outs.push(o);
+  }
+  const cover = path.join(dir, `${reel.nombre}-portada.png`);
+  execFileSync('node', ['scripts/stills.mjs', id, dir, '0', '--scale', '1'], {stdio: 'inherit'});
+  fs.renameSync(path.join(dir, 'f0000.png'), cover);
+  console.log(`listo: ${[...outs, cover].join(', ')}`);
+  process.exit(0);
 }
-if (hasAudio) {
-  const target = 'I=-14:TP=-1.5:LRA=11';
-  const probe = spawnSync('ffmpeg', ['-hide_banner', '-i', raw, '-af', `loudnorm=${target}:print_format=json`, '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
-  const m = JSON.parse(probe.stderr.slice(probe.stderr.lastIndexOf('{')));
-  const af = `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
-  ff('-i', raw, '-c:v', 'copy', '-af', af, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out);
-  fs.rmSync(raw);
-  console.log(`audio: ${Number(m.input_i).toFixed(1)} LUFS → -14 LUFS`);
+
+const out = path.join('out', `${id}.mp4`);
+renderNorm(id, out);
+
+/** 1. Renderiza con Remotion y 2. normaliza el audio a -14 LUFS (dos pasadas de loudnorm; el video se copia). */
+function renderNorm(comp, out) {
+  const raw = out.replace(/\.mp4$/, '.raw.mp4');
+  execFileSync('npx', ['remotion', 'render', 'src/index.ts', comp, norm ? raw : out, '--codec=h264', '--crf=18'], {stdio: 'inherit'});
+
+  // 2. audio a -14 LUFS (dos pasadas de loudnorm; el video se copia sin recodificar)
+  const hasAudio = norm && execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', raw]).toString().trim() !== '';
+  if (norm && !hasAudio) {
+    fs.renameSync(raw, out);
+    console.log('audio: el video no tiene audio, no se normaliza');
+  }
+  if (hasAudio) {
+    const target = 'I=-14:TP=-1.5:LRA=11';
+    const probe = spawnSync('ffmpeg', ['-hide_banner', '-i', raw, '-af', `loudnorm=${target}:print_format=json`, '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
+    const m = JSON.parse(probe.stderr.slice(probe.stderr.lastIndexOf('{')));
+    const af = `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
+    ff('-i', raw, '-c:v', 'copy', '-af', af, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out);
+    fs.rmSync(raw);
+    console.log(`audio: ${Number(m.input_i).toFixed(1)} LUFS → -14 LUFS`);
+  }
 }
 
 // 3. miniatura

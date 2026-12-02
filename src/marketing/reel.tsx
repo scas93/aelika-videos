@@ -1,0 +1,193 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AelikaLogo} from '../aelika/Aelika';
+import {BrandProvider} from '../core/brand';
+import {ReelBloque, ReelConfig, anclaFrame, bloqueDur, bloqueInicios, reelDur} from '../core/pieza';
+import {Finger, Phone} from '../core/Phone';
+import {BEZEL, PHONE_LEFT, PHONE_TOP, PHONE_W, PS, SH} from '../core/theme';
+import {Lienzo, P, PildoraCta, T} from './lienzo';
+
+/**
+ * Plantilla de REEL de Instagram con la guía Aelika Redes (movimiento.md, plantillas.md):
+ *  - el gancho está escrito desde el primer cuadro (sin entrar desde negro ni abrir con el logo);
+ *  - el teléfono muestra CORTES de escenas de las demos (corte seco entre ellos), con un paso numerado arriba;
+ *  - cierre de marca (logo, frase y CTA) al final;
+ *  - subtítulos `pieza-subtitulo` sobre píldora, por encima de la zona segura de abajo.
+ * El mismo contenido se acomoda a 9:16 (1080×1920) o a 4:5 (1080×1350, feed).
+ */
+
+type Layout = {
+  w: number;
+  h: number;
+  /** primera línea de texto (debajo de la zona segura de arriba o del margen + recorte del perfil) */
+  top: number;
+  /** borde inferior de los subtítulos */
+  subBottom: number;
+  phone: {top: number; h: number};
+  cierre: {logo: number; frase: number; cta: number};
+};
+
+const LAYOUTS: Record<'9x16' | '4x5', Layout> = {
+  // zonas seguras de reel: 250 arriba, 420 abajo, 120 a la derecha
+  '9x16': {w: 1080, h: 1920, top: 280, subBottom: 1490, phone: {top: 380, h: 990}, cierre: {logo: 700, frase: 880, cta: 1080}},
+  // feed: margen 72 + recorte de 45 del perfil
+  '4x5': {w: 1080, h: 1350, top: P.margen + P.recortePerfil, subBottom: 1350 - P.margen - P.recortePerfil, phone: {top: 220, h: 850}, cierre: {logo: 400, frase: 580, cta: 780}},
+};
+
+const curvaEntrada = Easing.bezier(0.16, 1, 0.3, 1);
+const ent = (f: number, a: number, len = 14) => interpolate(f, [a, a + len], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: curvaEntrada});
+const TRIO = [P.azul, P.violeta, P.rosa];
+
+/** Frase resaltada: entra en el color base y 0.3 s después cambia al resaltado (movimiento.md). */
+const Resaltado: React.FC<{base: string; color: string; from?: number; children: React.ReactNode}> = ({base, color, from = 9, children}) => {
+  const f = useCurrentFrame();
+  const p = ent(f, from, 14);
+  return <span style={{color: p >= 1 ? color : mix(base, color, p)}}>{children}</span>;
+};
+const mix = (a: string, b: string, t: number) => {
+  const h = (s: string) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+  const [x, y] = [h(a), h(b)];
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`;
+};
+
+// ------------------------------------------------------------------ bloques
+const BloqueFoto: React.FC<{b: Extract<ReelBloque, {tipo: 'foto'}>; L: Layout}> = ({b, L}) => {
+  const f = useCurrentFrame();
+  const kb = interpolate(f, [0, b.dur], [1, 1.08]); // Ken Burns
+  const s = interpolate(f, [0, 24], [1.04, 1], {extrapolateRight: 'clamp', easing: curvaEntrada}); // gancho: leve, sin fade
+  return (
+    <Lienzo fondo={P.fondoTinta} color={P.sobreTinta}>
+      <Img src={staticFile(b.foto)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.pos ?? '50% 50%', transform: `scale(${kb})`, transformOrigin: '50% 70%'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: L.top + 620, background: 'linear-gradient(180deg, rgba(11,11,20,.72) 0%, rgba(11,11,20,.55) 55%, rgba(11,11,20,0) 100%)'}} />
+      <div style={{position: 'absolute', left: P.margen, right: P.margen + (L.h === 1920 ? 48 : 0), top: L.top, ...T.gancho, transform: `scale(${s})`, transformOrigin: '0 0'}}>
+        {b.texto[0]} <Resaltado base={P.sobreTinta} color={P.resaltadoOscuro}>{b.texto[1]}</Resaltado>
+        {b.texto[2] ? ` ${b.texto[2]}` : ''}
+      </div>
+    </Lienzo>
+  );
+};
+
+const BloqueTelefono: React.FC<{b: Extract<ReelBloque, {tipo: 'telefono'}>; L: Layout; continua?: boolean}> = ({b, L, continua}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  // teléfono: sube 120 px con spring sin rebote (t-lento)
+  // si viene de otro bloque de teléfono, el teléfono ya está en su lugar (corte seco, solo cambia el paso)
+  const up = continua ? 1 : spring({frame: f, fps, config: {damping: 200}, durationInFrames: 24});
+  const PH = (SH + BEZEL * 2) * PS;
+  const k = L.phone.h / PH;
+  const left = (L.w - PHONE_W * k) / 2;
+  const tx = left - PHONE_LEFT * k;
+  const ty = L.phone.top - PHONE_TOP * k + (1 - up) * 120;
+  let t = 0;
+  const cortes = b.cortes.map((c) => {
+    const s = t;
+    t += c.hasta - c.desde;
+    return {...c, s};
+  });
+  const paso = ent(f, 4);
+  const R = 0.5 * L.phone.h; // círculos del símbolo detrás del teléfono (8–12 %)
+  return (
+    <Lienzo>
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{position: 'absolute', width: R, height: R, borderRadius: '50%', background: TRIO[i], opacity: 0.1, left: L.w / 2 - R / 2 + [-0.42, 0.42, 0][i] * R, top: L.phone.top + L.phone.h * [0.3, 0.3, 0.62][i] - R / 2}} />
+      ))}
+      {b.paso && (
+        <div style={{position: 'absolute', left: P.margen, right: P.margen, top: L.top, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, opacity: paso, transform: `translateY(${(1 - paso) * 24}px)`}}>
+          <div style={{width: 76, height: 76, borderRadius: 999, background: TRIO[(b.paso.n - 1) % 3], color: b.paso.n % 3 === 0 ? P.tinta : P.sobreTinta, display: 'grid', placeItems: 'center', fontSize: 42, fontWeight: 700}}>{b.paso.n}</div>
+          <div style={{...T.titularSm}}>{b.paso.texto}</div>
+        </div>
+      )}
+      <div style={{position: 'absolute', inset: 0, transform: `translate(${tx}px, ${ty}px) scale(${k})`, transformOrigin: '0 0', opacity: interpolate(up, [0, 0.4], [0, 1], {extrapolateRight: 'clamp'})}}>
+        <Phone>
+          {cortes.map((c, i) => (
+            <Sequence key={i} from={c.s} durationInFrames={c.hasta - c.desde} layout="none">
+              <Sequence from={-c.desde} layout="none">
+                <c.escena.Component />
+                <Finger taps={(c.escena.taps ?? []).filter((tp) => tp.f >= c.desde && tp.f < c.hasta)} />
+              </Sequence>
+            </Sequence>
+          ))}
+        </Phone>
+      </div>
+    </Lienzo>
+  );
+};
+
+const BloqueCierre: React.FC<{b: Extract<ReelBloque, {tipo: 'cierre'}>; L: Layout}> = ({b, L}) => {
+  const f = useCurrentFrame();
+  const frase = ent(f, 16);
+  const cta = ent(f, 24);
+  return (
+    <Lienzo>
+      <div style={{position: 'absolute', left: 0, right: 0, top: L.cierre.logo - 60, display: 'flex', justifyContent: 'center'}}>
+        {/* la animación de Aelika arranca adelantada para que el logo esté armado cuando suena el CTA */}
+        <AelikaLogo t={f + 20} scale={0.62} />
+      </div>
+      <div style={{position: 'absolute', left: P.margen, right: P.margen, top: L.cierre.frase, textAlign: 'center', ...T.titularSm, opacity: frase, transform: `translateY(${(1 - frase) * 24}px)`}}>
+        {b.frase[0]}
+        <br />
+        <Resaltado base={P.tinta} color={P.resaltado} from={26}>
+          {b.frase[1]}
+        </Resaltado>
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: L.cierre.cta, display: 'flex', justifyContent: 'center', opacity: cta, transform: `scale(${0.96 + 0.04 * cta})`}}>
+        <PildoraCta texto={b.cta} />
+      </div>
+    </Lienzo>
+  );
+};
+
+const Subtitulos: React.FC<{cfg: ReelConfig; L: Layout}> = ({cfg, L}) => {
+  const f = useCurrentFrame();
+  const ini = bloqueInicios(cfg);
+  const subs = (cfg.subtitulos ?? []).map((s, i, arr) => {
+    const a = anclaFrame(cfg, s);
+    const finBloque = ini[s.bloque] + bloqueDur(cfg.bloques[s.bloque]);
+    const sig = arr[i + 1] ? anclaFrame(cfg, arr[i + 1]) : Infinity;
+    const b = s.hasta !== undefined ? a + Math.round(s.hasta * 30) : Math.min(finBloque, sig);
+    return {a, b, texto: s.texto};
+  });
+  const s = subs.find((x) => f >= x.a && f < x.b);
+  if (!s) return null;
+  return (
+    <div style={{position: 'absolute', left: P.margen, right: P.margen + (L.h === 1920 ? 48 : 0), bottom: L.h - L.subBottom, display: 'flex', justifyContent: 'center'}}>
+      <div style={{background: 'rgba(11, 11, 20, 0.72)', color: P.sobreTinta, borderRadius: P.radio, padding: '18px 34px', textAlign: 'center', fontFamily: 'Figtree, sans-serif', ...T.subtitulo, textWrap: 'balance'} as React.CSSProperties}>
+        {s.texto}
+      </div>
+    </div>
+  );
+};
+
+export const ReelTemplate: React.FC<{cfg: ReelConfig; formato: '9x16' | '4x5'}> = ({cfg, formato}) => {
+  const L = LAYOUTS[formato];
+  const ini = bloqueInicios(cfg);
+  const total = reelDur(cfg);
+  return (
+    <BrandProvider brand={cfg.brand}>
+      <AbsoluteFill style={{background: P.fondoClaro, overflow: 'hidden'}}>
+        {cfg.bloques.map((b, i) => (
+          <Sequence key={i} from={ini[i]} durationInFrames={bloqueDur(b)} layout="none">
+            {b.tipo === 'foto' ? <BloqueFoto b={b} L={L} /> : b.tipo === 'telefono' ? <BloqueTelefono b={b} L={L} continua={cfg.bloques[i - 1]?.tipo === 'telefono'} /> : <BloqueCierre b={b} L={L} />}
+          </Sequence>
+        ))}
+        <Subtitulos cfg={cfg} L={L} />
+      </AbsoluteFill>
+      {(cfg.voz ?? []).map((v, i) => (
+        <Sequence key={'v' + i} from={anclaFrame(cfg, v)} layout="none">
+          <Audio src={staticFile(v.src)} volume={v.volume ?? 1} />
+        </Sequence>
+      ))}
+      {(cfg.efectos ?? []).map((v, i) => (
+        <Sequence key={'e' + i} from={anclaFrame(cfg, v)} layout="none">
+          <Audio src={staticFile(v.src)} volume={v.volume ?? 0.6} />
+        </Sequence>
+      ))}
+      {cfg.musica && (
+        <Audio
+          src={staticFile(cfg.musica.src)}
+          volume={(f) => (cfg.musica!.volume ?? (cfg.voz?.length ? 0.15 : 0.8)) * interpolate(f, [0, 9, total - 45, total - 2], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+        />
+      )}
+    </BrandProvider>
+  );
+};

@@ -1,10 +1,11 @@
 import React from 'react';
 import {Composition, Folder, useCurrentFrame} from 'remotion';
 import {VideoTemplate, videoDuration} from './core/Composer';
-import {PIEZA_SIZES, PiezaConfig} from './core/pieza';
+import {PIEZA_SIZES, PiezaConfig, ReelConfig, reelDur} from './core/pieza';
+import {ReelTemplate} from './marketing/reel';
 import {FPS, H, W} from './core/theme';
 import {VideoConfig} from './core/types';
-import {PIEZAS, VIDEO_GROUPS} from './videos';
+import {PIEZAS, REELS, VIDEO_GROUPS} from './videos';
 
 // La configuración trae componentes (no serializables), así que se envuelve en vez de pasarse como props.
 const make = (cfg: VideoConfig) => {
@@ -24,6 +25,12 @@ const makePieza = (cfg: PiezaConfig) => {
 };
 const PIEZA_ENTRIES = PIEZAS.map((cfg) => ({cfg, Comp: makePieza(cfg)}));
 
+// Reels: 9:16 y, con `feed`, 4:5 nativo
+const REEL_ENTRIES = REELS.flatMap((cfg) => [
+  {id: cfg.id, cfg, w: 1080, h: 1920, Comp: (() => <ReelTemplate cfg={cfg} formato="9x16" />) as React.FC},
+  ...(cfg.feed ? [{id: `${cfg.id}-4x5`, cfg, w: 1080, h: 1350, Comp: (() => <ReelTemplate cfg={cfg} formato="4x5" />) as React.FC}] : []),
+]);
+
 export const RemotionRoot: React.FC = () => (
   <>
     {GROUPS.map((g) => (
@@ -36,6 +43,11 @@ export const RemotionRoot: React.FC = () => (
     <Folder name="Piezas">
       {PIEZA_ENTRIES.map(({cfg, Comp}) => (
         <Composition key={cfg.id} id={cfg.id} component={Comp} durationInFrames={cfg.laminas.length} fps={FPS} {...PIEZA_SIZES[cfg.formato]} />
+      ))}
+    </Folder>
+    <Folder name="Reels">
+      {REEL_ENTRIES.map((e) => (
+        <Composition key={e.id} id={e.id} component={e.Comp} durationInFrames={reelDur(e.cfg)} fps={FPS} width={e.w} height={e.h} />
       ))}
     </Folder>
   </>

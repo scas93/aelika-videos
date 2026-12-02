@@ -7,7 +7,7 @@ Proyecto en [Remotion](https://www.remotion.dev/) (React → MP4) para los video
 | Tipo | Carpeta | Para qué es | Estado |
 |---|---|---|---|
 | **Demos comerciales** | `src/videos/demos/` | Herramienta de venta: simulan el flujo completo de un cliente con la **marca del prospecto** (su logo, colores, productos y precios) para que se imagine usando Aelika. Se mandan uno a uno a cada prospecto. | En uso: Casa Occidente, Detona, La Carnicería Lira, Pulso Studio (genérico de fitness), Karmele (dos perspectivas), Café Aurora (genérico de cafetería con iPad) y su versión "pide y pasa sin fila" |
-| **Marketing / Instagram** | `src/videos/marketing/` | Reels, posts, carruseles e historias para el Instagram de Aelika. Los pedidos salen del artefacto *Estudio de contenido* (formato `PEDIR-CONTENIDO.md`). | Ficha, skill `contenido-instagram`, scripts y base de posts (`IgPostCafeteriasSinFila`) |
+| **Marketing / Instagram** | `src/videos/marketing/` | Reels, posts, carruseles e historias para el Instagram de Aelika. Los pedidos salen del artefacto *Estudio de contenido* (formato `PEDIR-CONTENIDO.md`). | Ficha, skill `contenido-instagram`, scripts y bases de post (`IgPostCafeteriasSinFila`) y reel (`IgReelGimnasiosClases`) |
 
 En **las demos comerciales** importa, sobre todo:
 - **Personalización:** que el prospecto vea *su* negocio. Usa sus datos reales; los datos inventados (reseñas, seguidores, precios) solo en las demos genéricas.
@@ -56,6 +56,15 @@ Para capturas sueltas: `node scripts/stills.mjs <Id> out/stills 140 520 1300` (`
 y arma `out/<Id>-hoja.png` con el recorte 3:4 del perfil en rojo. Escena de post con foto a sangre: `src/scenes/post-foto.tsx`
 (`PostFoto`: eyebrow, titular con frase resaltada, pasos numerados y píldora de CTA). Tokens de la guía Aelika Redes y piezas
 base (`Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`, letra Figtree): `src/marketing/lienzo.tsx`.
+
+**Reels de Instagram:** `ReelConfig` en `src/core/pieza.ts`, registrados en `REELS` (`src/videos/marketing/index.ts`), con la
+plantilla `src/marketing/reel.tsx` (carpeta *Reels* del Studio). Un reel es una lista de bloques: `foto` (el gancho escrito desde el
+primer cuadro sobre una foto con velo y Ken Burns), `telefono` (paso numerado arriba y **cortes** `[desde, hasta)` de cualquier escena
+de las demos, con su dedo; dos bloques de teléfono seguidos no repiten la entrada) y `cierre` (logo de Aelika, frase y píldora de CTA).
+La voz, los subtítulos y los efectos se anclan a un bloque: `{bloque: 2, at: 0.1}` (segundos). Con `feed: true` se registra también
+`<Id>-4x5`, el mismo reel acomodado al lienzo de feed. `npm run render -- <Id>` saca `<nombre>.mp4` (9:16), `<nombre>-4x5.mp4` y
+`<nombre>-portada.png` en `out/marketing/<nombre>/`, con el audio a -14 LUFS; `npm run check -- <Id> --sheet` revisa archivos, voz
+encimada o fuera del video, largo de subtítulos y arma `out/<Id>-hoja.png` (zonas seguras en rojo) y `out/<Id>-4x5-hoja.png`.
 
 Generadores para contenido de Instagram (ver `src/videos/marketing/TIPO.md`):
 - `NODE_USE_ENV_PROXY=1 node scripts/imagen.mjs "<prompt>" salida.png --aspect 4:5 [--ref foto.jpg]`: imagen con Gemini (necesita la network secret de `generativelanguage.googleapis.com`).

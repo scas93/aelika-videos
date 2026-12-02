@@ -110,8 +110,14 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     gancho, titular con frase resaltada, pasos numerados y píldora de CTA). Copia su carpeta y cambia `config.tsx`.
   - Tokens y piezas sueltas de la guía (colores `P`, escala `T`, `Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`) en
     `src/marketing/lienzo.tsx`. Una composición nueva (carrusel, historia) va en `src/scenes/` y se documenta en `README.md`.
-- **Reels e historias en video:** aún sin base; son `VideoConfig` en `MARKETING` (`src/videos/marketing/index.ts`).
-  Con el primero, reutiliza escenas de las demos y los componentes de `src/marketing/` y `src/aelika/`.
+- **Reels (e historias en video):** son `ReelConfig` (`src/core/pieza.ts`), registrados en `REELS` de
+  `src/videos/marketing/index.ts`, con la plantilla `src/marketing/reel.tsx`: **bloques** `foto` (gancho sobre foto, desde el
+  primer cuadro), `telefono` (paso numerado + **cortes** `[desde, hasta)` de escenas de las demos, con su dedo) y `cierre`
+  (logo, frase y CTA), más `voz`, `subtitulos` y `efectos` anclados a un bloque (`{bloque, at}` en segundos).
+  Con `feed: true` se registra también `<Id>-4x5`, el mismo contenido acomodado al lienzo de feed.
+  `npm run render -- <Id>` saca MP4 9:16, MP4 4:5 y portada en `out/marketing/<nombre>/`; `check --sheet` revisa voz,
+  archivos y largo, y arma hojas con las zonas seguras en rojo.
+  - Base: `20261202-reel-gimnasios-clases` (15 s: gancho 3 s · 2 pasos de 4.5 s · cierre 3 s).
 
 ## Aprendizajes
 
@@ -136,6 +142,21 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     principal: no se puso en la imagen (el caption lo cuenta).
   - **Prompt de Gemini:** pedir "el tercio superior es pared lisa o fondo desenfocado sin objetos" para dejar sitio al
     texto sobre el velo.
+
+- **2026-12-02 · 20261202-reel-gimnasios-clases (primer reel):**
+  - **No uses la plantilla de las demos para reels:** abre con el logo de Aelika (la guía lo prohíbe) y su flujo dura >60 s.
+    La plantilla de reel muestra **cortes** de las escenas: de los 35 s de `classesStorefront` bastan 9 s
+    (120–255 día y clases · 338–378 toca la clase · 785–880 Apple Pay → Listo).
+  - **Los tiempos los manda la voz:** genera la narración primero, mide cada frase y ajusta los bloques. Ana María a 1.0:
+    ~2.8 palabras/s. El cierre necesita 3 s para que el logo esté armado cuando suena el CTA (la animación del logo se adelanta 20 cuadros).
+  - **Subtítulos en 9:16:** con el borde inferior en y = 1490 (límite de la zona segura de 420) tapan solo la barra de URL del teléfono;
+    en 1440 tapaban los botones de pago. Teléfono de 990 px de alto (52 %) arriba en y = 380.
+  - **Gemini mete logotipos de marca** (tenis deportivos). Revisa a tamaño completo y quítalos con `--ref` y "solo cambia X";
+    funcionó a la primera y conserva caras, ropa y luz.
+  - **Fotos para reels:** pedir "la mitad superior es pared lisa o ventana desenfocada; las personas en la mitad inferior" deja
+    sitio al gancho de 3 líneas.
+  - **4:5 nativo** en vez de estirar el vertical: misma config, otro `Layout` (márgenes del feed).
+  - Subtítulos sin la palabra en curso resaltada (la guía lo pide): falta la duración por palabra; pendiente para otra pieza.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

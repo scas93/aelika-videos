@@ -42,8 +42,9 @@ Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto 
 
 ## 3. Produce
 
-- Reels e historias en video: composición de Remotion de 1080×1920 que respete las zonas seguras de la ficha,
-  con subtítulos que repiten la voz. Reutiliza escenas de `src/scenes/` y la marca de `src/aelika/`.
+- Reels e historias en video: `ReelConfig` con la plantilla de reel (`src/marketing/reel.tsx`; ver "Bases para arrancar"
+  en la ficha): gancho sobre foto, pasos con cortes de escenas de las demos y cierre, con subtítulos que repiten la voz.
+  Genera la voz **antes** de fijar los tiempos de los bloques. `feed: true` agrega la versión 4:5 nativa.
 - Posts, carruseles e historias fijas: `PiezaConfig` (un frame por lámina) registrada en `PIEZAS` de
   `src/videos/marketing/index.ts`; parte de la base de la ficha ("Bases para arrancar") y exporta con
   `npm run render -- <Id>` (un PNG por lámina en `out/marketing/<pieza>/`).
@@ -53,7 +54,7 @@ Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto 
 ## 4. Revisa y entrega
 
 1. `npm run check -- <Id> --sheet` sin errores y revisa la hoja de cuadros (zonas seguras, texto legible, gancho).
-2. `npm run render -- <Id>` (agrega `--formats 9x16,4x5` si se pidió feed).
+2. `npm run render -- <Id>` (reels: 9:16, 4:5 si `feed` y portada; piezas fijas: un PNG por lámina).
 3. Sube los archivos finales al estudio (https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy): `Artifact` publish con
    `url` del estudio, `asset: true` y `file_path` (o `file_paths`). Luego `ArtifactData` `update` de `pedidos/<nombre>`:
    `estado: "lista"`, `archivos: [{id, nombre, tipo}]` (id = los 32 caracteres del `/_blob/<id>` que devuelve la subida)

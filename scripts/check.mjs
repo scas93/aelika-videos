@@ -29,7 +29,7 @@ const FPS = 30;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aelika-check-'));
 const entry = path.join(tmp, 'entry.ts');
 fs.writeFileSync(entry, `
-import {VIDEOS, PIEZAS} from '${path.resolve('src/videos/index.ts')}';
+import {VIDEOS, PIEZAS, REELS} from '${path.resolve('src/videos/index.ts')}';
 import {buildTimeline, flowStart, narrationAnchorFrame} from '${path.resolve('src/core/Composer.tsx')}';
 export const data = VIDEOS.map((cfg) => {
   const tl = buildTimeline(cfg);
@@ -48,11 +48,19 @@ export const data = VIDEOS.map((cfg) => {
     cfg,
   };
 });
+import {anclaFrame, reelDur, bloqueInicios, bloqueDur} from '${path.resolve('src/core/pieza.ts')}';
+export const reels = REELS.map((r) => ({id: r.id, feed: !!r.feed, total: reelDur(r),
+  bloques: r.bloques.map((b, i) => ({tipo: b.tipo, start: bloqueInicios(r)[i], dur: bloqueDur(b)})),
+  fotos: r.bloques.flatMap((b) => (b.tipo === 'foto' ? [b.foto] : [])),
+  voz: (r.voz ?? []).map((v) => ({src: v.src, at: anclaFrame(r, v)})),
+  efectos: (r.efectos ?? []).map((v) => ({src: v.src, at: anclaFrame(r, v)})),
+  musica: r.musica?.src ?? null,
+  subs: (r.subtitulos ?? []).map((x) => x.texto)}));
 export const piezas = PIEZAS.map((p) => ({id: p.id, nombre: p.nombre, formato: p.formato, archivos: p.archivos ?? [],
   laminas: p.laminas.map((l) => ({id: l.id, textos: l.textos ?? []}))}));`);
 const outFile = path.join(tmp, 'bundle.cjs');
 await build({entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', outfile: outFile, logLevel: 'error', loader: {'.css': 'empty', '.woff': 'empty', '.woff2': 'empty'}, jsx: 'automatic'});
-const {data, piezas} = await import(outFile);
+const {data, piezas, reels} = await import(outFile);
 
 const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
 const files = (obj, acc = new Set()) => {
@@ -123,6 +131,46 @@ for (const v of data.filter((d) => all || only.includes(d.id))) {
     console.log(`  hoja de cuadros: out/${v.id}-hoja.png (${pngs.length} cuadros, ${cols}×${rows})`);
   }
 }
+// Reels (plantilla de reel)
+const MAX_SUB_REEL = 42; // ~6–7 palabras: 2 líneas de pieza-subtitulo
+for (const r of reels.filter((d) => all || only.includes(d.id))) {
+  const E = [], W = [];
+  console.log(`\n■ ${r.id} · reel · ${(r.total / FPS).toFixed(1)} s${r.feed ? ' (+ 4:5)' : ''} · bloques: ${r.bloques.map((b) => `${b.tipo} @${(b.start / FPS).toFixed(1)}s`).join(', ')}`);
+  for (const f of [...r.fotos, ...r.voz.map((v) => v.src), ...r.efectos.map((v) => v.src)]) if (!fs.existsSync(path.join('public', f))) E.push(`falta public/${f}`);
+  if (r.musica && !fs.existsSync(path.join('public', r.musica))) W.push(`falta la música public/${r.musica}`);
+  if (r.bloques[0]?.tipo !== 'foto') W.push('el reel no abre con el gancho sobre foto (la guía pide el gancho desde el primer cuadro)');
+  if (r.total / FPS > 30) W.push(`dura ${(r.total / FPS).toFixed(1)} s (un reel de Aelika va de 15 a 30 s)`);
+  const clips = r.voz.filter((v) => fs.existsSync(path.join('public', v.src))).map((v) => ({...v, s: v.at / FPS, e: v.at / FPS + dur(path.join('public', v.src))})).sort((a, b) => a.s - b.s);
+  for (const [i, c] of clips.entries()) {
+    const name = path.basename(c.src);
+    if (c.e > r.total / FPS) E.push(`${name} termina ${(c.e - r.total / FPS).toFixed(2)} s después del final`);
+    if (clips[i - 1] && c.s < clips[i - 1].e - 0.02) E.push(`${name} se encima ${(clips[i - 1].e - c.s).toFixed(2)} s con ${path.basename(clips[i - 1].src)}`);
+  }
+  if (clips.length) console.log('  voz: ' + clips.map((c) => `${path.basename(c.src, '.mp3')} ${c.s.toFixed(1)}–${c.e.toFixed(1)}`).join(' · '));
+  for (const t of r.subs) if (t.length > MAX_SUB_REEL) W.push(`subtítulo largo (${t.length} car.): "${t}"`);
+  for (const e of E) console.log('  ✗ ' + e);
+  for (const w of W) console.log('  ⚠ ' + w);
+  if (!E.length && !W.length) console.log('  ✓ sin problemas');
+  errors += E.length;
+  if (sheet && !E.length) {
+    const frames = [...new Set([0, ...r.bloques.flatMap((b) => [b.start + 12, b.start + Math.floor(b.dur * 0.7)]), r.total - 2])].sort((a, b) => a - b);
+    for (const [comp, w, h, name] of [[r.id, 270, 480, `${r.id}-hoja.png`], ...(r.feed ? [[`${r.id}-4x5`, 288, 360, `${r.id}-4x5-hoja.png`]] : [])]) {
+      const dir = path.join(tmp, comp);
+      execFileSync('node', ['scripts/stills.mjs', comp, dir, ...frames.map(String)], {stdio: 'ignore'});
+      const pngs = fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(dir, f));
+      const cols = Math.min(6, pngs.length);
+      // zonas seguras del reel en rojo (arriba 250, abajo 420, derecha 120)
+      const zones = h === 480 ? `,drawbox=x=0:y=0:w=iw:h=${250 / 4}:color=red@0.25:t=fill,drawbox=x=0:y=ih-${420 / 4}:w=iw:h=${420 / 4}:color=red@0.25:t=fill,drawbox=x=iw-${120 / 4}:y=0:w=${120 / 4}:h=ih:color=red@0.25:t=fill` : '';
+      fs.mkdirSync('out', {recursive: true});
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...pngs.flatMap((p) => ['-i', p]), '-filter_complex',
+        pngs.map((_, i) => `[${i}:v]scale=${w}:${h}${zones},drawtext=text='${Math.round(frames[i] / FPS * 10) / 10}s':x=8:y=8:fontsize=22:fontcolor=white:box=1:boxcolor=black@0.6[v${i}]`).join(';') + ';' +
+        pngs.map((_, i) => `[v${i}]`).join('') + `xstack=inputs=${pngs.length}:layout=${pngs.map((_, i) => `${(i % cols) * w}_${Math.floor(i / cols) * h}`).join('|')}:fill=white`,
+        path.join('out', name)]);
+      console.log(`  hoja de cuadros: out/${name} (${pngs.length} cuadros${h === 480 ? '; en rojo, las zonas seguras de Instagram' : ''})`);
+    }
+  }
+}
+
 // Piezas fijas (posts, carruseles, historias fijas)
 const MAX_PALABRAS = 8; // por texto en pantalla (guía Aelika Redes)
 for (const p of piezas.filter((d) => all || only.includes(d.id))) {
