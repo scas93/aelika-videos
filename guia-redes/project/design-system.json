@@ -1,0 +1,43 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {"v": 1, "at": "2026-12-02T16:34:24Z"},
+  "title": "Aelika Redes",
+  "namespace": "AelikaRedes",
+  "libraries": [],
+  "sections": {},
+  "groups": ["Logos", "Fotos", "Canales"],
+  "assetGroups": {
+    "Logos": {"name": "Logos", "tile": "m",
+      "order": ["aelika-logo-color-claro.svg","aelika-logo-color-oscuro.svg","aelika-logo-blanco.svg","aelika-sello-color-claro.svg","aelika-sello-color-oscuro.svg","aelika-simbolo-color-claro.svg","aelika-simbolo-color-oscuro.svg","aelika-simbolo-blanco.svg","perfil-redes-claro-1080.png","perfil-redes-oscuro-1080.png"],
+      "files": {
+        "aelika-logo-color-claro.svg": {"name":"aelika-logo-color-claro.svg","blob":"0126eff5239999a6c27df351a4cf1e5f","size":5139,"type":"image/svg+xml"},
+        "aelika-logo-color-oscuro.svg": {"name":"aelika-logo-color-oscuro.svg","blob":"9d785f1d536db37ec4b9db5e0c408a2b","size":5139,"type":"image/svg+xml"},
+        "aelika-logo-blanco.svg": {"name":"aelika-logo-blanco.svg","blob":"387b1372c090f0ce23ad81c21a164102","size":4730,"type":"image/svg+xml"},
+        "aelika-sello-color-claro.svg": {"name":"aelika-sello-color-claro.svg","blob":"f4aa5bbbf2827e54faf5ad5112371429","size":5976,"type":"image/svg+xml"},
+        "aelika-sello-color-oscuro.svg": {"name":"aelika-sello-color-oscuro.svg","blob":"06b5362bd94b258a5b5cf693f587c7ba","size":5976,"type":"image/svg+xml"},
+        "aelika-simbolo-color-claro.svg": {"name":"aelika-simbolo-color-claro.svg","blob":"6d6bd805afc482dc748cc95b43a8ac37","size":725,"type":"image/svg+xml"},
+        "aelika-simbolo-color-oscuro.svg": {"name":"aelika-simbolo-color-oscuro.svg","blob":"793b7a3a906a0489099685bd8b0c5e16","size":725,"type":"image/svg+xml"},
+        "aelika-simbolo-blanco.svg": {"name":"aelika-simbolo-blanco.svg","blob":"bd399c6f1266cc91895d70a86bf6c1cc","size":316,"type":"image/svg+xml"},
+        "perfil-redes-claro-1080.png": {"name":"perfil-redes-claro-1080.png","blob":"51eb6ef182b5c84565fa93376067ad00","size":23089,"type":"image/png"},
+        "perfil-redes-oscuro-1080.png": {"name":"perfil-redes-oscuro-1080.png","blob":"d8ceea657cad92b49158b7a6c694c2ee","size":26012,"type":"image/png"}
+      }},
+    "Fotos": {"name": "Fotos", "tile": "l",
+      "order": ["foto-retail.webp","foto-gimnasio.webp","foto-salon.webp","foto-b2b.webp"],
+      "files": {
+        "foto-retail.webp": {"name":"foto-retail.webp","blob":"1d6e732393a8989782d56eb59f8290d2","size":57358,"type":"image/webp"},
+        "foto-gimnasio.webp": {"name":"foto-gimnasio.webp","blob":"7c1a7da71612184a461268eaae3c3d0a","size":71240,"type":"image/webp"},
+        "foto-salon.webp": {"name":"foto-salon.webp","blob":"991f76b6629e0ae352915dee31d4d100","size":50130,"type":"image/webp"},
+        "foto-b2b.webp": {"name":"foto-b2b.webp","blob":"0c81b038d20e8cc31d7e028deb158a79","size":50984,"type":"image/webp"}
+      }},
+    "Canales": {"name": "Canales", "tile": "xs",
+      "order": ["whatsapp.svg","instagram.svg"],
+      "files": {
+        "whatsapp.svg": {"name":"whatsapp.svg","blob":"e79d2a27fb9df22fd9189941812a70d1","size":1226,"type":"image/svg+xml"},
+        "instagram.svg": {"name":"instagram.svg","blob":"0556e86be576595f11ccc88fed5bb5d5","size":2423,"type":"image/svg+xml"}
+      }}
+  },
+  "blobs": {},
+  "docs": {"readme": "project/README.md", "sections": []},
+  "lastChange": {"by": "Claude", "at": "2026-12-02T16:34:24Z", "via": "Claude Code", "note": "Primera versión de la guía de redes, basada en el sistema de diseño de Aelika."}
+}

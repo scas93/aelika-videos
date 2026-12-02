@@ -1,0 +1,1 @@
+Las cuatro fotos de referencia de estilo del sistema de Aelika (retail, gimnasio, salón, B2B). Son la medida de cómo deben verse las fotos del usuario editadas y las que se generan con Gemini: ver la sección Fotografía y Gemini.

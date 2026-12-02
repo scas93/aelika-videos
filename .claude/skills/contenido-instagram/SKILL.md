@@ -8,7 +8,9 @@ description: Produce contenido de Instagram para la cuenta de Aelika — reels, 
 ## 0. Lee primero
 
 1. `src/videos/marketing/TIPO.md` completo: **capacidades, medidas, zonas seguras, reglas y Aprendizajes**.
-2. Las piezas anteriores (`src/videos/marketing/*/brief.md`) por si alguna sirve de base.
+2. La guía **Aelika Redes**: `guia-redes/project/README.md` y sus secciones (`fotografia.md`, `movimiento.md`,
+   `sonido.md`, `plantillas.md`) y `tokens.json`. Es la referencia de estilo, tiempos, voces y prompts.
+3. Las piezas anteriores (`src/videos/marketing/*/brief.md`) por si alguna sirve de base.
 
 ## 1. Interpreta el pedido
 
@@ -55,5 +57,8 @@ Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto 
 1. Agrega a **Aprendizajes** de `src/videos/marketing/TIPO.md`, con fecha y pieza, lo aprendido: qué pidió cambiar
    el usuario, prompts de Gemini o música que funcionaron, tiempos y estilos que gustaron.
 2. Si una mejora es de código (escena, script), documéntala en `README.md`.
-3. Si algo del prompt del artefacto sobró, faltó o se malinterpretó, anótalo también: sirve para mejorar el artefacto.
-4. Haz commit y push (sin las fotos privadas si el usuario no quiere subirlas; nunca `public/musica/`).
+3. Si un aprendizaje se confirma (el usuario lo aprueba o se repite), pásalo a la guía: edita `guia-redes/project/`
+   y publícalo a https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK con `root: guia-redes` (lee antes los archivos
+   publicados: el usuario puede haber editado tokens en la página).
+4. Si algo del prompt del artefacto sobró, faltó o se malinterpretó, anótalo también: sirve para mejorar el artefacto.
+5. Haz commit y push (sin las fotos privadas si el usuario no quiere subirlas; nunca `public/musica/`).

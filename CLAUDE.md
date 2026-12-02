@@ -37,3 +37,5 @@ carruseles e historias de Aelika; los pedidos llegan del artefacto "Estudio de c
 - `grabacion/`: proyecto aparte para grabar la app real.
 - `estudio/estudio-contenido.html`: el artefacto *Estudio de contenido* (https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy);
   para cambiarlo, edita el archivo y publícalo a esa misma URL.
+- `guia-redes/project/`: la guía de diseño **Aelika Redes** (https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK):
+  visual, movimiento, fotografía/Gemini y sonido para Instagram. Se publica con `root: guia-redes`.

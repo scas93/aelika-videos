@@ -1,0 +1,1 @@
+Copias del grupo Logos del sistema de Aelika para usar en piezas de redes. El logo va en el cierre (CierreMarca) o como sello de 140 px en posts y láminas; las fotos de perfil a 1080 px son `perfil-redes-*`. Versión `color-claro` sobre fondos claros, `color-oscuro` sobre `pieza-fondo-tinta`, `blanco` sobre fotos con velo.

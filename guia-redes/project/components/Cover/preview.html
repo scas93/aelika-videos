@@ -1,0 +1,35 @@
+<!-- @dsCard height=340 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;700&display=swap">
+<style>
+  html,body{margin:0;background:var(--surface-page)}
+  .cover{position:relative;width:960px;height:340px;overflow:hidden;background:var(--surface-page);font-family:var(--font-sans)}
+  .name{position:absolute;left:48px;bottom:44px;max-width:440px}
+  .name h1{margin:0;font-size:120px;line-height:.95;font-weight:600;letter-spacing:-.03em;color:var(--ink)}
+  .name p{margin:16px 0 0;font-size:14px;color:var(--ink-muted)}
+  svg{position:absolute;left:480px;top:0}
+  .azul{fill:var(--pieza-azul)} .violeta{fill:var(--pieza-violeta)} .rosa{fill:var(--pieza-rosa)}
+  .tinta{fill:var(--ink)} .tinte{fill:var(--pieza-fondo-azul)}
+  .lienzo{rx:var(--pieza-radio)} .pil{rx:var(--pieza-radio-sm)}
+  .mult{mix-blend-mode:multiply}
+  [data-theme="dark"] .mult{mix-blend-mode:normal;opacity:.92}
+</style>
+<div class="cover">
+  <!-- Derivación:
+       Bloques: pieza-azul, pieza-violeta, pieza-rosa (los tres círculos del símbolo, a 150 px, valor completo), ink (lienzo vertical 9:16 de 150×266), pieza-fondo-azul (lienzo 4:5 de 200×250).
+       Arreglo: dos lienzos de pieza (reel y post) escalonados y los tres círculos de la marca saliendo por arriba a la derecha.
+       Patrón: discos y pastillas, porque la marca es redonda y amable (radius-pill, “formas redondeadas y amables”) y su símbolo son tres círculos.
+       Escalas: pieza-radio (32) en los lienzos, pieza-radio-sm (20) en las pastillas; separaciones de paso-1/paso-2 (16/24) a escala. -->
+  <svg width="480" height="340" viewBox="0 0 480 340" aria-hidden="true">
+    <rect class="tinte lienzo" x="24" y="66" width="200" height="250"/>
+    <rect class="tinta lienzo" x="248" y="50" width="150" height="266"/>
+    <rect class="rosa pil" x="48" y="250" width="120" height="40"/>
+    <rect class="azul pil" x="272" y="250" width="102" height="40"/>
+    <circle class="azul mult" cx="300" cy="-10" r="75"/>
+    <circle class="violeta mult" cx="390" cy="-10" r="75"/>
+    <circle class="rosa mult" cx="480" cy="-10" r="75"/>
+  </svg>
+  <div class="name">
+    <h1>Aelika<br>Redes</h1>
+    <p>Cómo se ven, se mueven y suenan los reels, posts e historias de Aelika.</p>
+  </div>
+</div>
