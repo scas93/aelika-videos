@@ -1,0 +1,705 @@
+<title>Estudio de contenido Aelika</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: estudio de dos columnas (pedido a la izquierda, prompt en vivo a la derecha); una columna en celular. Tokens del sistema de diseño de Aelika. */
+:root {
+  --surface-page: #F6F6F9; --surface: #FFFFFF; --surface-sunken: #F1F1F6;
+  --line: #E2E2EA; --line-strong: #C9C9D6;
+  --ink: #0B0B14; --ink-body: #3A3A4A; --ink-muted: #4B4B5C; --ink-subtle: #6B6B7B;
+  --action: #0B0B14; --on-action: #FFFFFF;
+  --inverse: #0B0B14; --on-inverse: #FFFFFF; --on-inverse-muted: #C9CAD6;
+  --blue: #2F6BFF; --violet: #7B4DFF; --pink: #FF6FAE;
+  --accent-text: #6A3DF0; --blue-text: #1F4FD6; --violet-text: #5A2FD6; --pink-text: #B0215E;
+  --blue-tint: #E8EFFF; --violet-tint: #EFE8FF; --pink-tint: #FFE6F0;
+  --success: #15703F; --success-tint: #E3F6EC; --focus: #2F6BFF;
+  --shadow-card: 0 10px 24px rgba(11,11,20,.06);
+  --font: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --surface-page: #0E0E16; --surface: #171722; --surface-sunken: #21212E;
+  --line: #2C2C3B; --line-strong: #44445A;
+  --ink: #F3F3F8; --ink-body: #C9C9D6; --ink-muted: #A9A9BC; --ink-subtle: #8C8CA0;
+  --action: #F3F3F8; --on-action: #0B0B14; --on-inverse: #F3F3F8; --on-inverse-muted: #A9A9BC;
+  --blue: #6C95FF; --violet: #A58BFF; --pink: #FF8DBE;
+  --accent-text: #B39DFF; --blue-text: #8FB0FF; --violet-text: #C2B1FF; --pink-text: #FF9CC8;
+  --blue-tint: #1C2747; --violet-tint: #261F45; --pink-tint: #3A1A2A;
+  --success: #5BD69A; --success-tint: #163526; --focus: #6C95FF;
+  --shadow-card: 0 10px 24px rgba(0,0,0,.35); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --surface-page: #0E0E16; --surface: #171722; --surface-sunken: #21212E;
+  --line: #2C2C3B; --line-strong: #44445A;
+  --ink: #F3F3F8; --ink-body: #C9C9D6; --ink-muted: #A9A9BC; --ink-subtle: #8C8CA0;
+  --action: #F3F3F8; --on-action: #0B0B14; --on-inverse: #F3F3F8; --on-inverse-muted: #A9A9BC;
+  --blue: #6C95FF; --violet: #A58BFF; --pink: #FF8DBE;
+  --accent-text: #B39DFF; --blue-text: #8FB0FF; --violet-text: #C2B1FF; --pink-text: #FF9CC8;
+  --blue-tint: #1C2747; --violet-tint: #261F45; --pink-tint: #3A1A2A;
+  --success: #5BD69A; --success-tint: #163526; --focus: #6C95FF;
+  --shadow-card: 0 10px 24px rgba(0,0,0,.35); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--surface-page); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+.wrap { max-width: 1240px; margin: 0 auto; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 24px 20px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.mark { display: flex; }
+.mark i { width: 14px; height: 14px; border-radius: 50%; display: block; margin-left: -4px; mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mark i { mix-blend-mode: normal; } }
+:root[data-theme="dark"] .mark i { mix-blend-mode: normal; }
+.mark i:first-child { margin-left: 0; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
+h1 { font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; margin: 2px 0 0; text-wrap: balance; }
+h2 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+h3 { font-size: 14px; font-weight: 700; margin: 0; }
+p { margin: 0; }
+.muted { color: var(--ink-muted); }
+.subtle { color: var(--ink-subtle); font-size: 13px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.col { display: grid; gap: 16px; min-width: 0; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.step { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-sunken); color: var(--ink-muted); font-size: 12px; font-weight: 800; margin-right: 8px; }
+.sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 900px) { .sticky { position: static; } }
+
+/* formato */
+.formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fmt { position: relative; border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: var(--surface); cursor: pointer; display: grid; gap: 8px; justify-items: start; text-align: left; font: inherit; color: inherit; }
+.fmt:hover { border-color: var(--line-strong); }
+.fmt[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.fmt .shape { border: 2px solid currentColor; border-radius: 4px; color: var(--ink-subtle); }
+.fmt[aria-pressed="true"] .shape { color: var(--violet); background: var(--violet-tint); }
+.fmt b { font-size: 15px; }
+.fmt span { font-size: 12px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* campos */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .fields { grid-template-columns: minmax(0, 1fr); } }
+.full { grid-column: 1 / -1; }
+label.f { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-muted); min-width: 0; }
+input[type=text], input[type=number], select, textarea {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 64px; line-height: 1.45; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 7px 12px; background: var(--surface); font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--action); color: var(--on-action); border-color: var(--action); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid transparent; font: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+.btn-primary { background: var(--action); color: var(--on-action); }
+.btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.btn-sm { min-height: 34px; padding: 0 14px; font-size: 13px; font-weight: 700; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--ink-muted); border: 0; padding: 0 8px; min-height: 34px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn-ghost:hover { color: var(--ink); }
+
+/* Claude */
+.claude-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: var(--violet-tint); border-radius: 16px; padding: 14px 16px; }
+.claude-bar p { color: var(--violet-text); font-weight: 600; font-size: 14px; flex: 1 1 240px; }
+.status { font-size: 13px; color: var(--ink-muted); }
+.status.err { color: var(--pink-text); }
+
+.hooks { display: grid; gap: 8px; }
+.hook { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.hook input { margin-top: 4px; accent-color: var(--violet); }
+.hook:has(input:checked) { border-color: var(--violet); background: var(--violet-tint); }
+
+.beats { display: grid; gap: 10px; }
+.beat { border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.beat .n { display: grid; gap: 6px; }
+.beat .n b { font-size: 12px; color: var(--ink-subtle); font-weight: 700; }
+.beat textarea { min-height: 54px; font-size: 14px; }
+.beat .meta { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 160px auto; gap: 10px; }
+@media (max-width: 640px) { .beat { grid-template-columns: minmax(0, 1fr); } .beat .meta { grid-column: auto; grid-template-columns: minmax(0, 1fr); } }
+.tag { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.tag.ex { background: var(--pink-tint); color: var(--pink-text); }
+
+/* fotos */
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.photo { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: grid; background: var(--surface); }
+.photo .img { position: relative; aspect-ratio: 4 / 5; background: var(--surface-sunken); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo .pick { position: absolute; top: 8px; left: 8px; }
+.photo .body { padding: 8px; display: grid; gap: 6px; }
+.photo textarea { min-height: 44px; font-size: 13px; padding: 6px 8px; border-radius: 8px; }
+.photo.sel { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.drop { border: 1.5px dashed var(--line-strong); border-radius: 16px; padding: 18px; display: grid; gap: 8px; justify-items: center; text-align: center; color: var(--ink-muted); background: var(--surface-sunken); }
+.drop.over { border-color: var(--blue); background: var(--blue-tint); }
+
+.capgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .capgrid { grid-template-columns: minmax(0, 1fr); } }
+.cap { border-radius: 16px; padding: 12px 14px; display: grid; gap: 4px; }
+.cap b { font-size: 14px; }
+.cap span { font-size: 13px; }
+.cap.c1 { background: var(--blue-tint); } .cap.c1 b { color: var(--blue-text); }
+.cap.c2 { background: var(--violet-tint); } .cap.c2 b { color: var(--violet-text); }
+.cap.c3 { background: var(--pink-tint); } .cap.c3 b { color: var(--pink-text); }
+.cap.c4 { background: var(--success-tint); } .cap.c4 b { color: var(--success); }
+.cap span { color: var(--ink-body); }
+
+/* prompt */
+.prompt { background: var(--inverse); color: var(--on-inverse); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+.prompt .eyebrow { color: var(--on-inverse-muted); }
+.prompt pre { margin: 0; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; max-height: 62vh; overflow: auto; color: var(--on-inverse); }
+.prompt .btn-primary { background: #FFFFFF; color: #0B0B14; }
+.prompt .btn-secondary { background: transparent; color: var(--on-inverse); border-color: #44445A; }
+.prompt .status { color: var(--on-inverse-muted); }
+.count { font-variant-numeric: tabular-nums; }
+
+.list { display: grid; gap: 8px; }
+.item { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; flex-wrap: wrap; }
+.item .t { display: grid; min-width: 0; flex: 1 1 200px; }
+.item .t b { overflow-wrap: anywhere; }
+.pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.pill.borrador { background: var(--blue-tint); color: var(--blue-text); }
+.pill.enviado { background: var(--violet-tint); color: var(--violet-text); }
+.pill.publicado { background: var(--success-tint); color: var(--success); }
+.empty { color: var(--ink-subtle); font-size: 14px; padding: 8px 0; }
+details > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) { .btn, .chip, .fmt { transition: background-color .15s, border-color .15s, color .15s; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--violet)"></i><i style="background:var(--pink)"></i></div>
+      <div>
+        <div class="eyebrow">Instagram de Aelika</div>
+        <h1>Estudio de contenido</h1>
+      </div>
+    </div>
+    <p class="muted" style="max-width:520px">Arma el pedido aquí, pide propuestas a Claude y copia el prompt. Pégalo en una sesión de Claude Code de <b>aelika-videos</b> y ahí se produce con Remotion, ElevenLabs y Gemini.</p>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+
+      <section class="panel" aria-labelledby="h-formato">
+        <div class="panel-head"><h2 id="h-formato"><span class="step">1</span>Formato</h2><span class="subtle" id="fmt-spec"></span></div>
+        <div class="formats" id="formats"></div>
+        <div class="fields">
+          <label class="f" id="lbl-dur">Duración (s)<input type="number" id="duracion" min="5" max="90" step="1"></label>
+          <label class="f" id="lbl-lam">Láminas<input type="number" id="laminas" min="2" max="20" step="1"></label>
+          <label class="f">Nombre de la pieza<input type="text" id="pieza" placeholder="p. ej. reel-pedidos-sin-fila"></label>
+          <label class="f" style="align-self:end"><span class="row"><input type="checkbox" id="feed45"> También en 4:5 para el feed</span></label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-brief">
+        <div class="panel-head"><h2 id="h-brief"><span class="step">2</span>Qué queremos decir</h2></div>
+        <div class="fields">
+          <label class="f">Objetivo<select id="objetivo"></select></label>
+          <label class="f">Audiencia<select id="audiencia"></select></label>
+          <label class="f full">Mensaje principal (un solo beneficio)<input type="text" id="mensaje"></label>
+          <label class="f full">Llamada a la acción<input type="text" id="cta"></label>
+          <label class="f full">Ideas o contexto para Claude (opcional)<textarea id="ideas" placeholder="Una anécdota, una temporada, una función nueva, un estilo que te gustó…"></textarea></label>
+          <label class="f full">No decir / no mostrar<input type="text" id="nodecir" placeholder="p. ej. precios de Aelika, nombres de clientes reales"></label>
+        </div>
+        <div class="claude-bar">
+          <p id="claude-msg">Claude propone ganchos, guion, prompts de imagen, música y caption con la voz de Aelika.</p>
+          <div class="row">
+            <span class="status" id="claude-status" role="status"></span>
+            <button class="btn btn-primary" id="btn-proponer" type="button">Proponer con Claude</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-guion">
+        <div class="panel-head">
+          <h2 id="h-guion"><span class="step">3</span><span id="guion-title">Gancho y guion</span></h2>
+          <span class="tag ex" id="ejemplo-tag">Ejemplo: cámbialo o pide una propuesta</span>
+        </div>
+        <div>
+          <h3 style="margin-bottom:8px">Gancho (0–3 s o lámina 1)</h3>
+          <div class="hooks" id="hooks"></div>
+        </div>
+        <div class="beats" id="beats"></div>
+        <div class="row"><button class="btn btn-secondary btn-sm" type="button" id="add-beat">Agregar escena</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-visual">
+        <div class="panel-head"><h2 id="h-visual"><span class="step">4</span>Visuales</h2><span class="subtle" id="fotos-count"></span></div>
+        <div class="drop" id="drop">
+          <b>Sube tus fotos</b>
+          <span class="subtle">Arrástralas aquí o elígelas. Se guardan en este estudio y la sesión las descarga por su id.</span>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer">Elegir fotos<input type="file" id="file" accept="image/*" multiple hidden></label>
+          <span class="status" id="upload-status" role="status"></span>
+        </div>
+        <div class="photos" id="photos"></div>
+        <div>
+          <h3 style="margin-bottom:8px">Imágenes a generar con Gemini</h3>
+          <div class="list" id="gemini"></div>
+          <div class="row" style="margin-top:8px"><button class="btn btn-secondary btn-sm" type="button" id="add-gem">Agregar imagen</button></div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:8px">Escenas de la app (de las demos)</h3>
+          <div class="row" id="escenas"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-audio">
+        <div class="panel-head"><h2 id="h-audio"><span class="step">5</span>Audio y caption</h2></div>
+        <div class="fields">
+          <label class="f">Voz (ElevenLabs)<select id="voz"></select></label>
+          <label class="f">Velocidad<input type="number" id="velocidad" min="0.7" max="1.2" step="0.05"></label>
+          <label class="f">Música<select id="musica"></select></label>
+          <label class="f" id="lbl-mprompt">Prompt de música<input type="text" id="musicaPrompt"></label>
+          <label class="f full">Efectos de sonido<input type="text" id="efectos" placeholder="p. ej. notificación de WhatsApp al llegar el pedido"></label>
+          <label class="f full">Caption<textarea id="caption" rows="4"></textarea></label>
+          <label class="f full">Hashtags (máx. 5)<input type="text" id="hashtags"></label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-caps">
+        <div class="panel-head"><h2 id="h-caps">Con qué se produce</h2><span class="subtle">Lo hace la sesión de Claude Code</span></div>
+        <div class="capgrid">
+          <div class="cap c1"><b>Remotion</b><span>Reels e historias en MP4, posts y carruseles en PNG, con escenas de las demos y la marca.</span></div>
+          <div class="cap c2"><b>ElevenLabs</b><span>Narración con voces mexicanas, música instrumental a la medida y efectos de sonido.</span></div>
+          <div class="cap c3"><b>Gemini</b><span>Fondos, ambientes y ediciones de tus fotos. Sin texto ni pantallas de la app.</span></div>
+          <div class="cap c4"><b>Tus fotos</b><span>Las reales mandan sobre las generadas. Súbelas aquí y quedan guardadas.</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col sticky">
+      <section class="prompt" aria-labelledby="h-prompt">
+        <div class="panel-head">
+          <div><div class="eyebrow">Para pegar en la sesión</div><h2 id="h-prompt" style="color:var(--on-inverse)">Prompt</h2></div>
+          <span class="status count" id="prompt-count"></span>
+        </div>
+        <pre id="prompt-out" tabindex="0"></pre>
+        <div class="row">
+          <button class="btn btn-primary" type="button" id="btn-copy">Copiar prompt</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="btn-save">Guardar pedido</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="btn-dl">Descargar .md</button>
+        </div>
+        <span class="status" id="copy-status" role="status"></span>
+      </section>
+
+      <section class="panel" aria-labelledby="h-pedidos">
+        <div class="panel-head"><h2 id="h-pedidos">Pedidos guardados</h2><span class="subtle" id="db-status"></span></div>
+        <div class="list" id="pedidos"><p class="empty">Aquí aparecen los pedidos que guardes, para retomarlos o marcar cuáles ya se publicaron.</p></div>
+        <div class="row"><button class="btn-ghost" type="button" id="btn-new">Empezar un pedido nuevo</button></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const ARTIFACT_URL = "https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy";
+
+const FORMATS = {
+  reel:     { name: "Reel", ratio: "9:16", size: "1080×1920", w: 18, h: 32, video: true,  spec: "1080×1920 · 15–30 s · gancho en 0–3 s" },
+  post:     { name: "Post", ratio: "4:5", size: "1080×1350", w: 24, h: 30, video: false, spec: "1080×1350 · una imagen" },
+  carrusel: { name: "Carrusel", ratio: "4:5", size: "1080×1350", w: 24, h: 30, video: false, spec: "1080×1350 · 3–10 láminas" },
+  historia: { name: "Historia", ratio: "9:16", size: "1080×1920", w: 18, h: 32, video: true,  spec: "1080×1920 · 5–15 s por pantalla" },
+};
+const OBJETIVOS = ["Mensajes por WhatsApp", "Demos agendadas", "Alcance (que nos conozcan)", "Visitas a aelika.com", "Registro"];
+const AUDIENCIAS = ["Todos los giros", "Retail: tiendas y panaderías", "Cafeterías y restaurantes", "Gimnasios y estudios", "Salones de belleza", "Venta B2B / mayoreo"];
+const VOCES = [
+  ["qRUgOhnxGASxirG4fKjv", "David C · storytelling viral (MX)"],
+  ["m7yTemJqdIqrcNleANfX", "Ana María · calmada, profesional (MX)"],
+  ["twZzvyYIl5ntDHC1Vatv", "Angélica · locutora comercial (MX)"],
+  ["FIhWHKTvfI9sX1beLEJ8", "Diana Sánchez (MX)"],
+  ["LnGOA2SxH2fX1e1iNzEp", "Carlos Corella · grave, fuerte (MX)"],
+  ["z365btkMkbqu8wJGFTrh", "Abel Quiñonez (MX)"],
+  ["iDEmt5MnqUotdwCIVplo", "Enrique Mondragón (MX)"],
+  ["htFfPSZGJwjBv1CL0aMD", "Antonio · conversacional (latino)"],
+  ["cjVigY5qzO86Huf0OWal", "Eric · la de las demos"],
+  ["EXAVITQu4vr4xnSDxMaL", "Sarah · la de las demos"],
+  ["", "Sin voz (solo texto en pantalla)"],
+];
+const MUSICAS = [
+  ["elevenlabs", "Generar con ElevenLabs Music"],
+  ["biblioteca", "Biblioteca: Sunset Groove"],
+  ["pixabay", "Buscar en Pixabay Music"],
+  ["tendencia", "Sin música: audio en tendencia en Instagram"],
+  ["ninguna", "Sin música"],
+];
+const ESCENAS = ["Entrada desde Instagram/Maps/QR", "Chat de WhatsApp con el bot", "Storefront de pedidos", "Storefront de citas", "Storefront de clases", "Pago con Apple Pay o tarjeta", "Panel del negocio en teléfono", "Pedidos en el iPad del local", "Comanda impresa", "Logo y outro de Aelika"];
+const FUENTES = ["Foto subida", "Escena de la app", "Gemini", "Solo texto"];
+
+const EXAMPLE = {
+  formato: "reel", duracion: 20, laminas: 5, pieza: "reel-pedidos-sin-fila", feed45: true,
+  objetivo: OBJETIVOS[0], audiencia: AUDIENCIAS[2],
+  mensaje: "Tus clientes piden y pagan desde WhatsApp antes de llegar: sin fila.",
+  cta: "Escríbenos por WhatsApp y pruébalo en tu negocio.",
+  ideas: "", nodecir: "Precios de Aelika. Funciones que no existen.",
+  ganchos: ["¿Tu fila de las 8 am espanta clientes?", "Tus clientes ya están en WhatsApp. Tu caja, no.", "Así se ve una cafetería sin fila."],
+  gancho: 0,
+  guion: [
+    { t: "0–3 s", pantalla: "¿Tu fila de las 8 am espanta clientes?", narracion: "¿Tu fila de las ocho espanta clientes?", visual: "Foto de la barra llena, zoom lento", fuente: "Foto subida" },
+    { t: "3–10 s", pantalla: "Piden por WhatsApp", narracion: "Con Aelika, tus clientes piden desde WhatsApp antes de llegar.", visual: "Chat con el bot y menú del storefront", fuente: "Escena de la app" },
+    { t: "10–16 s", pantalla: "Pagan y pasan a recoger", narracion: "Pagan con Apple Pay y solo pasan por su café.", visual: "Pago y pedido en el iPad del local", fuente: "Escena de la app" },
+    { t: "16–20 s", pantalla: "Pruébalo en tu negocio", narracion: "Escríbenos y pruébalo esta semana.", visual: "Outro de Aelika con contacto", fuente: "Escena de la app" },
+  ],
+  fotos: [], fotoUso: {},
+  gemini: [{ prompt: "Barra de una cafetería mexicana pequeña por la mañana, luz natural cálida, clientes esperando, sin texto ni logotipos, foto realista", uso: "Respaldo de la escena 1 si no hay foto propia", aspecto: "9:16" }],
+  escenas: ["Chat de WhatsApp con el bot", "Pago con Apple Pay o tarjeta", "Pedidos en el iPad del local", "Logo y outro de Aelika"],
+  voz: "qRUgOhnxGASxirG4fKjv", velocidad: 1.05,
+  musica: "elevenlabs", musicaPrompt: "Lo-fi house alegre, 110 BPM, guitarra limpia y percusión suave, sin voces",
+  efectos: "Notificación de WhatsApp al llegar el pedido; 'ding' al pagar",
+  caption: "Tu fila de la mañana no tiene que ser así.\nCon Aelika tus clientes piden y pagan desde WhatsApp antes de llegar, y solo pasan por su café.\nEscríbenos y pruébalo en tu negocio.",
+  hashtags: "#cafeteria #emprendedoresmx #whatsappbusiness #negociolocal #aelika",
+  ejemplo: true,
+};
+
+const $ = (id) => document.getElementById(id);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "on") for (const [ev, fn] of Object.entries(v)) el.addEventListener(ev, fn);
+    else if (k === "text") el.textContent = v;
+    else if (v === true) el.setAttribute(k, "");
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid);
+  return el;
+};
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+let S = loadDraft() || clone(EXAMPLE);
+let currentId = null;      // id del pedido guardado que se está editando
+let db = null, sample = null, assets = null, dl = null;
+let fotosDb = [];          // [{id, descripcion}]
+const localFiles = new Map(); // id -> File (subidas en esta visita, para mandarlas a Claude)
+
+function loadDraft() { try { const v = localStorage.getItem("estudio-borrador"); return v ? JSON.parse(v) : null; } catch { return null; } }
+let saveTimer;
+function saveDraft() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem("estudio-borrador", JSON.stringify(S)); } catch {} }, 300); }
+function touch() { if (S.ejemplo) { S.ejemplo = false; $("ejemplo-tag").hidden = true; } saveDraft(); renderPrompt(); }
+
+/* ---------- formularios simples ---------- */
+function fillSelect(sel, opts) { sel.replaceChildren(...opts.map((o) => Array.isArray(o) ? h("option", { value: o[0], text: o[1] }) : h("option", { value: o, text: o }))); }
+fillSelect($("objetivo"), OBJETIVOS); fillSelect($("audiencia"), AUDIENCIAS); fillSelect($("voz"), VOCES); fillSelect($("musica"), MUSICAS);
+const SIMPLE = ["duracion", "laminas", "pieza", "objetivo", "audiencia", "mensaje", "cta", "ideas", "nodecir", "voz", "velocidad", "musica", "musicaPrompt", "efectos", "caption", "hashtags"];
+for (const k of SIMPLE) $(k).addEventListener("input", (e) => { S[k] = e.target.type === "number" ? Number(e.target.value) : e.target.value; if (k === "musica") syncVisibility(); touch(); });
+$("feed45").addEventListener("change", (e) => { S.feed45 = e.target.checked; touch(); });
+
+function renderFormats() {
+  $("formats").replaceChildren(...Object.entries(FORMATS).map(([k, f]) =>
+    h("button", { type: "button", class: "fmt", "aria-pressed": String(S.formato === k), on: { click: () => { S.formato = k; renderAll(); touch(); } } },
+      h("div", { class: "shape", style: `width:${f.w}px;height:${f.h}px` }),
+      h("b", { text: f.name }), h("span", { text: f.ratio + " · " + f.size }))));
+}
+function syncVisibility() {
+  const f = FORMATS[S.formato];
+  $("fmt-spec").textContent = f.spec;
+  $("lbl-dur").hidden = !f.video;
+  $("lbl-lam").hidden = S.formato !== "carrusel";
+  $("feed45").closest("label").hidden = S.formato !== "reel";
+  $("lbl-mprompt").hidden = S.musica !== "elevenlabs";
+  $("h-audio").lastChild.textContent = f.video ? "Audio y caption" : "Caption";
+  for (const id of ["voz", "velocidad", "musica", "efectos"]) $(id).closest("label").hidden = !f.video;
+  $("lbl-mprompt").hidden = !f.video || S.musica !== "elevenlabs";
+  $("guion-title").textContent = f.video ? "Gancho y guion" : "Gancho y láminas";
+  $("add-beat").textContent = f.video ? "Agregar escena" : "Agregar lámina";
+}
+function renderFields() {
+  for (const k of SIMPLE) { const el = $(k); if (document.activeElement !== el) el.value = S[k] ?? ""; }
+  $("feed45").checked = !!S.feed45;
+  $("ejemplo-tag").hidden = !S.ejemplo;
+}
+
+/* ---------- ganchos y guion ---------- */
+function renderHooks() {
+  const list = S.ganchos.length ? S.ganchos : [""];
+  $("hooks").replaceChildren(...list.map((g, i) => {
+    const input = h("input", { type: "text", value: g, "aria-label": "Gancho " + (i + 1), on: { input: (e) => { S.ganchos[i] = e.target.value; touch(); } } });
+    input.style.border = "0"; input.style.padding = "2px 0"; input.style.background = "transparent";
+    return h("label", { class: "hook" },
+      h("input", { type: "radio", name: "gancho", checked: S.gancho === i, on: { change: () => { S.gancho = i; touch(); } } }), input);
+  }));
+  if (!S.ganchos.length) S.ganchos = [""];
+}
+function renderBeats() {
+  const video = FORMATS[S.formato].video;
+  $("beats").replaceChildren(...S.guion.map((b, i) => {
+    const upd = (k) => (e) => { S.guion[i][k] = e.target.value; touch(); };
+    const fuente = h("select", { "aria-label": "Fuente del visual", on: { change: upd("fuente") } }, FUENTES.map((f) => h("option", { value: f, text: f, selected: b.fuente === f })));
+    return h("div", { class: "beat" },
+      h("div", { class: "n" }, h("b", { text: (video ? "Escena " : "Lámina ") + (i + 1) }),
+        h("input", { type: "text", value: b.t || "", "aria-label": "Tiempo", placeholder: video ? "0–3 s" : "", hidden: !video, on: { input: upd("t") } })),
+      h("label", { class: "f" }, "Texto en pantalla", h("textarea", { on: { input: upd("pantalla") } }, b.pantalla || "")),
+      video ? h("label", { class: "f" }, "Narración", h("textarea", { on: { input: upd("narracion") } }, b.narracion || ""))
+            : h("label", { class: "f" }, "Texto secundario", h("textarea", { on: { input: upd("narracion") } }, b.narracion || "")),
+      h("div", { class: "meta" },
+        h("label", { class: "f" }, "Visual", h("input", { type: "text", value: b.visual || "", on: { input: upd("visual") } })),
+        h("label", { class: "f" }, "Fuente", fuente),
+        h("button", { type: "button", class: "btn-ghost", style: "align-self:end", "aria-label": "Quitar " + (i + 1), text: "Quitar", on: { click: () => { S.guion.splice(i, 1); renderBeats(); touch(); } } })));
+  }));
+}
+$("add-beat").addEventListener("click", () => { S.guion.push({ t: "", pantalla: "", narracion: "", visual: "", fuente: "Foto subida" }); renderBeats(); touch(); });
+
+/* ---------- Gemini y escenas ---------- */
+function renderGemini() {
+  $("gemini").replaceChildren(...(S.gemini.length ? S.gemini.map((g, i) => {
+    const upd = (k) => (e) => { S.gemini[i][k] = e.target.value; touch(); };
+    return h("div", { class: "item", style: "align-items:stretch" },
+      h("div", { class: "t", style: "gap:8px" },
+        h("textarea", { "aria-label": "Prompt de imagen " + (i + 1), on: { input: upd("prompt") } }, g.prompt || ""),
+        h("div", { class: "row" },
+          h("input", { type: "text", value: g.uso || "", placeholder: "Dónde se usa", "aria-label": "Uso", style: "flex:1 1 200px", on: { input: upd("uso") } }),
+          h("select", { "aria-label": "Proporción", style: "width:auto", on: { change: upd("aspecto") } }, ["9:16", "4:5", "1:1", "16:9"].map((a) => h("option", { value: a, text: a, selected: g.aspecto === a }))),
+          h("button", { type: "button", class: "btn-ghost", text: "Quitar", on: { click: () => { S.gemini.splice(i, 1); renderGemini(); touch(); } } }))));
+  }) : [h("p", { class: "empty", text: "Ninguna. Claude puede proponer prompts si faltan fotos." })]));
+}
+$("add-gem").addEventListener("click", () => { S.gemini.push({ prompt: "", uso: "", aspecto: FORMATS[S.formato].ratio }); renderGemini(); touch(); });
+function renderEscenas() {
+  $("escenas").replaceChildren(...ESCENAS.map((e) => h("button", { type: "button", class: "chip", "aria-pressed": String(S.escenas.includes(e)), text: e,
+    on: { click: () => { S.escenas = S.escenas.includes(e) ? S.escenas.filter((x) => x !== e) : [...S.escenas, e]; renderEscenas(); touch(); } } })));
+}
+
+/* ---------- fotos ---------- */
+function renderPhotos() {
+  $("fotos-count").textContent = fotosDb.length ? `${S.fotos.length} de ${fotosDb.length} elegidas` : "";
+  if (!fotosDb.length) {
+    $("photos").replaceChildren(h("p", { class: "empty", text: assets ? "Aún no hay fotos. Las que subas quedan guardadas para todos los pedidos." : "Subir fotos no está disponible en esta vista." }));
+    return;
+  }
+  $("photos").replaceChildren(...fotosDb.map((f) => {
+    const sel = S.fotos.includes(f.id);
+    const desc = h("textarea", { "aria-label": "Descripción de la foto", placeholder: "¿Qué se ve?", on: { change: (e) => { f.descripcion = e.target.value; db?.collection("fotos").doc(f.id).update({ descripcion: f.descripcion }).catch(() => {}); touch(); } } }, f.descripcion || "");
+    const uso = h("input", { type: "text", value: S.fotoUso[f.id] || "", placeholder: "Uso en esta pieza", "aria-label": "Uso de la foto", on: { input: (e) => { S.fotoUso[f.id] = e.target.value; touch(); } } });
+    uso.hidden = !sel;
+    return h("div", { class: "photo" + (sel ? " sel" : "") },
+      h("div", { class: "img" }, h("img", { src: "/_blob/" + f.id, alt: f.descripcion || "Foto subida", loading: "lazy" }),
+        h("label", { class: "chip pick", "aria-pressed": String(sel) }, h("input", { type: "checkbox", checked: sel, on: { change: () => { S.fotos = sel ? S.fotos.filter((x) => x !== f.id) : [...S.fotos, f.id]; renderPhotos(); touch(); } } }), sel ? "Elegida" : "Usar")),
+      h("div", { class: "body" }, desc, uso));
+  }));
+}
+async function uploadFiles(files) {
+  if (!assets) { $("upload-status").textContent = "Subir fotos no está disponible en esta vista."; return; }
+  const imgs = [...files].filter((f) => f.type.startsWith("image/"));
+  let n = 0;
+  for (const file of imgs) {
+    $("upload-status").textContent = `Subiendo ${++n} de ${imgs.length}…`;
+    try {
+      const r = await assets.upload(file);
+      localFiles.set(r.id, file);
+      const doc = { descripcion: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), nombre: file.name, creada: new Date().toISOString() };
+      if (db) await db.collection("fotos").doc(r.id).set(doc);
+      if (!fotosDb.some((f) => f.id === r.id)) fotosDb.push({ id: r.id, ...doc });
+      if (!S.fotos.includes(r.id)) S.fotos.push(r.id);
+    } catch (e) { $("upload-status").textContent = `No se subió ${file.name}: ${e?.message || e?.code || "error"}`; return; }
+  }
+  $("upload-status").textContent = imgs.length ? `Listo: ${imgs.length} foto${imgs.length > 1 ? "s" : ""}.` : "Elige archivos de imagen.";
+  renderPhotos(); touch();
+}
+$("file").addEventListener("change", (e) => { uploadFiles(e.target.files); e.target.value = ""; });
+const drop = $("drop");
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); uploadFiles(e.dataTransfer.files); });
+
+/* ---------- prompt ---------- */
+function buildPrompt() {
+  const f = FORMATS[S.formato], video = f.video;
+  const L = [];
+  const gancho = (S.ganchos[S.gancho] || S.ganchos[0] || "").trim();
+  L.push(`# Pedido de contenido de Instagram · Aelika`, ``);
+  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`). Sigue la ficha en lo que este pedido no diga y dime qué decidiste.`, ``);
+  L.push(`**Pieza:** ${S.pieza || "(ponle nombre)"}`);
+  const fmt = S.formato === "carrusel" ? `carrusel ${f.ratio} ${f.size} (${S.laminas} láminas)` : `${f.name.toLowerCase()} ${f.ratio} ${f.size}`;
+  L.push(`**Formato:** ${fmt}${S.formato === "reel" && S.feed45 ? " + versión 4:5 para el feed" : ""}`);
+  if (video) L.push(`**Duración:** ${S.duracion} s`);
+  L.push(`**Objetivo:** ${S.objetivo}`, `**Audiencia:** ${S.audiencia}`, `**Mensaje principal:** ${S.mensaje}`, `**Gancho:** ${gancho}`, `**CTA:** ${S.cta}`);
+  const otros = S.ganchos.filter((g, i) => i !== S.gancho && g.trim());
+  if (otros.length) L.push(`**Ganchos alternativos (por si el elegido no funciona):** ${otros.join(" · ")}`);
+  if (S.ideas.trim()) L.push(`**Contexto:** ${S.ideas.trim()}`);
+  L.push(``, video ? `## Guion` : `## Láminas`, ``);
+  if (video) {
+    L.push(`| # | Tiempo | Texto en pantalla | Narración | Visual | Fuente |`, `|---|---|---|---|---|---|`);
+    S.guion.forEach((b, i) => L.push(`| ${i + 1} | ${cell(b.t)} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`));
+  } else {
+    L.push(`| # | Texto principal | Texto secundario | Visual | Fuente |`, `|---|---|---|---|---|`);
+    S.guion.forEach((b, i) => L.push(`| ${i + 1} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`));
+  }
+  L.push(``, `## Visuales`, ``);
+  const fotos = fotosDb.filter((x) => S.fotos.includes(x.id));
+  if (fotos.length) {
+    L.push(`**Fotos subidas** (artefacto ${ARTIFACT_URL}; descárgalas con la herramienta Artifact, \`action: "read"\`, \`path: "<id>"\`):`);
+    for (const x of fotos) L.push(`- \`${x.id}\` · ${x.descripcion || "sin descripción"}${S.fotoUso[x.id] ? " · uso: " + S.fotoUso[x.id] : ""}`);
+  } else L.push(`**Fotos subidas:** ninguna.`);
+  const gem = S.gemini.filter((g) => g.prompt.trim());
+  if (gem.length) { L.push(``, `**Imágenes a generar con Gemini** (\`scripts/imagen.mjs\`):`); gem.forEach((g, i) => L.push(`${i + 1}. [${g.aspecto}] ${g.prompt.trim()}${g.uso ? " · uso: " + g.uso : ""}`)); }
+  if (S.escenas.length) L.push(``, `**Escenas de la app (de las demos):** ${S.escenas.join(" · ")}`);
+  if (video) {
+    const voz = VOCES.find((v) => v[0] === S.voz);
+    const mus = MUSICAS.find((m) => m[0] === S.musica);
+    L.push(``, `## Audio`, ``);
+    L.push(`- **Voz:** ${S.voz ? `${voz[1]} (\`${S.voz}\`), velocidad ${S.velocidad}` : "sin voz; todo el mensaje en texto en pantalla"}`);
+    L.push(`- **Música:** ${mus[1]}${S.musica === "elevenlabs" && S.musicaPrompt ? ` · prompt: "${S.musicaPrompt}"` : ""}${S.musica === "tendencia" ? " (exporta sin música)" : ""}`);
+    if (S.efectos.trim()) L.push(`- **Efectos:** ${S.efectos.trim()}`);
+  }
+  L.push(``, `## Caption y hashtags`, ``, S.caption.trim() || "(propón uno)", ``, S.hashtags.trim() || "(propón hasta 5)");
+  if (S.nodecir.trim()) L.push(``, `## No decir / no mostrar`, ``, S.nodecir.trim());
+  L.push(``, `## Entregables`, ``);
+  L.push(video ? `- MP4 ${f.ratio}${S.formato === "reel" && S.feed45 ? " y 4:5" : ""} + portada PNG + \`caption.txt\` en \`out/marketing/${S.pieza || "<pieza>"}/\``
+               : `- PNG por lámina a ${f.size} + \`caption.txt\` en \`out/marketing/${S.pieza || "<pieza>"}/\``);
+  L.push(`- Guarda este pedido completo en \`src/videos/marketing/${S.pieza || "<pieza>"}/brief.md\` y, al terminar, agrega lo aprendido a *Aprendizajes* de la ficha.`);
+  if (currentId) L.push(``, `_Pedido guardado en el estudio: \`pedidos/${currentId}\`._`);
+  return L.join("\n");
+}
+const cell = (s) => String(s || "").replace(/\|/g, "/").replace(/\n+/g, " ").trim();
+function renderPrompt() { const p = buildPrompt(); $("prompt-out").textContent = p; $("prompt-count").textContent = p.length.toLocaleString("es-MX") + " caracteres"; }
+
+$("btn-copy").addEventListener("click", () => {
+  const p = buildPrompt();
+  const done = (msg) => { $("copy-status").textContent = msg; };
+  try {
+    navigator.clipboard.writeText(p).then(() => done("Copiado. Pégalo en una sesión de aelika-videos."), () => { selectPrompt(); done("Seleccioné el prompt: cópialo con Ctrl/Cmd + C."); });
+  } catch { selectPrompt(); done("Seleccioné el prompt: cópialo con Ctrl/Cmd + C."); }
+});
+function selectPrompt() { const r = document.createRange(); r.selectNodeContents($("prompt-out")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+$("btn-dl").addEventListener("click", async () => {
+  if (!dl) { $("copy-status").textContent = "Descargar no está disponible aquí: usa Copiar prompt."; return; }
+  try { await dl.save({ filename: `${S.pieza || "pedido"}.md`, data: buildPrompt() }); $("copy-status").textContent = "Descargado."; }
+  catch (e) { $("copy-status").textContent = e?.code === "dismissed" || e?.code === "declined" ? "Descarga cancelada." : "No se pudo descargar."; }
+});
+
+/* ---------- Claude ---------- */
+const BRAND = `Aelika es "el mostrador digital" para negocios en México: sus clientes piden, reservan y pagan desde WhatsApp, Instagram, Facebook o un código QR, sin descargar apps. Giros: retail (tiendas, panaderías), cafeterías y restaurantes, gimnasios y estudios, salones de belleza, venta B2B.
+Funciones que SÍ existen (no inventes otras): chatbot de WhatsApp con menú; storefront para pedidos (recoger ahora, elegir día y hora, envío), citas y clases; pago con tarjeta y Apple Pay; confirmación del negocio antes de pagar; panel del negocio en teléfono e iPad; comanda impresa; recordatorios.
+Voz: habla de tú, español de México, frases cortas, voz activa, beneficio primero, palabras del negocio (pedido, cita, reserva, cobro, mostrador), nada de tecnicismos. Frases de marca: "El mostrador digital de tu negocio", "Sin descargar nada", "Tus clientes llegan desde donde ya están", "Pedidos, reservas y cobros en un solo lugar". Cifras de ejemplo nunca se presentan como resultados reales.`;
+function rulesFor(f) {
+  if (S.formato === "reel") return `Reel 9:16 de ${S.duracion} s: gancho en 0–3 s, el logo NO abre (va al final), un solo mensaje, máximo ~8 palabras por pantalla, subtítulos que repiten la narración palabra por palabra. Narración a ~2.5 palabras por segundo. 4 a 6 escenas con tiempos que sumen ${S.duracion} s.`;
+  if (S.formato === "historia") return `Historia 9:16 de ${S.duracion} s: 1 a 3 pantallas, texto grande, la última con CTA claro (respuesta por mensaje o enlace).`;
+  if (S.formato === "carrusel") return `Carrusel 4:5 de ${S.laminas} láminas: la 1 es el gancho, la última el CTA, una idea por lámina, título de máximo 8 palabras y texto secundario de máximo 20.`;
+  return `Post 4:5 de una sola imagen: un titular de máximo 8 palabras y un texto secundario breve.`;
+}
+async function proponer() {
+  if (!sample) return;
+  const btn = $("btn-proponer"), st = $("claude-status");
+  btn.disabled = true; st.className = "status"; st.textContent = "Pensando…";
+  const f = FORMATS[S.formato];
+  const fotos = fotosDb.filter((x) => S.fotos.includes(x.id));
+  let blobs = [];
+  try {
+    const lim = await sample.limits().catch(() => null);
+    if (lim?.images && fotos.length) {
+      for (const x of fotos.slice(0, lim.images.maxCount)) {
+        const local = localFiles.get(x.id);
+        if (local) { blobs.push(local); continue; }
+        try { const r = await fetch("/_blob/" + x.id); if (r.ok) blobs.push(await r.blob()); } catch {}
+      }
+    }
+  } catch {}
+  const prompt = `Eres el creativo de contenido de Instagram de Aelika.
+
+${BRAND}
+
+Pieza: ${f.name} (${f.ratio}). ${rulesFor(f)}
+Objetivo: ${S.objetivo}. Audiencia: ${S.audiencia}.
+Mensaje principal: ${S.mensaje || "(propón uno)"}
+CTA: ${S.cta || "(propón uno)"}
+Contexto del usuario: ${S.ideas || "ninguno"}
+No decir / no mostrar: ${S.nodecir || "nada en especial"}
+Fotos reales disponibles (${fotos.length}): ${fotos.map((x, i) => `foto ${i + 1} id=${x.id}: ${x.descripcion || "sin descripción"}`).join("; ") || "ninguna"}.${blobs.length ? " Te adjunto esas fotos en el mismo orden: úsalas donde mejor encajen y descríbelas." : ""}
+Escenas de la app disponibles (simuladas en Remotion): ${ESCENAS.join("; ")}.
+Fuentes válidas para cada visual: ${FUENTES.join(", ")}. Prefiere las fotos reales; usa "Gemini" solo para ambientes o fondos sin texto ni pantallas de la app.
+
+Responde SOLO con un objeto JSON con esta forma:
+{"pieza":"nombre-corto-en-kebab-case","mensaje":"…","cta":"…","ganchos":["3 ganchos distintos"],"guion":[{"t":"${f.video ? "0–3 s" : ""}","pantalla":"texto en pantalla","narracion":"${f.video ? "lo que dice la voz" : "texto secundario"}","visual":"qué se ve","fuente":"Foto subida|Escena de la app|Gemini|Solo texto"}],"fotos":[{"id":"id de la foto","descripcion":"qué se ve","uso":"dónde se usa"}],"gemini":[{"prompt":"prompt detallado en español para una foto realista, sin texto ni logotipos","uso":"…","aspecto":"${f.ratio}"}],"escenas":["nombres exactos de la lista de escenas que se usan"],"musicaPrompt":"prompt en inglés o español para música instrumental, con BPM y estilo","efectos":"…","caption":"caption con la primera línea como gancho (≤125 caracteres), 2–4 líneas, CTA al final, sin emojis o máximo uno","hashtags":"hasta 5 hashtags separados por espacio"}`;
+  try {
+    const opts = { modelTier: "default", cache: false };
+    if (blobs.length) opts.images = blobs;
+    const r = await sample.json(prompt, opts);
+    applyProposal(r);
+    st.textContent = "Listo. Revisa y ajusta lo que quieras.";
+  } catch (e) {
+    st.className = "status err";
+    st.textContent = e?.code === "not_granted" ? "No se dio permiso para usar Claude aquí." : e?.code === "rate_limited" ? "Demasiadas solicitudes: espera un momento." : e?.code === "invalid_json" ? "La respuesta salió incompleta. Intenta de nuevo o pide menos escenas." : "No se pudo generar: " + (e?.message || "error");
+  } finally { btn.disabled = false; }
+}
+function applyProposal(r) {
+  if (!r || typeof r !== "object") throw { code: "invalid_json" };
+  const str = (v) => (typeof v === "string" ? v : "");
+  if (str(r.pieza)) S.pieza = str(r.pieza).toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 60);
+  if (str(r.mensaje) && !S.mensaje) S.mensaje = str(r.mensaje);
+  if (str(r.cta) && !S.cta) S.cta = str(r.cta);
+  if (Array.isArray(r.ganchos)) { S.ganchos = r.ganchos.map(str).filter(Boolean).slice(0, 5); S.gancho = 0; }
+  if (Array.isArray(r.guion)) S.guion = r.guion.map((b) => ({ t: str(b?.t), pantalla: str(b?.pantalla), narracion: str(b?.narracion), visual: str(b?.visual), fuente: FUENTES.includes(b?.fuente) ? b.fuente : "Solo texto" }));
+  if (Array.isArray(r.fotos)) for (const x of r.fotos) {
+    const f = fotosDb.find((y) => y.id === x?.id); if (!f) continue;
+    if (str(x.uso)) S.fotoUso[f.id] = str(x.uso);
+    if (str(x.descripcion) && (!f.descripcion || f.descripcion === (f.nombre || "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "))) { f.descripcion = str(x.descripcion); db?.collection("fotos").doc(f.id).update({ descripcion: f.descripcion }).catch(() => {}); }
+  }
+  if (Array.isArray(r.gemini)) S.gemini = r.gemini.map((g) => ({ prompt: str(g?.prompt), uso: str(g?.uso), aspecto: str(g?.aspecto) || FORMATS[S.formato].ratio })).filter((g) => g.prompt);
+  if (Array.isArray(r.escenas)) S.escenas = r.escenas.filter((e) => ESCENAS.includes(e));
+  for (const k of ["musicaPrompt", "efectos", "caption", "hashtags"]) if (str(r[k])) S[k] = str(r[k]);
+  S.ejemplo = false;
+  renderAll(); saveDraft();
+}
+$("btn-proponer").addEventListener("click", proponer);
+
+/* ---------- pedidos guardados (db) ---------- */
+let pedidos = [];
+function renderPedidos() {
+  if (!db) return;
+  if (!pedidos.length) { $("pedidos").replaceChildren(h("p", { class: "empty", text: "Aún no guardas pedidos. Usa Guardar pedido para tenerlos aquí y marcar cuáles ya se publicaron." })); return; }
+  $("pedidos").replaceChildren(...pedidos.map((p) => {
+    const d = p.data;
+    const estado = h("select", { "aria-label": "Estado de " + (d.pieza || "pedido"), style: "width:auto", on: { change: (e) => db.collection("pedidos").doc(p.id).update({ estado: e.target.value }).catch(() => {}) } },
+      [["borrador", "Borrador"], ["enviado", "Enviado a sesión"], ["publicado", "Publicado"]].map(([v, t]) => h("option", { value: v, text: t, selected: d.estado === v })));
+    const fecha = d.actualizado ? new Date(d.actualizado).toLocaleDateString("es-MX", { day: "numeric", month: "short" }) : "";
+    return h("div", { class: "item" },
+      h("div", { class: "t" }, h("b", { text: d.pieza || "Sin nombre" }), h("span", { class: "subtle", text: `${FORMATS[d.formato]?.name || ""} · ${fecha}` })),
+      h("span", { class: "pill " + (d.estado || "borrador"), text: { borrador: "Borrador", enviado: "Enviado", publicado: "Publicado" }[d.estado || "borrador"] }),
+      estado,
+      h("button", { type: "button", class: "btn btn-secondary btn-sm", text: currentId === p.id ? "Abierto" : "Abrir", disabled: currentId === p.id, on: { click: () => { try { S = { ...clone(EXAMPLE), ...JSON.parse(d.estadoJson), ejemplo: false }; } catch { return; } currentId = p.id; renderAll(); saveDraft(); renderPedidos(); window.scrollTo({ top: 0, behavior: "smooth" }); } } }));
+  }));
+}
+$("btn-save").addEventListener("click", async () => {
+  if (!db) { $("copy-status").textContent = "Guardar no está disponible en esta vista; el borrador queda en este navegador."; return; }
+  const data = { pieza: S.pieza || "sin-nombre", formato: S.formato, prompt: buildPrompt(), estadoJson: JSON.stringify(S), actualizado: new Date().toISOString() };
+  try {
+    if (currentId) await db.collection("pedidos").doc(currentId).update(data);
+    else { const ref = await db.collection("pedidos").add({ ...data, estado: "borrador", creado: data.actualizado }); currentId = ref.id; await db.collection("pedidos").doc(currentId).update({ prompt: buildPrompt() }); }
+    $("copy-status").textContent = "Pedido guardado."; renderPrompt();
+  } catch (e) { $("copy-status").textContent = "No se pudo guardar: " + (e?.message || e?.code || "error"); }
+});
+$("btn-new").addEventListener("click", () => {
+  S = clone(EXAMPLE); S.ejemplo = false; S.pieza = ""; S.mensaje = ""; S.cta = ""; S.ideas = ""; S.ganchos = [""]; S.guion = [{ t: "", pantalla: "", narracion: "", visual: "", fuente: "Foto subida" }];
+  S.gemini = []; S.escenas = []; S.fotos = []; S.fotoUso = {}; S.caption = ""; S.hashtags = ""; S.efectos = ""; S.musicaPrompt = "";
+  currentId = null; renderAll(); saveDraft(); renderPedidos();
+});
+
+/* ---------- render ---------- */
+function renderAll() { renderFormats(); syncVisibility(); renderFields(); renderHooks(); renderBeats(); renderGemini(); renderEscenas(); renderPhotos(); renderPrompt(); }
+renderAll();
+
+/* ---------- capacidades ---------- */
+(async () => {
+  if (!window.claude?.use) { $("btn-proponer").hidden = true; $("claude-msg").textContent = "Abre el estudio en claude.ai para usar Claude, subir fotos y guardar pedidos. Aquí puedes llenarlo a mano y copiar el prompt."; return; }
+  const [s, a, d, dlc] = await Promise.all(["sample", "assets", "db", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
+  sample = s; assets = a; db = d; dl = dlc;
+  if (!sample) { $("btn-proponer").hidden = true; $("claude-msg").textContent = "Claude no está disponible en esta vista. Llena el pedido a mano y copia el prompt."; }
+  if (!assets) { $("drop").querySelector("label").hidden = true; $("drop").querySelector(".subtle").textContent = "Subir fotos solo está disponible para quien puede editar el estudio."; }
+  renderPhotos();
+  if (!db) { $("db-status").textContent = "Sin guardado en esta vista"; return; }
+  $("db-status").textContent = "Cargando…";
+  const t = setTimeout(() => { $("db-status").textContent = "No se pudo conectar todavía"; }, 10000);
+  db.collection("fotos").onSnapshot((snap) => {
+    fotosDb = snap.docs.map((x) => ({ id: x.id, ...x.data() })).sort((a, b) => String(a.creada).localeCompare(String(b.creada)));
+    S.fotos = S.fotos.filter((id) => fotosDb.some((f) => f.id === id));
+    renderPhotos(); renderPrompt();
+  }, () => {});
+  db.collection("pedidos").onSnapshot((snap) => {
+    if (!snap.metadata?.fromCache) { clearTimeout(t); $("db-status").textContent = ""; }
+    pedidos = snap.docs.map((x) => ({ id: x.id, data: x.data() })).sort((a, b) => String(b.data.actualizado).localeCompare(String(a.data.actualizado)));
+    renderPedidos();
+  }, () => { clearTimeout(t); $("db-status").textContent = "No se pudieron cargar los pedidos"; });
+})();
+})();
+</script>

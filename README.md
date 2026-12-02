@@ -7,7 +7,7 @@ Proyecto en [Remotion](https://www.remotion.dev/) (React → MP4) para los video
 | Tipo | Carpeta | Para qué es | Estado |
 |---|---|---|---|
 | **Demos comerciales** | `src/videos/demos/` | Herramienta de venta: simulan el flujo completo de un cliente con la **marca del prospecto** (su logo, colores, productos y precios) para que se imagine usando Aelika. Se mandan uno a uno a cada prospecto. | En uso: Casa Occidente, Detona, La Carnicería Lira, Pulso Studio (genérico de fitness), Karmele (dos perspectivas), Café Aurora (genérico de cafetería con iPad) y su versión "pide y pasa sin fila" |
-| **Marketing** | `src/videos/marketing/` | Anuncios y reels para redes, piezas de marca, etc. | Próximamente (ficha inicial en `src/videos/marketing/TIPO.md`) |
+| **Marketing / Instagram** | `src/videos/marketing/` | Reels, posts, carruseles e historias para el Instagram de Aelika. Los pedidos salen del artefacto *Estudio de contenido* (formato `PEDIR-CONTENIDO.md`). | Ficha, skill `contenido-instagram` y scripts listos; primera pieza pendiente |
 
 En **las demos comerciales** importa, sobre todo:
 - **Personalización:** que el prospecto vea *su* negocio. Usa sus datos reales; los datos inventados (reseñas, seguidores, precios) solo en las demos genéricas.
@@ -45,7 +45,13 @@ npm run review -- GymTitan                      # carpeta out/revision/GymTitan/
 - **`render`** normaliza el audio a **-14 LUFS** (el nivel de Instagram/TikTok/YouTube) y saca la miniatura (`out/<Id>.png`). Los formatos 4:5 y 16:9 ponen el video vertical sobre el mismo fondo, extendido a lo ancho.
 - **`review`** junta un video ligero (720p), la hoja de cuadros y la revisión automática en una página `index.html`.
 
-Para capturas sueltas: `node scripts/stills.mjs <Id> out/stills 140 520 1300`.
+Para capturas sueltas: `node scripts/stills.mjs <Id> out/stills 140 520 1300` (`--scale 1` para PNG a tamaño completo, p. ej. posts).
+
+**Estudio de contenido** (`estudio/estudio-contenido.html`, publicado en https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy): arma el pedido de una pieza de Instagram (formato, mensaje, guion, fotos subidas, Gemini, audio, caption) con propuestas de Claude y genera el prompt para pegar en una sesión (skill `contenido-instagram`).
+
+Generadores para contenido de Instagram (ver `src/videos/marketing/TIPO.md`):
+- `NODE_USE_ENV_PROXY=1 node scripts/imagen.mjs "<prompt>" salida.png --aspect 4:5 [--ref foto.jpg]`: imagen con Gemini (necesita la network secret de `generativelanguage.googleapis.com`).
+- `NODE_USE_ENV_PROXY=1 node scripts/musica.mjs "<prompt>" salida.mp3 --seconds 30`: música instrumental con ElevenLabs Music; `--sfx "<descripción>"` para efectos cortos.
 
 > Chromium se detecta solo (`scripts/browser.mjs`): en la nube de Claude usa el que viene instalado. Si quieres otro, indícalo con `REMOTION_BROWSER=/ruta/al/chrome`.
 
@@ -144,7 +150,7 @@ src/
     storefront/  storefronts por giro (shell.tsx = piezas comunes)
   videos/        un registro por tipo de video (index.ts junta todos)
     demos/       demos comerciales: TIPO.md (ficha) + index.ts + una carpeta por video (config.tsx, brief.md, narracion.json)
-    marketing/   (próximamente) TIPO.md
+    marketing/   TIPO.md (Instagram: capacidades, medidas, reglas, aprendizajes)
 public/          fotos y logos (una carpeta por negocio), narración y música
 scripts/         render, revisión, arranque de videos, narración
 grabacion/       demos grabando la app real (proyecto aparte, ver grabacion/README.md)

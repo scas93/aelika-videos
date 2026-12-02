@@ -12,7 +12,7 @@ Lee los tipos disponibles en `src/videos/*/TIPO.md` y pregunta con opciones (si 
 | Tipo | Ficha | Producción |
 |---|---|---|
 | **Demo comercial** — simula el flujo con la marca de un prospecto para venderle Aelika | `src/videos/demos/TIPO.md` | skill `video-flujo` (plantilla) o `video-grabacion` (app real) |
-| **Marketing** — anuncios, reels, piezas para redes | `src/videos/marketing/TIPO.md` | aún sin skill: sigue la ficha y crea el primero con el usuario |
+| **Marketing / Instagram** — reels, posts, carruseles e historias de Aelika | `src/videos/marketing/TIPO.md` | skill `contenido-instagram` (pedidos del artefacto "Estudio de contenido" o `PEDIR-CONTENIDO.md`) |
 
 Si no encaja en ninguno, propón crear un tipo nuevo: carpeta `src/videos/<tipo>/` con su `TIPO.md`
 (mismas secciones que los demás), su `index.ts` y su entrada en `VIDEO_GROUPS` (`src/videos/index.ts`).

@@ -2,7 +2,8 @@
 
 Videos de Aelika hechos con Remotion. Hay **varios tipos de video**; cada uno vive en `src/videos/<tipo>/`
 con una ficha `TIPO.md` (para qué es, qué preguntar, assets, bases, reglas de calidad y aprendizajes).
-Hoy el tipo en uso es **demos comerciales** (`src/videos/demos/`); `marketing` está preparado.
+Tipos: **demos comerciales** (`src/videos/demos/`) y **marketing / Instagram** (`src/videos/marketing/`: reels, posts,
+carruseles e historias de Aelika; los pedidos llegan del artefacto "Estudio de contenido" con el formato de `PEDIR-CONTENIDO.md`).
 
 ## Reglas para cualquier sesión
 
@@ -21,12 +22,18 @@ Hoy el tipo en uso es **demos comerciales** (`src/videos/demos/`); `marketing` e
 - Todo lo importante vive en este repo (configs, guiones, briefs, aprendizajes, skills): una sesión nueva sigue donde
   quedó la anterior. Lo único que **no** está en el repo: `public/musica/` (licencia) y los MP4 de `out/` (se regeneran
   con `npm run render -- <Id>`). Si falta `public/musica/sunset-groove.mp3`, pídeselo al usuario antes de renderizar.
-- Para pedir un video rápido, el usuario puede pegar la plantilla `PEDIR-VIDEO.md` llena.
+- Para pedir un video rápido, el usuario puede pegar la plantilla `PEDIR-VIDEO.md` llena; para Instagram, el prompt del
+  artefacto o `PEDIR-CONTENIDO.md` (skill `contenido-instagram`).
+- Llaves: ElevenLabs ya está en el entorno; Gemini (imágenes) necesita la network secret de
+  `generativelanguage.googleapis.com` (ver `src/videos/marketing/TIPO.md`).
 
 ## Mapa rápido
 
-- `PEDIR-VIDEO.md`: plantilla para pedir un video en un solo mensaje.
+- `PEDIR-VIDEO.md`: plantilla para pedir un video en un solo mensaje. `PEDIR-CONTENIDO.md`: lo mismo para Instagram.
 - `README.md`: comandos (`new`, `check`, `render`, `render:all`, `review`), escenas y opciones.
 - `src/videos/<tipo>/TIPO.md` y `src/videos/<tipo>/<video>/brief.md`: conocimiento por tipo y por video.
-- `.claude/skills/`: `video-nuevo` (onboarding), `video-flujo` (demos con la plantilla), `video-grabacion` (demos grabando la app real).
+- `.claude/skills/`: `video-nuevo` (onboarding), `video-flujo` (demos con la plantilla), `video-grabacion` (demos grabando la app real),
+  `contenido-instagram` (reels, posts, carruseles e historias).
 - `grabacion/`: proyecto aparte para grabar la app real.
+- `estudio/estudio-contenido.html`: el artefacto *Estudio de contenido* (https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy);
+  para cambiarlo, edita el archivo y publícalo a esa misma URL.

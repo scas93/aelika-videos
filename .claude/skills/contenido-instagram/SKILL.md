@@ -1,0 +1,59 @@
+---
+name: contenido-instagram
+description: Produce contenido de Instagram para la cuenta de Aelika — reels, posts, carruseles e historias — a partir de un pedido (normalmente el prompt que genera el artefacto "Estudio de contenido", con el formato de PEDIR-CONTENIDO.md). Úsala cuando peguen ese prompt o pidan un reel, post, carrusel, historia o anuncio para redes de Aelika. Junta fotos subidas, imágenes de Gemini, escenas de Remotion, narración y música de ElevenLabs. No es para demos comerciales a prospectos (esas usan video-flujo o video-grabacion).
+---
+
+# Contenido de Instagram de Aelika
+
+## 0. Lee primero
+
+1. `src/videos/marketing/TIPO.md` completo: **capacidades, medidas, zonas seguras, reglas y Aprendizajes**.
+2. Las piezas anteriores (`src/videos/marketing/*/brief.md`) por si alguna sirve de base.
+
+## 1. Interpreta el pedido
+
+- Si el usuario pegó un prompt del artefacto (o `PEDIR-CONTENIDO.md` lleno), **no hagas tanda de preguntas**:
+  usa lo que trae, completa lo vacío con la ficha y di en una lista corta qué decidiste.
+- Pregunta solo si algo contradice la ficha (p. ej. una función que Aelika no tiene) o falta un asset imprescindible.
+- Si el prompt menciona `pedidos/<id>`, ese pedido está guardado en el estudio: puedes leerlo con `ArtifactData`
+  (`action: "get"`, `collection: "pedidos"`) y, al entregar, cambiar su `estado` a `enviado` o `publicado` si el usuario lo pide.
+- Crea `src/videos/marketing/<pieza>/brief.md` y **pega ahí el prompt original completo**, más tus decisiones.
+
+## 2. Junta los assets
+
+1. **Fotos subidas:** el prompt trae la URL del artefacto y el `id` de cada foto. Descárgalas con la herramienta
+   Artifact (`action: "read"`, `url`, `path: "<id>"`, `out_dir: public/marketing/<pieza>`) y renómbralas a algo legible.
+   Las fotos las sube el usuario: son reales y mandan sobre las generadas.
+2. **Imágenes de Gemini** (si el prompt las pide):
+   `NODE_USE_ENV_PROXY=1 node scripts/imagen.mjs "<prompt>" public/marketing/<pieza>/<nombre>.png --aspect 4:5 [--ref foto.jpg]`.
+   Sin texto dentro de la imagen; nada que imite la app. Si responde 403, falta la llave (ver ficha) y avisa al usuario.
+3. **Narración:** guion en `src/videos/marketing/<pieza>/narracion.json` y
+   `NODE_USE_ENV_PROXY=1 node scripts/narrate.mjs src/videos/marketing/<pieza>/narracion.json public/narracion/<pieza>`.
+4. **Música / efectos:** de `public/musica/`, o
+   `NODE_USE_ENV_PROXY=1 node scripts/musica.mjs "<prompt>" public/musica/<pieza>.mp3 --seconds 30`
+   (`--sfx` para efectos cortos). Si el pedido dice "audio en tendencia", exporta sin música.
+
+Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto vas a generar.
+
+## 3. Produce
+
+- Reels e historias en video: composición de Remotion de 1080×1920 que respete las zonas seguras de la ficha,
+  con subtítulos que repiten la voz. Reutiliza escenas de `src/scenes/` y la marca de `src/aelika/`.
+- Posts, carruseles e historias fijas: una composición por formato con un frame por lámina, exportada con
+  `node scripts/stills.mjs <Id> out/marketing/<pieza> <frames…> --scale 1`.
+- Escribe `out/marketing/<pieza>/caption.txt` con el caption y los hashtags.
+- Si es el primer video de este tipo, sigue "Cómo arrancar este tipo" en la ficha.
+
+## 4. Revisa y entrega
+
+1. `npm run check -- <Id> --sheet` sin errores y revisa la hoja de cuadros (zonas seguras, texto legible, gancho).
+2. `npm run render -- <Id>` (agrega `--formats 9x16,4x5` si se pidió feed).
+3. Entrega con `SendUserFile` el MP4/PNG y el caption.
+
+## 5. Al terminar (no lo saltes)
+
+1. Agrega a **Aprendizajes** de `src/videos/marketing/TIPO.md`, con fecha y pieza, lo aprendido: qué pidió cambiar
+   el usuario, prompts de Gemini o música que funcionaron, tiempos y estilos que gustaron.
+2. Si una mejora es de código (escena, script), documéntala en `README.md`.
+3. Si algo del prompt del artefacto sobró, faltó o se malinterpretó, anótalo también: sirve para mejorar el artefacto.
+4. Haz commit y push (sin las fotos privadas si el usuario no quiere subirlas; nunca `public/musica/`).
