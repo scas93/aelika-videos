@@ -46,6 +46,10 @@ body { background: var(--surface-page); color: var(--ink); font-family: var(--fo
 .wrap { max-width: 1240px; margin: 0 auto; }
 header.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 24px 20px; }
 .brand { display: flex; align-items: center; gap: 12px; }
+.top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.theme { display: flex; gap: 6px; }
+a { color: var(--accent-text); font-weight: 600; }
+.guia { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
 .mark { display: flex; }
 .mark i { width: 14px; height: 14px; border-radius: 50%; display: block; margin-left: -4px; mix-blend-mode: multiply; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mark i { mix-blend-mode: normal; } }
@@ -176,7 +180,13 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
         <h1>Estudio de contenido</h1>
       </div>
     </div>
-    <p class="muted" style="max-width:520px">Arma el pedido aquí, pide propuestas a Claude y copia el prompt. Pégalo en una sesión de Claude Code de <b>aelika-videos</b> y ahí se produce con Remotion, ElevenLabs y Gemini.</p>
+    <div class="top-right">
+      <p class="muted" style="max-width:520px">Arma el pedido aquí, pide propuestas a Claude y copia el prompt. Pégalo en una sesión de Claude Code de <b>aelika-videos</b> y ahí se produce con Remotion, ElevenLabs y Gemini, siguiendo la guía <a href="https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK" target="_blank" rel="noopener">Aelika Redes</a>.</p>
+      <div class="theme" role="group" aria-label="Vista">
+        <button type="button" class="chip" id="th-light" aria-pressed="true">Día</button>
+        <button type="button" class="chip" id="th-dark" aria-pressed="false">Noche</button>
+      </div>
+    </div>
   </header>
 
   <div class="grid">
@@ -196,6 +206,7 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
       <section class="panel" aria-labelledby="h-brief">
         <div class="panel-head"><h2 id="h-brief"><span class="step">2</span>Qué queremos decir</h2></div>
         <div class="fields">
+          <label class="f full">Tipo de pieza<select id="tipo"></select></label>
           <label class="f">Objetivo<select id="objetivo"></select></label>
           <label class="f">Audiencia<select id="audiencia"></select></label>
           <label class="f full">Mensaje principal (un solo beneficio)<input type="text" id="mensaje"></label>
@@ -266,6 +277,10 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 14px; }
           <div class="cap c3"><b>Gemini</b><span>Fondos, ambientes y ediciones de tus fotos. Sin texto ni pantallas de la app.</span></div>
           <div class="cap c4"><b>Tus fotos</b><span>Las reales mandan sobre las generadas. Súbelas aquí y quedan guardadas.</span></div>
         </div>
+        <div class="guia">
+          <span class="subtle">Las propuestas de Claude y la producción siguen la guía de diseño de redes: voz, ganchos, fotografía, movimiento y sonido.</span>
+          <a href="https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK" target="_blank" rel="noopener">Abrir Aelika Redes</a>
+        </div>
       </section>
     </div>
 
@@ -328,9 +343,33 @@ const MUSICAS = [
 ];
 const ESCENAS = ["Entrada desde Instagram/Maps/QR", "Chat de WhatsApp con el bot", "Storefront de pedidos", "Storefront de citas", "Storefront de clases", "Pago con Apple Pay o tarjeta", "Panel del negocio en teléfono", "Pedidos en el iPad del local", "Comanda impresa", "Logo y outro de Aelika"];
 const FUENTES = ["Foto subida", "Escena de la app", "Gemini", "Solo texto"];
+const GUIA_URL = "https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK";
+const TIPOS = [
+  ["gancho", "Gancho: problema del dueño → Aelika lo resuelve"],
+  ["explicativo", "Explicativo: cómo funciona, paso a paso"],
+  ["anuncio", "Anuncio o promo"],
+];
+/* Elenco de voces de la guía Aelika Redes (sección Sonido) */
+function vozSugerida() {
+  if (S.formato === "historia") return "htFfPSZGJwjBv1CL0aMD";
+  return { gancho: "qRUgOhnxGASxirG4fKjv", explicativo: "m7yTemJqdIqrcNleANfX", anuncio: "twZzvyYIl5ntDHC1Vatv" }[S.tipo] || "qRUgOhnxGASxirG4fKjv";
+}
+/* Resumen de la guía Aelika Redes para que Claude proponga con sus reglas */
+const GUIA = `GUÍA AELIKA REDES (síguela):
+- Principios: se gana en 3 s (el gancho escrito desde el primer cuadro, el logo nunca abre); un mensaje por pieza; se entiende sin sonido; fotos reales primero.
+- Texto en pantalla: 8 palabras o menos por cuadro o lámina; una sola frase resaltada por titular.
+- Fórmulas de gancho: pregunta con el dolor del dueño ("¿Contestas WhatsApp mientras cobras?"); antes/ahora ("Antes: 12 mensajes por pedido. Ahora: uno."); "Así se ve…" ("Así se ve una cafetería sin fila."); el cliente habla ("¿Me lo apartas para las 6?"); contraste ("Tus clientes ya están en WhatsApp. Tu caja, no."). Nombra el problema, no la función.
+- Cifras: solo como ejemplo ("Imagina 40 pedidos antes de abrir"), nunca como resultado real.
+- Caption: primera línea ≤125 caracteres con el gancho; 1–3 líneas de beneficio; CTA con verbo al final ("Escríbenos por WhatsApp", "Pide una demo"); emojis: ninguno o uno al final, nunca viñetas; hasta 5 hashtags específicos del giro e incluye #aelika.
+- Plantillas: REEL = 0–3 s gancho sobre foto real o el problema; 3–8 s problema (opcional en 15 s); luego Aelika lo resuelve con mockup de teléfono y escenas de las demos (2–3 pasos, un subtítulo por paso); últimos 2.5 s cierre con logo, frase de marca y CTA. Un plano nuevo cada 1.5–3 s. CARRUSEL = lámina 1 gancho (o un dato grande) con flecha de deslizar; intermedias una idea cada una ("Paso 1 de 3", titular, cuerpo ≤20 palabras, visual); última CTA sobre tinta con sello. POST = titular ≤8 palabras + un visual protagonista. HISTORIA = 1–3 pantallas: pregunta o dato grande, opcional cómo se ve en Aelika, última con CTA ("Responde DEMO" o enlace).
+- Narración: ~2.5 palabras por segundo; números escritos como se dicen ("ocho de la mañana"); una voz por pieza.
+- Fotos con Gemini (prompt en español): "Fotografía realista de [quién y qué hace] en [negocio] pequeño en México, [luz natural del momento], [encuadre vertical], espacio libre [arriba/abajo] para texto. Estilo documental, lente de 35 mm, poca profundidad de campo, colores cálidos y neutros, ligeramente desaturado. Sin texto, sin letreros, sin logotipos, sin pantallas legibles." Nunca la app de Aelika.
+- Música: instrumental, lo-fi house / acoustic pop / soft funk, 100–120 BPM, cálida, sin voces, con ritmo desde el primer segundo. Prompt: "Instrumental [estilo], [BPM] BPM, [instrumentos], upbeat but relaxed, warm and friendly mood, no vocals, steady groove from the first second, clean ending."
+- Efectos (máx. 3–4, ligados a una acción): notificación al llegar un mensaje o pedido, "ding" de pago confirmado, whoosh suave en un cambio importante, toque en pantalla, comanda impresa.
+- Voces: reels con gancho = David C; explicativos = Ana María; anuncios = Angélica; historias = Antonio; continuidad con demos = Eric o Sarah.`;
 
 const EXAMPLE = {
-  formato: "reel", duracion: 20, laminas: 5, pieza: "reel-pedidos-sin-fila", feed45: true,
+  formato: "reel", tipo: "gancho", vozManual: false, duracion: 20, laminas: 5, pieza: "reel-pedidos-sin-fila", feed45: true,
   objetivo: OBJETIVOS[0], audiencia: AUDIENCIAS[2],
   mensaje: "Tus clientes piden y pagan desde WhatsApp antes de llegar: sin fila.",
   cta: "Escríbenos por WhatsApp y pruébalo en tu negocio.",
@@ -347,7 +386,7 @@ const EXAMPLE = {
   gemini: [{ prompt: "Barra de una cafetería mexicana pequeña por la mañana, luz natural cálida, clientes esperando, sin texto ni logotipos, foto realista", uso: "Respaldo de la escena 1 si no hay foto propia", aspecto: "9:16" }],
   escenas: ["Chat de WhatsApp con el bot", "Pago con Apple Pay o tarjeta", "Pedidos en el iPad del local", "Logo y outro de Aelika"],
   voz: "qRUgOhnxGASxirG4fKjv", velocidad: 1.05,
-  musica: "elevenlabs", musicaPrompt: "Lo-fi house alegre, 110 BPM, guitarra limpia y percusión suave, sin voces",
+  musica: "elevenlabs", musicaPrompt: "Instrumental lo-fi house, 110 BPM, clean guitar, soft percussion, warm keys, upbeat but relaxed, warm and friendly mood, no vocals, steady groove from the first second, clean ending.",
   efectos: "Notificación de WhatsApp al llegar el pedido; 'ding' al pagar",
   caption: "Tu fila de la mañana no tiene que ser así.\nCon Aelika tus clientes piden y pagan desde WhatsApp antes de llegar, y solo pasan por su café.\nEscríbenos y pruébalo en tu negocio.",
   hashtags: "#cafeteria #emprendedoresmx #whatsappbusiness #negociolocal #aelika",
@@ -381,14 +420,15 @@ function touch() { if (S.ejemplo) { S.ejemplo = false; $("ejemplo-tag").hidden =
 
 /* ---------- formularios simples ---------- */
 function fillSelect(sel, opts) { sel.replaceChildren(...opts.map((o) => Array.isArray(o) ? h("option", { value: o[0], text: o[1] }) : h("option", { value: o, text: o }))); }
-fillSelect($("objetivo"), OBJETIVOS); fillSelect($("audiencia"), AUDIENCIAS); fillSelect($("voz"), VOCES); fillSelect($("musica"), MUSICAS);
-const SIMPLE = ["duracion", "laminas", "pieza", "objetivo", "audiencia", "mensaje", "cta", "ideas", "nodecir", "voz", "velocidad", "musica", "musicaPrompt", "efectos", "caption", "hashtags"];
-for (const k of SIMPLE) $(k).addEventListener("input", (e) => { S[k] = e.target.type === "number" ? Number(e.target.value) : e.target.value; if (k === "musica") syncVisibility(); touch(); });
+fillSelect($("tipo"), TIPOS); fillSelect($("objetivo"), OBJETIVOS); fillSelect($("audiencia"), AUDIENCIAS); fillSelect($("voz"), VOCES); fillSelect($("musica"), MUSICAS);
+const SIMPLE = ["tipo", "duracion", "laminas", "pieza", "objetivo", "audiencia", "mensaje", "cta", "ideas", "nodecir", "voz", "velocidad", "musica", "musicaPrompt", "efectos", "caption", "hashtags"];
+for (const k of SIMPLE) $(k).addEventListener("input", (e) => { S[k] = e.target.type === "number" ? Number(e.target.value) : e.target.value; if (k === "musica") syncVisibility(); if (k === "voz") S.vozManual = true; if (k === "tipo") sugerirVoz(); touch(); });
+function sugerirVoz() { if (!S.vozManual) { S.voz = vozSugerida(); if (document.activeElement !== $("voz")) $("voz").value = S.voz; } }
 $("feed45").addEventListener("change", (e) => { S.feed45 = e.target.checked; touch(); });
 
 function renderFormats() {
   $("formats").replaceChildren(...Object.entries(FORMATS).map(([k, f]) =>
-    h("button", { type: "button", class: "fmt", "aria-pressed": String(S.formato === k), on: { click: () => { S.formato = k; renderAll(); touch(); } } },
+    h("button", { type: "button", class: "fmt", "aria-pressed": String(S.formato === k), on: { click: () => { S.formato = k; sugerirVoz(); renderAll(); touch(); } } },
       h("div", { class: "shape", style: `width:${f.w}px;height:${f.h}px` }),
       h("b", { text: f.name }), h("span", { text: f.ratio + " · " + f.size }))));
 }
@@ -508,11 +548,12 @@ function buildPrompt() {
   const L = [];
   const gancho = (S.ganchos[S.gancho] || S.ganchos[0] || "").trim();
   L.push(`# Pedido de contenido de Instagram · Aelika`, ``);
-  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`). Sigue la ficha en lo que este pedido no diga y dime qué decidiste.`, ``);
+  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía de diseño Aelika Redes (\`guia-redes/project/\`, ${GUIA_URL}). Sigue la ficha y la guía en lo que este pedido no diga y dime qué decidiste.`, ``);
   L.push(`**Pieza:** ${S.pieza || "(ponle nombre)"}`);
   const fmt = S.formato === "carrusel" ? `carrusel ${f.ratio} ${f.size} (${S.laminas} láminas)` : `${f.name.toLowerCase()} ${f.ratio} ${f.size}`;
   L.push(`**Formato:** ${fmt}${S.formato === "reel" && S.feed45 ? " + versión 4:5 para el feed" : ""}`);
   if (video) L.push(`**Duración:** ${S.duracion} s`);
+  L.push(`**Tipo de pieza:** ${(TIPOS.find((t) => t[0] === S.tipo) || TIPOS[0])[1]}`);
   L.push(`**Objetivo:** ${S.objetivo}`, `**Audiencia:** ${S.audiencia}`, `**Mensaje principal:** ${S.mensaje}`, `**Gancho:** ${gancho}`, `**CTA:** ${S.cta}`);
   const otros = S.ganchos.filter((g, i) => i !== S.gancho && g.trim());
   if (otros.length) L.push(`**Ganchos alternativos (por si el elegido no funciona):** ${otros.join(" · ")}`);
@@ -599,7 +640,9 @@ async function proponer() {
 
 ${BRAND}
 
-Pieza: ${f.name} (${f.ratio}). ${rulesFor(f)}
+${GUIA}
+
+Pieza: ${f.name} (${f.ratio}), tipo ${(TIPOS.find((t) => t[0] === S.tipo) || TIPOS[0])[1]}. ${rulesFor(f)}
 Objetivo: ${S.objetivo}. Audiencia: ${S.audiencia}.
 Mensaje principal: ${S.mensaje || "(propón uno)"}
 CTA: ${S.cta || "(propón uno)"}
@@ -607,10 +650,11 @@ Contexto del usuario: ${S.ideas || "ninguno"}
 No decir / no mostrar: ${S.nodecir || "nada en especial"}
 Fotos reales disponibles (${fotos.length}): ${fotos.map((x, i) => `foto ${i + 1} id=${x.id}: ${x.descripcion || "sin descripción"}`).join("; ") || "ninguna"}.${blobs.length ? " Te adjunto esas fotos en el mismo orden: úsalas donde mejor encajen y descríbelas." : ""}
 Escenas de la app disponibles (simuladas en Remotion): ${ESCENAS.join("; ")}.
+Voces disponibles (voiceId · nombre): ${VOCES.filter((v) => v[0]).map((v) => v[0] + " · " + v[1]).join("; ")}.
 Fuentes válidas para cada visual: ${FUENTES.join(", ")}. Prefiere las fotos reales; usa "Gemini" solo para ambientes o fondos sin texto ni pantallas de la app.
 
 Responde SOLO con un objeto JSON con esta forma:
-{"pieza":"nombre-corto-en-kebab-case","mensaje":"…","cta":"…","ganchos":["3 ganchos distintos"],"guion":[{"t":"${f.video ? "0–3 s" : ""}","pantalla":"texto en pantalla","narracion":"${f.video ? "lo que dice la voz" : "texto secundario"}","visual":"qué se ve","fuente":"Foto subida|Escena de la app|Gemini|Solo texto"}],"fotos":[{"id":"id de la foto","descripcion":"qué se ve","uso":"dónde se usa"}],"gemini":[{"prompt":"prompt detallado en español para una foto realista, sin texto ni logotipos","uso":"…","aspecto":"${f.ratio}"}],"escenas":["nombres exactos de la lista de escenas que se usan"],"musicaPrompt":"prompt en inglés o español para música instrumental, con BPM y estilo","efectos":"…","caption":"caption con la primera línea como gancho (≤125 caracteres), 2–4 líneas, CTA al final, sin emojis o máximo uno","hashtags":"hasta 5 hashtags separados por espacio"}`;
+{"pieza":"nombre-corto-en-kebab-case","mensaje":"…","cta":"…","ganchos":["3 ganchos distintos"],"guion":[{"t":"${f.video ? "0–3 s" : ""}","pantalla":"texto en pantalla","narracion":"${f.video ? "lo que dice la voz" : "texto secundario"}","visual":"qué se ve","fuente":"Foto subida|Escena de la app|Gemini|Solo texto"}],"fotos":[{"id":"id de la foto","descripcion":"qué se ve","uso":"dónde se usa"}],"gemini":[{"prompt":"prompt detallado en español para una foto realista, sin texto ni logotipos","uso":"…","aspecto":"${f.ratio}"}],"escenas":["nombres exactos de la lista de escenas que se usan"],"voz":"voiceId de la lista según el elenco de la guía","musicaPrompt":"prompt de música con la plantilla de la guía","efectos":"…","caption":"caption según la guía","hashtags":"hasta 5 hashtags separados por espacio, incluye #aelika"}`;
   try {
     const opts = { modelTier: "default", cache: false };
     if (blobs.length) opts.images = blobs;
@@ -637,6 +681,7 @@ function applyProposal(r) {
   }
   if (Array.isArray(r.gemini)) S.gemini = r.gemini.map((g) => ({ prompt: str(g?.prompt), uso: str(g?.uso), aspecto: str(g?.aspecto) || FORMATS[S.formato].ratio })).filter((g) => g.prompt);
   if (Array.isArray(r.escenas)) S.escenas = r.escenas.filter((e) => ESCENAS.includes(e));
+  if (FORMATS[S.formato].video && !S.vozManual && VOCES.some((v) => v[0] && v[0] === r.voz)) S.voz = r.voz;
   for (const k of ["musicaPrompt", "efectos", "caption", "hashtags"]) if (str(r[k])) S[k] = str(r[k]);
   S.ejemplo = false;
   renderAll(); saveDraft();
@@ -671,12 +716,25 @@ $("btn-save").addEventListener("click", async () => {
 });
 $("btn-new").addEventListener("click", () => {
   S = clone(EXAMPLE); S.ejemplo = false; S.pieza = ""; S.mensaje = ""; S.cta = ""; S.ideas = ""; S.ganchos = [""]; S.guion = [{ t: "", pantalla: "", narracion: "", visual: "", fuente: "Foto subida" }];
-  S.gemini = []; S.escenas = []; S.fotos = []; S.fotoUso = {}; S.caption = ""; S.hashtags = ""; S.efectos = ""; S.musicaPrompt = "";
+  S.gemini = []; S.escenas = []; S.fotos = []; S.fotoUso = {}; S.vozManual = false; S.voz = vozSugerida(); S.caption = ""; S.hashtags = ""; S.efectos = ""; S.musicaPrompt = "";
   currentId = null; renderAll(); saveDraft(); renderPedidos();
 });
 
 /* ---------- render ---------- */
 function renderAll() { renderFormats(); syncVisibility(); renderFields(); renderHooks(); renderBeats(); renderGemini(); renderEscenas(); renderPhotos(); renderPrompt(); }
+/* ---------- vista de día / noche ---------- */
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("th-light").setAttribute("aria-pressed", String(t === "light"));
+  $("th-dark").setAttribute("aria-pressed", String(t === "dark"));
+  try { localStorage.setItem("estudio-tema", t); } catch {}
+}
+let temaGuardado = null; try { temaGuardado = localStorage.getItem("estudio-tema"); } catch {}
+setTheme(temaGuardado === "dark" ? "dark" : "light");
+$("th-light").addEventListener("click", () => setTheme("light"));
+$("th-dark").addEventListener("click", () => setTheme("dark"));
+
+if (!S.tipo) S.tipo = "gancho";
 renderAll();
 
 /* ---------- capacidades ---------- */
