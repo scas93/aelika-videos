@@ -7,7 +7,7 @@ Proyecto en [Remotion](https://www.remotion.dev/) (React → MP4) para los video
 | Tipo | Carpeta | Para qué es | Estado |
 |---|---|---|---|
 | **Demos comerciales** | `src/videos/demos/` | Herramienta de venta: simulan el flujo completo de un cliente con la **marca del prospecto** (su logo, colores, productos y precios) para que se imagine usando Aelika. Se mandan uno a uno a cada prospecto. | En uso: Casa Occidente, Detona, La Carnicería Lira, Pulso Studio (genérico de fitness), Karmele (dos perspectivas), Café Aurora (genérico de cafetería con iPad) y su versión "pide y pasa sin fila" |
-| **Marketing / Instagram** | `src/videos/marketing/` | Reels, posts, carruseles e historias para el Instagram de Aelika. Los pedidos salen del artefacto *Estudio de contenido* (formato `PEDIR-CONTENIDO.md`). | Ficha, skill `contenido-instagram` y scripts listos; primera pieza pendiente |
+| **Marketing / Instagram** | `src/videos/marketing/` | Reels, posts, carruseles e historias para el Instagram de Aelika. Los pedidos salen del artefacto *Estudio de contenido* (formato `PEDIR-CONTENIDO.md`). | Ficha, skill `contenido-instagram`, scripts y base de posts (`IgPostCafeteriasSinFila`) |
 
 En **las demos comerciales** importa, sobre todo:
 - **Personalización:** que el prospecto vea *su* negocio. Usa sus datos reales; los datos inventados (reseñas, seguidores, precios) solo en las demos genéricas.
@@ -48,6 +48,14 @@ npm run review -- GymTitan                      # carpeta out/revision/GymTitan/
 Para capturas sueltas: `node scripts/stills.mjs <Id> out/stills 140 520 1300` (`--scale 1` para PNG a tamaño completo, p. ej. posts).
 
 **Estudio de contenido** (`estudio/estudio-contenido.html`, publicado en https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy): arma el pedido de una pieza de Instagram (formato, mensaje, guion, fotos subidas, Gemini, audio, caption) con propuestas de Claude y genera el prompt para pegar en una sesión (skill `contenido-instagram`).
+
+**Piezas fijas de Instagram** (posts, carruseles, historias fijas): `PiezaConfig` en `src/core/pieza.ts`, registradas en
+`PIEZAS` (`src/videos/marketing/index.ts`). Cada una es una composición de Remotion con **un frame por lámina** (carpeta
+*Piezas* del Studio). `npm run render -- <Id>` detecta que es una pieza y saca un PNG por lámina a tamaño completo en
+`out/marketing/<nombre>/`; `npm run check -- <Id> --sheet` revisa que existan las fotos, avisa de textos de más de 8 palabras
+y arma `out/<Id>-hoja.png` con el recorte 3:4 del perfil en rojo. Escena de post con foto a sangre: `src/scenes/post-foto.tsx`
+(`PostFoto`: eyebrow, titular con frase resaltada, pasos numerados y píldora de CTA). Tokens de la guía Aelika Redes y piezas
+base (`Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`, letra Figtree): `src/marketing/lienzo.tsx`.
 
 Generadores para contenido de Instagram (ver `src/videos/marketing/TIPO.md`):
 - `NODE_USE_ENV_PROXY=1 node scripts/imagen.mjs "<prompt>" salida.png --aspect 4:5 [--ref foto.jpg]`: imagen con Gemini (necesita la network secret de `generativelanguage.googleapis.com`).

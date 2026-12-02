@@ -22,6 +22,30 @@ const formats = fi >= 0 ? args[fi + 1].split(',') : ['9x16'];
 const norm = !args.includes('--no-norm');
 
 fs.mkdirSync('out', {recursive: true});
+
+// Pieza fija (post, carrusel, historia fija): un PNG por lámina en out/marketing/<nombre>/, a tamaño completo.
+{
+  const {build} = await import('esbuild');
+  const os = await import('os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aelika-render-'));
+  fs.writeFileSync(path.join(tmp, 'e.ts'), `import {PIEZAS} from '${path.resolve('src/videos/index.ts')}';
+export const p = PIEZAS.map((x) => ({id: x.id, nombre: x.nombre, laminas: x.laminas.map((l) => l.id)}));`);
+  await build({entryPoints: [path.join(tmp, 'e.ts')], bundle: true, platform: 'node', format: 'cjs', outfile: path.join(tmp, 'b.cjs'), logLevel: 'error', loader: {'.css': 'empty', '.woff': 'empty', '.woff2': 'empty'}, jsx: 'automatic'});
+  const pieza = (await import(path.join(tmp, 'b.cjs'))).p.find((x) => x.id === id);
+  fs.rmSync(tmp, {recursive: true, force: true});
+  if (pieza) {
+    const dir = path.join('out', 'marketing', pieza.nombre);
+    execFileSync('node', ['scripts/stills.mjs', id, dir, ...pieza.laminas.map((_, i) => String(i)), '--scale', '1'], {stdio: 'inherit'});
+    const names = pieza.laminas.map((l, i) => {
+      const name = pieza.laminas.length === 1 ? `${pieza.nombre}.png` : `${pieza.nombre}-${String(i + 1).padStart(2, '0')}-${l}.png`;
+      fs.renameSync(path.join(dir, `f${String(i).padStart(4, '0')}.png`), path.join(dir, name));
+      return path.join(dir, name);
+    });
+    console.log(`listo: ${names.join(', ')}`);
+    process.exit(0);
+  }
+}
+
 const out = path.join('out', `${id}.mp4`);
 const raw = path.join('out', `${id}.raw.mp4`);
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...a], {stdio: 'inherit'});

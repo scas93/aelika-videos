@@ -30,7 +30,8 @@ description: Produce contenido de Instagram para la cuenta de Aelika — reels, 
    Las fotos las sube el usuario: son reales y mandan sobre las generadas.
 2. **Imágenes de Gemini** (si el prompt las pide):
    `NODE_USE_ENV_PROXY=1 node scripts/imagen.mjs "<prompt>" public/marketing/<pieza>/<nombre>.png --aspect 4:5 [--ref foto.jpg]`.
-   Sin texto dentro de la imagen; nada que imite la app. Si responde 403, falta la llave (ver ficha) y avisa al usuario.
+   Sin texto dentro de la imagen; nada que imite la app. Si responde 403, falta la llave (ver ficha); si responde
+   429 con `limit: 0`, la llave es del plan gratuito y hay que activar la facturación. En ambos casos avisa al usuario.
 3. **Narración:** guion en `src/videos/marketing/<pieza>/narracion.json` y
    `NODE_USE_ENV_PROXY=1 node scripts/narrate.mjs src/videos/marketing/<pieza>/narracion.json public/narracion/<pieza>`.
 4. **Música / efectos:** de `public/musica/`, o
@@ -43,10 +44,11 @@ Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto 
 
 - Reels e historias en video: composición de Remotion de 1080×1920 que respete las zonas seguras de la ficha,
   con subtítulos que repiten la voz. Reutiliza escenas de `src/scenes/` y la marca de `src/aelika/`.
-- Posts, carruseles e historias fijas: una composición por formato con un frame por lámina, exportada con
-  `node scripts/stills.mjs <Id> out/marketing/<pieza> <frames…> --scale 1`.
+- Posts, carruseles e historias fijas: `PiezaConfig` (un frame por lámina) registrada en `PIEZAS` de
+  `src/videos/marketing/index.ts`; parte de la base de la ficha ("Bases para arrancar") y exporta con
+  `npm run render -- <Id>` (un PNG por lámina en `out/marketing/<pieza>/`).
 - Escribe `out/marketing/<pieza>/caption.txt` con el caption y los hashtags.
-- Si es el primer video de este tipo, sigue "Cómo arrancar este tipo" en la ficha.
+- Parte de la base que indica la ficha en "Bases para arrancar"; si no hay base para ese formato, créala ahí.
 
 ## 4. Revisa y entrega
 

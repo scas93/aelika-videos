@@ -1,0 +1,74 @@
+import React from 'react';
+import {FotoSangre, IconoWhatsApp, Lienzo, P, PildoraCta, T, Velo} from '../marketing/lienzo';
+
+/**
+ * Post de Instagram (1080×1350) con FOTO PROTAGONISTA a sangre:
+ *  - arriba, sobre un velo de tinta: eyebrow (el gancho), titular con una frase resaltada y, opcional, pasos numerados;
+ *  - abajo, sobre otro velo: la píldora de CTA.
+ * Pide una foto con espacio libre arriba (fotografia.md de la guía Aelika Redes).
+ */
+export type PostFotoProps = {
+  /** foto en public/, p. ej. "marketing/<pieza>/barra.png" */
+  foto: string;
+  /** object-position de la foto (para subir o bajar el encuadre) */
+  pos?: string;
+  eyebrow?: string;
+  /** titular en tres partes: antes, la frase resaltada y después */
+  titular: [string, string, string?];
+  /** pasos cortos ("Piden", "Pagan"…): se numeran con el trío azul–violeta–rosa */
+  pasos?: string[];
+  cta?: string;
+  /** alto del velo de arriba en px (por defecto 820) */
+  veloAlto?: number;
+};
+
+const TRIO = [P.azul, P.violeta, P.rosa];
+
+export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, pasos, cta, veloAlto = 820}) => {
+  const top = P.margen + P.recortePerfil;
+  return (
+    <Lienzo fondo={P.fondoTinta} color={P.sobreTinta}>
+      <FotoSangre src={foto} pos={pos} />
+      <Velo desde="arriba" alto={veloAlto} fuerza={0.8} />
+      {cta && <Velo desde="abajo" alto={360} fuerza={0.6} />}
+
+      <div style={{position: 'absolute', left: P.margen, right: P.margen, top}}>
+        {eyebrow && <div style={{...T.eyebrow, color: P.resaltadoOscuro}}>{eyebrow}</div>}
+        <div style={{...T.titular, marginTop: eyebrow ? 28 : 0}}>
+          {titular[0]} <span style={{color: P.resaltadoOscuro}}>{titular[1]}</span>
+          {titular[2] ? ` ${titular[2]}` : ''}
+        </div>
+        {pasos?.length ? (
+          <div style={{display: 'flex', flexWrap: 'wrap', gap: '20px 36px', marginTop: 44}}>
+            {pasos.map((p, i) => (
+              <div key={p} style={{display: 'flex', alignItems: 'center', gap: 16}}>
+                <div
+                  style={{
+                    width: 60,
+                    height: 60,
+                    borderRadius: 999,
+                    background: TRIO[i % 3],
+                    color: i % 3 === 2 ? P.tinta : P.sobreTinta,
+                    display: 'grid',
+                    placeItems: 'center',
+                    fontSize: 34,
+                    fontWeight: 700,
+                  }}
+                >
+                  {i + 1}
+                </div>
+                <div style={{...T.cuerpo, fontWeight: 600}}>{p}</div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </div>
+
+      {cta && (
+        <div style={{position: 'absolute', left: P.margen, bottom: P.margen + P.recortePerfil}}>
+          <PildoraCta texto={cta} claro icono={/whatsapp/i.test(cta) ? <IconoWhatsApp /> : undefined} />
+        </div>
+      )}
+    </Lienzo>
+  );
+};

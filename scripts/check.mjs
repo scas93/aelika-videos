@@ -29,7 +29,7 @@ const FPS = 30;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aelika-check-'));
 const entry = path.join(tmp, 'entry.ts');
 fs.writeFileSync(entry, `
-import {VIDEOS} from '${path.resolve('src/videos/index.ts')}';
+import {VIDEOS, PIEZAS} from '${path.resolve('src/videos/index.ts')}';
 import {buildTimeline, flowStart, narrationAnchorFrame} from '${path.resolve('src/core/Composer.tsx')}';
 export const data = VIDEOS.map((cfg) => {
   const tl = buildTimeline(cfg);
@@ -47,10 +47,12 @@ export const data = VIDEOS.map((cfg) => {
     music: cfg.music?.src ?? null,
     cfg,
   };
-});`);
+});
+export const piezas = PIEZAS.map((p) => ({id: p.id, nombre: p.nombre, formato: p.formato, archivos: p.archivos ?? [],
+  laminas: p.laminas.map((l) => ({id: l.id, textos: l.textos ?? []}))}));`);
 const outFile = path.join(tmp, 'bundle.cjs');
 await build({entryPoints: [entry], bundle: true, platform: 'node', format: 'cjs', outfile: outFile, logLevel: 'error', loader: {'.css': 'empty', '.woff': 'empty', '.woff2': 'empty'}, jsx: 'automatic'});
-const {data} = await import(outFile);
+const {data, piezas} = await import(outFile);
 
 const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
 const files = (obj, acc = new Set()) => {
@@ -121,5 +123,38 @@ for (const v of data.filter((d) => all || only.includes(d.id))) {
     console.log(`  hoja de cuadros: out/${v.id}-hoja.png (${pngs.length} cuadros, ${cols}×${rows})`);
   }
 }
+// Piezas fijas (posts, carruseles, historias fijas)
+const MAX_PALABRAS = 8; // por texto en pantalla (guía Aelika Redes)
+for (const p of piezas.filter((d) => all || only.includes(d.id))) {
+  const E = [], W = [];
+  console.log(`\n■ ${p.id} · ${p.formato} · ${p.laminas.length} lámina(s): ${p.laminas.map((l) => l.id).join(', ')}`);
+  for (const f of p.archivos) if (!fs.existsSync(path.join('public', f))) E.push(`falta public/${f}`);
+  if (p.formato === 'carrusel' && (p.laminas.length < 3 || p.laminas.length > 10)) W.push(`un carrusel lleva de 3 a 10 láminas (tiene ${p.laminas.length})`);
+  for (const l of p.laminas) {
+    for (const t of l.textos) {
+      const n = t.split(/\s+/).filter(Boolean).length;
+      if (n > MAX_PALABRAS) W.push(`${l.id}: texto de ${n} palabras (máx. ${MAX_PALABRAS}): "${t}"`);
+    }
+  }
+  for (const e of E) console.log('  ✗ ' + e);
+  for (const w of W) console.log('  ⚠ ' + w);
+  if (!E.length && !W.length) console.log('  ✓ sin problemas');
+  errors += E.length;
+  if (sheet && !E.length) {
+    const dir = path.join(tmp, p.id);
+    execFileSync('node', ['scripts/stills.mjs', p.id, dir, ...p.laminas.map((_, i) => String(i))], {stdio: 'ignore'});
+    const pngs = fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort().map((f) => path.join(dir, f));
+    const [w, h] = p.formato === 'historia' ? [270, 480] : [432, 540];
+    // Hoja: cada lámina con el recorte 3:4 del perfil marcado (posts y carruseles) para revisar que nada importante quede fuera.
+    const guide = p.formato === 'historia' ? '' : `,drawbox=x=0:y=0:w=iw:h=${Math.round(h * 45 / 1350)}:color=red@0.35:t=fill,drawbox=x=0:y=ih-${Math.round(h * 45 / 1350)}:w=iw:h=${Math.round(h * 45 / 1350)}:color=red@0.35:t=fill`;
+    fs.mkdirSync('out', {recursive: true});
+    const filter = pngs.length === 1
+      ? `[0:v]scale=${w}:${h}${guide}`
+      : pngs.map((_, i) => `[${i}:v]scale=${w}:${h}${guide}[v${i}]`).join(';') + ';' + pngs.map((_, i) => `[v${i}]`).join('') + `hstack=inputs=${pngs.length}`;
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...pngs.flatMap((f) => ['-i', f]), '-filter_complex', filter, path.join('out', `${p.id}-hoja.png`)]);
+    console.log(`  hoja de láminas: out/${p.id}-hoja.png (${pngs.length}; en rojo, lo que el recorte 3:4 del perfil oculta)`);
+  }
+}
+
 fs.rmSync(tmp, {recursive: true, force: true});
 process.exit(errors ? 1 : 0);

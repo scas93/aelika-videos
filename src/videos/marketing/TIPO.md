@@ -100,20 +100,37 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
 - **Audio** a -14 LUFS (lo hace `render`); voz por encima de la música (`music.volume` ≈ 0.15 con narración).
 - **Entrega:** MP4 o PNG + `caption.txt` en `out/marketing/<pieza>/`, revisado con `check --sheet`.
 
-## Cómo arrancar este tipo (primer pedido)
+## Bases para arrancar
 
-Aún no hay base de Remotion para este tipo. Con el primer pedido:
-1. Crea `src/videos/marketing/index.ts` con `export const MARKETING: VideoConfig[] = [...]` y agrégalo a
-   `VIDEO_GROUPS` en `src/videos/index.ts`.
-2. Arma la primera pieza reutilizando escenas de las demos y los componentes de `src/aelika/`. Si hace falta una
-   composición nueva (post/carrusel fijo, reel con texto grande), créala en `src/scenes/` y documéntala en `README.md`.
-3. Después, `npm run new -- <base> <carpeta> <Id> --tipo marketing` ya copia desde esa pieza.
+- **Posts, carruseles e historias fijas:** son `PiezaConfig` (`src/core/pieza.ts`), registradas en `PIEZAS` de
+  `src/videos/marketing/index.ts`: una composición con **un frame por lámina**, en la carpeta *Piezas* de Remotion Studio.
+  `npm run render -- <Id>` saca un PNG por lámina en `out/marketing/<nombre>/`; `npm run check -- <Id> --sheet` revisa
+  fotos, palabras por texto (máx. 8) y hace la hoja de láminas con el recorte 3:4 del perfil marcado en rojo.
+  - Base: `20261202-post-cafeterias-sin-fila` (post con foto a sangre, escena `src/scenes/post-foto.tsx`: eyebrow con el
+    gancho, titular con frase resaltada, pasos numerados y píldora de CTA). Copia su carpeta y cambia `config.tsx`.
+  - Tokens y piezas sueltas de la guía (colores `P`, escala `T`, `Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`) en
+    `src/marketing/lienzo.tsx`. Una composición nueva (carrusel, historia) va en `src/scenes/` y se documenta en `README.md`.
+- **Reels e historias en video:** aún sin base; son `VideoConfig` en `MARKETING` (`src/videos/marketing/index.ts`).
+  Con el primero, reutiliza escenas de las demos y los componentes de `src/marketing/` y `src/aelika/`.
 
 ## Aprendizajes
 
 - **2026-12-02 · Arranque:** se creó el Estudio de contenido, esta ficha y la guía Aelika Redes (basada en el sistema
   de diseño de Aelika). Decisiones por confirmar con el usuario: emojis en captions (ninguno o uno), elenco de voces
   por tipo de pieza y estilo de música (lo-fi house / pop acústico, 100–120 BPM).
+
+- **2026-12-02 · 20261202-post-cafeterias-sin-fila (primera pieza):**
+  - **Gemini necesita facturación:** con una llave del plan gratuito, *todos* los modelos de imagen responden
+    `429 … limit: 0` (no es el límite diario: el plan gratuito no incluye imágenes). Antes de prometer una foto generada,
+    prueba con una imagen chica; si da `limit: 0`, pide activar la facturación del proyecto en AI Studio o una foto real.
+  - **El pedido puede no estar en el estudio:** el prompt decía `pedidos/<nombre>` pero el documento no existía (se copió
+    el prompt sin guardarlo). Si falta, créalo con `ArtifactData set` y los campos del estudio (`nombre, formato, giro,
+    tema, estilo, temporada, gancho, cta, caption, prompt, estado, archivos, creado, respuestas`).
+  - **Post de una lámina:** el gancho va en la imagen como eyebrow y el texto principal como titular; el "paso a paso"
+    cabe en una línea de 3 pasos numerados con el trío de marca. El texto de apoyo del pedido repetía el mensaje
+    principal: no se puso en la imagen (el caption lo cuenta).
+  - **Prompt de Gemini:** pedir "el tercio superior es pared lisa o fondo desenfocado sin objetos" para dejar sitio al
+    texto sobre el velo.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)
