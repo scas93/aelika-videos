@@ -11,8 +11,11 @@ Los pedidos llegan casi siempre como un **prompt generado por el artefacto "Estu
 
 **Marca:** la fuente es el sistema de diseño de Aelika (https://claude.ai/artifact/VaERcioyH13GQ9fLsmYeS6):
 Figtree, tinta `#0B0B14`, trío azul `#2F6BFF` / violeta `#7B4DFF` / rosa `#FF6FAE`, voz de "tú" en español de México,
-sin degradados de fondo. Ojo: el logo animado de los videos (`src/aelika/Aelika.tsx`) usa otro degradado
-(azul-turquesa-verde); antes de la primera pieza, confirma con el usuario cuál manda para Instagram.
+sin degradados de fondo. **Decisión (2026-12-02):** por ahora el contenido de redes usa este sistema de diseño;
+con las primeras piezas se irá armando una **guía propia para redes** (titulares grandes, fondos, uso de fotos,
+subtítulos, portadas). Anota en Aelika lo que funcione y, cuando haya suficiente, conviértelo en esa guía.
+El logo animado de los videos (`src/aelika/Aelika.tsx`) usa otro degradado (azul-turquesa-verde): para redes manda
+el sistema de diseño.
 
 ## Onboarding: qué preguntar (solo si el prompt no lo trae)
 
@@ -93,5 +96,8 @@ Aún no hay base de Remotion para este tipo. Con el primer pedido:
 
 ## Aprendizajes
 
-(Vacío: agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
+- **2026-12-02 · Arranque:** se creó el Estudio de contenido y esta ficha. Marca: sistema de diseño de Aelika
+  mientras se arma la guía propia de redes.
+
+(Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)
