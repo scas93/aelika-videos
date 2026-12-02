@@ -1,10 +1,12 @@
 import React from 'react';
+import {AelikaLogo} from '../aelika/Aelika';
 import {FotoSangre, IconoWhatsApp, Lienzo, P, PildoraCta, T, Velo} from '../marketing/lienzo';
 
 /**
  * Post de Instagram (1080×1350) con FOTO PROTAGONISTA a sangre:
- *  - arriba, sobre un velo de tinta: eyebrow (el gancho), titular con una frase resaltada y, opcional, pasos numerados;
- *  - abajo, sobre otro velo: la píldora de CTA.
+ *  - arriba, sobre un velo de tinta: el GANCHO como titular (con una frase resaltada), una bajada corta con el mensaje
+ *    y, opcional, pasos numerados (eyebrow opcional, solo para una etiqueta corta: el gancho nunca va chico);
+ *  - abajo, sobre otro velo: la píldora de CTA y el logo de Aelika (blanco, chico, a la derecha).
  * Pide una foto con espacio libre arriba (fotografia.md de la guía Aelika Redes).
  */
 export type PostFotoProps = {
@@ -13,8 +15,12 @@ export type PostFotoProps = {
   /** object-position de la foto (para subir o bajar el encuadre) */
   pos?: string;
   eyebrow?: string;
-  /** titular en tres partes: antes, la frase resaltada y después */
+  /** titular en tres partes: antes, la frase resaltada y después (si "después" empieza con puntuación, va pegado) */
   titular: [string, string, string?];
+  /** una línea con el mensaje principal, debajo del titular */
+  bajada?: string;
+  /** logo de Aelika abajo a la derecha (por defecto sí) */
+  logo?: boolean;
   /** pasos cortos ("Piden", "Pagan"…): se numeran con el trío azul–violeta–rosa */
   pasos?: string[];
   cta?: string;
@@ -24,7 +30,7 @@ export type PostFotoProps = {
 
 const TRIO = [P.azul, P.violeta, P.rosa];
 
-export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, pasos, cta, veloAlto = 820}) => {
+export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, bajada, pasos, cta, logo = true, veloAlto = 820}) => {
   const top = P.margen + P.recortePerfil;
   return (
     <Lienzo fondo={P.fondoTinta} color={P.sobreTinta}>
@@ -36,8 +42,9 @@ export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, 
         {eyebrow && <div style={{...T.eyebrow, color: P.resaltadoOscuro}}>{eyebrow}</div>}
         <div style={{...T.titular, marginTop: eyebrow ? 28 : 0}}>
           {titular[0]} <span style={{color: P.resaltadoOscuro}}>{titular[1]}</span>
-          {titular[2] ? ` ${titular[2]}` : ''}
+          {titular[2] ? (/^[?!.,:;]/.test(titular[2]) ? titular[2] : ` ${titular[2]}`) : ''}
         </div>
+        {bajada && <div style={{...T.cuerpo, fontWeight: 600, marginTop: 24, opacity: 0.92}}>{bajada}</div>}
         {pasos?.length ? (
           <div style={{display: 'flex', flexWrap: 'wrap', gap: '20px 36px', marginTop: 44}}>
             {pasos.map((p, i) => (
@@ -67,6 +74,11 @@ export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, 
       {cta && (
         <div style={{position: 'absolute', left: P.margen, bottom: P.margen + P.recortePerfil}}>
           <PildoraCta texto={cta} claro icono={/whatsapp/i.test(cta) ? <IconoWhatsApp /> : undefined} />
+        </div>
+      )}
+      {logo && (
+        <div style={{position: 'absolute', right: P.margen, bottom: P.margen + P.recortePerfil + 26}}>
+          <AelikaLogo t={300} scale={0.3} color={P.sobreTinta} />
         </div>
       )}
     </Lienzo>

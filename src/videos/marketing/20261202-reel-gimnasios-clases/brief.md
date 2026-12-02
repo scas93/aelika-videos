@@ -1,13 +1,23 @@
 # 20261202-reel-gimnasios-clases
 
-Primer reel de marketing de Aelika (15 s, 9:16 + 4:5 nativo para el feed). Composiciones: `IgReelGimnasiosClases` y
+Primer reel de marketing de Aelika (13.2 s, 9:16 + 4:5 nativo para el feed). Composiciones: `IgReelGimnasiosClases` y
 `IgReelGimnasiosClases-4x5` (`config.tsx`, plantilla `src/marketing/reel.tsx`). Exporta con
 `npm run render -- IgReelGimnasiosClases` → `out/marketing/20261202-reel-gimnasios-clases/` (MP4 9:16, MP4 4:5 y portada PNG).
 
 ## Estado
 
-- **Lista** (2026-12-02): subida al estudio (`b18f53ef…` 9:16, `e8225a10…` 4:5, `2689e60a…` portada) y pedido en `estado: "lista"`.
-- Sin música (pedido: audio en tendencia, se agrega en Instagram al publicar). Voz y efectos a -14 LUFS.
+- **Lista, versión 2** (2026-12-02, tras la revisión con el usuario): subida al estudio (`38ef1e7f…` 9:16, `d1b6222c…` 4:5,
+  `8cdd98c8…` portada) y pedido en `estado: "lista"`.
+- **Cambios de la v2** (feedback aprobado por el usuario):
+  - **Zoom** en cada corte del teléfono (1.3–1.5): a tamaño completo la app se leía a ~7 pt en un celular.
+  - **El teléfono se asoma en el gancho** (1.6 s, con la portada de Fuerza Gym) y sube en el corte: el producto aparece antes de 3 s.
+  - **Paso 2 sin el fondo gris** de la hoja de Apple Pay: toca la clase → toca "Pagar con Apple Pay" → Listo → "¡Lugar apartado!".
+  - **Sin silencios:** cortes más cortos (15 → 13.2 s) y **base musical** de ElevenLabs a 0.15 (`musica.mp3`, prompt abajo).
+    Si al publicar se pone audio en tendencia, baja el sonido original en Instagram.
+  - **Cierre de 2.5 s** (`t-cierre`) con degradados suaves del trío y el logo ya armado al empezar.
+  - **Subtítulos con la palabra que se dice resaltada** (`#8FB0FF`).
+- Música: "Instrumental lo-fi house, 112 BPM, warm and light, soft electric piano chords, gentle plucked bass, crisp but soft
+  drums, optimistic morning mood, steady energy from the first second, no build-up, no vocals, clean ending" (14 s).
 
 ## Decisiones (sobre el guion del pedido)
 

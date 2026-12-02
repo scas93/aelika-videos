@@ -37,8 +37,12 @@ export type PiezaConfig = {
 // más voz, subtítulos y efectos anclados a los bloques. La misma config se registra en 9:16 (`<Id>`) y,
 // con `feed: true`, en 4:5 nativo (`<Id>-4x5`), con el mismo contenido acomodado a cada lienzo.
 
-/** Un corte de una escena del teléfono: frames locales [desde, hasta) de la escena. */
-export type CorteEscena = {escena: import('./types').PhoneScene; desde: number; hasta: number};
+/**
+ * Un corte de una escena del teléfono: frames locales [desde, hasta) de la escena.
+ * `zoom`: acerca el teléfono a lo que importa en ese corte (k = escala; y = punto a centrar, de 0 arriba a 1 abajo
+ * del teléfono). En el celular la app a tamaño completo no se lee: acerca casi siempre (1.3–1.6).
+ */
+export type CorteEscena = {escena: import('./types').PhoneScene; desde: number; hasta: number; zoom?: {k: number; y: number}};
 
 export type ReelBloque =
   | {
@@ -49,6 +53,8 @@ export type ReelBloque =
       pos?: string;
       /** texto grande (pieza-gancho): antes, frase resaltada, después */
       texto: [string, string, string?];
+      /** segundos del bloque en que el teléfono se asoma desde abajo (con la escena del siguiente bloque ya andando) */
+      asoma?: number;
     }
   | {
       tipo: 'telefono';
@@ -70,8 +76,11 @@ export type ReelConfig = {
   brand: import('./brand').Brand;
   bloques: ReelBloque[];
   voz?: (AnclaReel & {src: string; volume?: number})[];
-  /** subtítulos: repiten la voz palabra por palabra; duran hasta el siguiente o el fin del bloque */
-  subtitulos?: (AnclaReel & {texto: string; hasta?: number})[];
+  /**
+   * subtítulos: repiten la voz palabra por palabra; duran hasta el siguiente o el fin del bloque.
+   * `voz`: segundos que dura la frase hablada (los da `check`); con él se resalta la palabra que se está diciendo.
+   */
+  subtitulos?: (AnclaReel & {texto: string; hasta?: number; voz?: number})[];
   efectos?: (AnclaReel & {src: string; volume?: number})[];
   /** música (vacío si se publica con audio en tendencia de Instagram) */
   musica?: {src: string; volume?: number};

@@ -117,7 +117,8 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   Con `feed: true` se registra también `<Id>-4x5`, el mismo contenido acomodado al lienzo de feed.
   `npm run render -- <Id>` saca MP4 9:16, MP4 4:5 y portada en `out/marketing/<nombre>/`; `check --sheet` revisa voz,
   archivos y largo, y arma hojas con las zonas seguras en rojo.
-  - Base: `20261202-reel-gimnasios-clases` (15 s: gancho 3 s · 2 pasos de 4.5 s · cierre 3 s).
+  - Base: `20261202-reel-gimnasios-clases` (13.2 s: gancho 3 s con el teléfono asomándose · pasos de 3.5 y 4.2 s con zoom ·
+    cierre 2.5 s · base musical suave).
 
 ## Aprendizajes
 
@@ -157,6 +158,18 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     sitio al gancho de 3 líneas.
   - **4:5 nativo** en vez de estirar el vertical: misma config, otro `Layout` (márgenes del feed).
   - Subtítulos sin la palabra en curso resaltada (la guía lo pide): falta la duración por palabra; pendiente para otra pieza.
+
+- **2026-12-02 · Revisión de las dos primeras piezas con el usuario (v2 de ambas):**
+  - **El gancho es lo más grande de la pieza:** en un post va como titular, nunca como eyebrow chico.
+  - **Cada paso se entiende sin contexto:** "Pasan por él" no decía qué; mejor "Recogen su café".
+  - **El logo de Aelika va en todo post** (chico, blanco, sin competir con el CTA): si lo comparten fuera del perfil, se sabe de quién es.
+  - **App legible en el celular:** con el teléfono al 52 % del alto, la app se ve a ~7 pt. Usa `zoom` en cada corte (1.3–1.6).
+  - **Producto antes de 3 s:** con `asoma` el teléfono sale en el gancho y sube en el corte.
+  - **Evita las hojas con fondo gris** (Apple Pay): corta del toque a "Listo" y a la confirmación.
+  - **Sin silencios de más de 1 s:** recorta los cortes a la voz y pon una base musical suave aunque se piense publicar con
+    audio en tendencia (en Instagram se baja el sonido original).
+  - **Cierre de 2.5 s con degradados del trío** y el logo armado desde el primer cuadro; el fondo blanco se sentía plano.
+  - **El estudio ya no tiene "Solo copiar":** todo prompt queda guardado como pedido.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

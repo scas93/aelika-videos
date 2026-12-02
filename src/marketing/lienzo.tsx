@@ -20,6 +20,8 @@ export const P = {
   sobreTinta: '#FFFFFF',
   resaltado: '#6A3DF0',
   resaltadoOscuro: '#B39DFF',
+  /** palabra que se está diciendo en los subtítulos (pieza-subtitulo-resaltado) */
+  subtituloResaltado: '#8FB0FF',
   azul: '#2F6BFF',
   violeta: '#7B4DFF',
   rosa: '#FF6FAE',

@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {AelikaLogo} from '../aelika/Aelika';
 import {BrandProvider} from '../core/brand';
-import {ReelBloque, ReelConfig, anclaFrame, bloqueDur, bloqueInicios, reelDur} from '../core/pieza';
+import {CorteEscena, ReelBloque, ReelConfig, anclaFrame, bloqueDur, bloqueInicios, reelDur} from '../core/pieza';
 import {Finger, Phone} from '../core/Phone';
 import {BEZEL, PHONE_LEFT, PHONE_TOP, PHONE_W, PS, SH} from '../core/theme';
 import {Lienzo, P, PildoraCta, T} from './lienzo';
@@ -23,15 +23,16 @@ type Layout = {
   top: number;
   /** borde inferior de los subtítulos */
   subBottom: number;
-  phone: {top: number; h: number};
+  /** teléfono: arriba y alto sin zoom; `centro` = y donde queda el punto enfocado con zoom; `asoma` = y de su borde de arriba al asomarse en el gancho */
+  phone: {top: number; h: number; centro: number; asoma: number};
   cierre: {logo: number; frase: number; cta: number};
 };
 
 const LAYOUTS: Record<'9x16' | '4x5', Layout> = {
   // zonas seguras de reel: 250 arriba, 420 abajo, 120 a la derecha
-  '9x16': {w: 1080, h: 1920, top: 280, subBottom: 1490, phone: {top: 380, h: 990}, cierre: {logo: 700, frase: 880, cta: 1080}},
+  '9x16': {w: 1080, h: 1920, top: 280, subBottom: 1490, phone: {top: 380, h: 990, centro: 880, asoma: 1380}, cierre: {logo: 700, frase: 880, cta: 1080}},
   // feed: margen 72 + recorte de 45 del perfil
-  '4x5': {w: 1080, h: 1350, top: P.margen + P.recortePerfil, subBottom: 1350 - P.margen - P.recortePerfil, phone: {top: 220, h: 850}, cierre: {logo: 400, frase: 580, cta: 780}},
+  '4x5': {w: 1080, h: 1350, top: P.margen + P.recortePerfil, subBottom: 1350 - P.margen - P.recortePerfil, phone: {top: 220, h: 850, centro: 660, asoma: 960}, cierre: {logo: 400, frase: 580, cta: 780}},
 };
 
 const curvaEntrada = Easing.bezier(0.16, 1, 0.3, 1);
@@ -50,9 +51,75 @@ const mix = (a: string, b: string, t: number) => {
   return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`;
 };
 
-// ------------------------------------------------------------------ bloques
-const BloqueFoto: React.FC<{b: Extract<ReelBloque, {tipo: 'foto'}>; L: Layout}> = ({b, L}) => {
+// ------------------------------------------------------------------ teléfono con cortes
+type CorteT = CorteEscena & {s: number};
+const conInicio = (cortes: CorteEscena[]): CorteT[] => {
+  let t = 0;
+  return cortes.map((c) => {
+    const s = t;
+    t += c.hasta - c.desde;
+    return {...c, s};
+  });
+};
+
+/**
+ * El teléfono (mockup) con los cortes de escena. `dy`: desplazamiento vertical extra (entrada, asomarse);
+ * `zoom`: 0–1, cuánto del zoom del corte actual se aplica. Con zoom, lo que queda arriba de los pasos se desvanece.
+ */
+const TelefonoCortes: React.FC<{cortes: CorteT[]; L: Layout; dy?: number; zoom?: number; opacity?: number}> = ({cortes, L, dy = 0, zoom = 1, opacity = 1}) => {
   const f = useCurrentFrame();
+  const PH = (SH + BEZEL * 2) * PS;
+  const k = L.phone.h / PH;
+  const left = (L.w - PHONE_W * k) / 2;
+  const tx = left - PHONE_LEFT * k;
+  const ty = L.phone.top - PHONE_TOP * k + dy;
+  const actual = [...cortes].reverse().find((c) => f >= c.s) ?? cortes[0];
+  const z = actual.zoom;
+  const fy = L.phone.top + (z?.y ?? 0.5) * L.phone.h;
+  const zk = z ? 1 + (z.k - 1) * zoom : 1;
+  const zdy = z ? (L.phone.centro - fy) * zoom : 0;
+  const borde = L.top + 96;
+  const mask = z ? `linear-gradient(180deg, transparent ${borde}px, #000 ${borde + 40}px)` : undefined;
+  return (
+    <div style={{position: 'absolute', inset: 0, opacity, WebkitMaskImage: mask, maskImage: mask}}>
+      <div style={{position: 'absolute', inset: 0, transform: `translateY(${zdy}px) scale(${zk})`, transformOrigin: `${L.w / 2}px ${fy}px`}}>
+        <div style={{position: 'absolute', inset: 0, transform: `translate(${tx}px, ${ty}px) scale(${k})`, transformOrigin: '0 0'}}>
+          <Phone>
+            {cortes.map((c, i) => (
+              <Sequence key={i} from={c.s} durationInFrames={c.hasta - c.desde} layout="none">
+                <Sequence from={-c.desde} layout="none">
+                  <c.escena.Component />
+                  <Finger taps={(c.escena.taps ?? []).filter((tp) => tp.f >= c.desde && tp.f < c.hasta)} />
+                </Sequence>
+              </Sequence>
+            ))}
+          </Phone>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Circulos: React.FC<{L: Layout; centro?: number}> = ({L, centro}) => {
+  const R = 0.5 * L.phone.h; // círculos del símbolo detrás del teléfono (8–12 %)
+  const cy = centro ?? L.phone.top + L.phone.h * 0.3;
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <div key={i} style={{position: 'absolute', width: R, height: R, borderRadius: '50%', background: TRIO[i], opacity: 0.1, left: L.w / 2 - R / 2 + [-0.42, 0.42, 0][i] * R, top: cy + L.phone.h * [0, 0, 0.32][i] - R / 2}} />
+      ))}
+    </>
+  );
+};
+
+// ------------------------------------------------------------------ bloques
+const BloqueFoto: React.FC<{b: Extract<ReelBloque, {tipo: 'foto'}>; L: Layout; siguiente?: ReelBloque}> = ({b, L, siguiente}) => {
+  const f = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  // el teléfono se asoma desde abajo con la escena del siguiente bloque ya andando (sigue sin salto en el corte)
+  const asoma = b.asoma !== undefined && siguiente?.tipo === 'telefono' ? Math.round(b.asoma * 30) : null;
+  const c0 = asoma !== null && siguiente?.tipo === 'telefono' ? siguiente.cortes[0] : null;
+  const sube = asoma !== null ? spring({frame: f - asoma, fps, config: {damping: 200}, durationInFrames: 24}) : 0;
   const kb = interpolate(f, [0, b.dur], [1, 1.08]); // Ken Burns
   const s = interpolate(f, [0, 24], [1.04, 1], {extrapolateRight: 'clamp', easing: curvaEntrada}); // gancho: leve, sin fade
   return (
@@ -63,52 +130,38 @@ const BloqueFoto: React.FC<{b: Extract<ReelBloque, {tipo: 'foto'}>; L: Layout}> 
         {b.texto[0]} <Resaltado base={P.sobreTinta} color={P.resaltadoOscuro}>{b.texto[1]}</Resaltado>
         {b.texto[2] ? ` ${b.texto[2]}` : ''}
       </div>
+      {c0 && asoma !== null && f >= asoma && (
+        <Sequence from={asoma} layout="none">
+          <TelefonoCortes
+            cortes={[{escena: c0.escena, desde: c0.desde - (b.dur - asoma), hasta: c0.desde, s: 0}]}
+            L={L}
+            dy={L.phone.asoma - L.phone.top + (1 - sube) * 420}
+          />
+        </Sequence>
+      )}
     </Lienzo>
   );
 };
 
-const BloqueTelefono: React.FC<{b: Extract<ReelBloque, {tipo: 'telefono'}>; L: Layout; continua?: boolean}> = ({b, L, continua}) => {
+const BloqueTelefono: React.FC<{b: Extract<ReelBloque, {tipo: 'telefono'}>; L: Layout; continua?: boolean; desdeAsoma?: boolean}> = ({b, L, continua, desdeAsoma}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
-  // teléfono: sube 120 px con spring sin rebote (t-lento)
-  // si viene de otro bloque de teléfono, el teléfono ya está en su lugar (corte seco, solo cambia el paso)
+  // entra: sube 120 px con spring sin rebote (t-lento); si se asomó en el gancho, sube desde ahí;
+  // si viene de otro bloque de teléfono, ya está en su lugar (corte seco, solo cambia el paso)
   const up = continua ? 1 : spring({frame: f, fps, config: {damping: 200}, durationInFrames: 24});
-  const PH = (SH + BEZEL * 2) * PS;
-  const k = L.phone.h / PH;
-  const left = (L.w - PHONE_W * k) / 2;
-  const tx = left - PHONE_LEFT * k;
-  const ty = L.phone.top - PHONE_TOP * k + (1 - up) * 120;
-  let t = 0;
-  const cortes = b.cortes.map((c) => {
-    const s = t;
-    t += c.hasta - c.desde;
-    return {...c, s};
-  });
+  const desde = desdeAsoma ? L.phone.asoma - L.phone.top : 120;
+  const zoom = continua ? 1 : ent(f, desdeAsoma ? 10 : 16, 16);
   const paso = ent(f, 4);
-  const R = 0.5 * L.phone.h; // círculos del símbolo detrás del teléfono (8–12 %)
   return (
     <Lienzo>
-      {[0, 1, 2].map((i) => (
-        <div key={i} style={{position: 'absolute', width: R, height: R, borderRadius: '50%', background: TRIO[i], opacity: 0.1, left: L.w / 2 - R / 2 + [-0.42, 0.42, 0][i] * R, top: L.phone.top + L.phone.h * [0.3, 0.3, 0.62][i] - R / 2}} />
-      ))}
+      <Circulos L={L} centro={L.phone.centro - L.phone.h * 0.12} />
+      <TelefonoCortes cortes={conInicio(b.cortes)} L={L} dy={(1 - up) * desde} zoom={zoom} opacity={desdeAsoma || continua ? 1 : interpolate(up, [0, 0.4], [0, 1], {extrapolateRight: 'clamp'})} />
       {b.paso && (
         <div style={{position: 'absolute', left: P.margen, right: P.margen, top: L.top, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, opacity: paso, transform: `translateY(${(1 - paso) * 24}px)`}}>
           <div style={{width: 76, height: 76, borderRadius: 999, background: TRIO[(b.paso.n - 1) % 3], color: b.paso.n % 3 === 0 ? P.tinta : P.sobreTinta, display: 'grid', placeItems: 'center', fontSize: 42, fontWeight: 700}}>{b.paso.n}</div>
           <div style={{...T.titularSm}}>{b.paso.texto}</div>
         </div>
       )}
-      <div style={{position: 'absolute', inset: 0, transform: `translate(${tx}px, ${ty}px) scale(${k})`, transformOrigin: '0 0', opacity: interpolate(up, [0, 0.4], [0, 1], {extrapolateRight: 'clamp'})}}>
-        <Phone>
-          {cortes.map((c, i) => (
-            <Sequence key={i} from={c.s} durationInFrames={c.hasta - c.desde} layout="none">
-              <Sequence from={-c.desde} layout="none">
-                <c.escena.Component />
-                <Finger taps={(c.escena.taps ?? []).filter((tp) => tp.f >= c.desde && tp.f < c.hasta)} />
-              </Sequence>
-            </Sequence>
-          ))}
-        </Phone>
-      </div>
     </Lienzo>
   );
 };
@@ -119,9 +172,11 @@ const BloqueCierre: React.FC<{b: Extract<ReelBloque, {tipo: 'cierre'}>; L: Layou
   const cta = ent(f, 24);
   return (
     <Lienzo>
+      {/* fondo de marca: los tintes del trío en degradados suaves, sin formas que compitan con el logo */}
+      <AbsoluteFill style={{background: `radial-gradient(60% 40% at 20% ${(L.cierre.logo / L.h) * 100}%, ${P.fondoAzul} 0%, transparent 100%), radial-gradient(60% 40% at 85% ${(L.cierre.cta / L.h) * 100}%, ${P.fondoVioleta} 0%, transparent 100%), radial-gradient(50% 30% at 50% 100%, ${P.fondoRosa} 0%, transparent 100%)`}} />
       <div style={{position: 'absolute', left: 0, right: 0, top: L.cierre.logo - 60, display: 'flex', justifyContent: 'center'}}>
-        {/* la animación de Aelika arranca adelantada para que el logo esté armado cuando suena el CTA */}
-        <AelikaLogo t={f + 20} scale={0.62} />
+        {/* la animación de Aelika arranca adelantada: en el primer cuadro del cierre ya se ve el símbolo y la palabra entra enseguida */}
+        <AelikaLogo t={f + 45} scale={0.62} />
       </div>
       <div style={{position: 'absolute', left: P.margen, right: P.margen, top: L.cierre.frase, textAlign: 'center', ...T.titularSm, opacity: frase, transform: `translateY(${(1 - frase) * 24}px)`}}>
         {b.frase[0]}
@@ -137,6 +192,29 @@ const BloqueCierre: React.FC<{b: Extract<ReelBloque, {tipo: 'cierre'}>; L: Layou
   );
 };
 
+/** Resalta la palabra que se está diciendo (pieza-subtitulo-resaltado), repartiendo la duración de la frase por letras. */
+const Palabras: React.FC<{texto: string; t: number; voz: number}> = ({texto, t, voz}) => {
+  const ps = texto.split(' ');
+  const total = ps.reduce((n, p) => n + p.length + 1, 0);
+  let acc = 0;
+  return (
+    <>
+      {ps.map((p, i) => {
+        const a = (acc / total) * voz;
+        acc += p.length + 1;
+        const b = (acc / total) * voz;
+        const dicho = t >= a && (t < b || (i === ps.length - 1 && t < voz + 0.3));
+        return (
+          <React.Fragment key={i}>
+            <span style={{color: dicho ? P.subtituloResaltado : undefined}}>{p}</span>
+            {i < ps.length - 1 ? ' ' : ''}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+};
+
 const Subtitulos: React.FC<{cfg: ReelConfig; L: Layout}> = ({cfg, L}) => {
   const f = useCurrentFrame();
   const ini = bloqueInicios(cfg);
@@ -145,14 +223,14 @@ const Subtitulos: React.FC<{cfg: ReelConfig; L: Layout}> = ({cfg, L}) => {
     const finBloque = ini[s.bloque] + bloqueDur(cfg.bloques[s.bloque]);
     const sig = arr[i + 1] ? anclaFrame(cfg, arr[i + 1]) : Infinity;
     const b = s.hasta !== undefined ? a + Math.round(s.hasta * 30) : Math.min(finBloque, sig);
-    return {a, b, texto: s.texto};
+    return {a, b, texto: s.texto, voz: s.voz};
   });
   const s = subs.find((x) => f >= x.a && f < x.b);
   if (!s) return null;
   return (
     <div style={{position: 'absolute', left: P.margen, right: P.margen + (L.h === 1920 ? 48 : 0), bottom: L.h - L.subBottom, display: 'flex', justifyContent: 'center'}}>
       <div style={{background: 'rgba(11, 11, 20, 0.72)', color: P.sobreTinta, borderRadius: P.radio, padding: '18px 34px', textAlign: 'center', fontFamily: 'Figtree, sans-serif', ...T.subtitulo, textWrap: 'balance'} as React.CSSProperties}>
-        {s.texto}
+        {s.voz ? <Palabras texto={s.texto} t={(f - s.a) / 30} voz={s.voz} /> : s.texto}
       </div>
     </div>
   );
@@ -167,7 +245,16 @@ export const ReelTemplate: React.FC<{cfg: ReelConfig; formato: '9x16' | '4x5'}> 
       <AbsoluteFill style={{background: P.fondoClaro, overflow: 'hidden'}}>
         {cfg.bloques.map((b, i) => (
           <Sequence key={i} from={ini[i]} durationInFrames={bloqueDur(b)} layout="none">
-            {b.tipo === 'foto' ? <BloqueFoto b={b} L={L} /> : b.tipo === 'telefono' ? <BloqueTelefono b={b} L={L} continua={cfg.bloques[i - 1]?.tipo === 'telefono'} /> : <BloqueCierre b={b} L={L} />}
+            {b.tipo === 'foto' ? (
+              <BloqueFoto b={b} L={L} siguiente={cfg.bloques[i + 1]} />
+            ) : b.tipo === 'telefono' ? (
+              <BloqueTelefono b={b} L={L} continua={cfg.bloques[i - 1]?.tipo === 'telefono'} desdeAsoma={(() => {
+                const prev = cfg.bloques[i - 1];
+                return prev?.tipo === 'foto' && prev.asoma !== undefined;
+              })()} />
+            ) : (
+              <BloqueCierre b={b} L={L} />
+            )}
           </Sequence>
         ))}
         <Subtitulos cfg={cfg} L={L} />

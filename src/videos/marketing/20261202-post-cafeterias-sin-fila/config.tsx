@@ -8,9 +8,9 @@ const FOTO = `marketing/${NOMBRE}/barra.png`;
 const post: PostFotoProps = {
   foto: FOTO,
   pos: '50% 60%',
-  eyebrow: '¿Tu fila de la mañana espanta clientes?',
-  titular: ['Tus clientes ya pagaron', 'antes de llegar'],
-  pasos: ['Piden', 'Pagan', 'Pasan por él'],
+  titular: ['¿Tu fila de la mañana', 'espanta clientes', '?'],
+  bajada: 'Con Aelika piden y pagan antes de llegar.',
+  pasos: ['Piden', 'Pagan', 'Recogen su café'],
   cta: 'Escríbenos por WhatsApp',
 };
 
@@ -23,7 +23,7 @@ export const igPostCafeteriasSinFila: PiezaConfig = {
     {
       id: 'post',
       Component: () => <PostFoto {...post} />,
-      textos: [post.eyebrow!, post.titular.join(' '), post.pasos!.join(' · '), post.cta!],
+      textos: [post.titular.join(' '), post.bajada!, post.pasos!.join(' · '), post.cta!],
     },
   ],
 };
