@@ -170,6 +170,9 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     audio en tendencia (en Instagram se baja el sonido original).
   - **Cierre de 2.5 s con degradados del trío** y el logo armado desde el primer cuadro; el fondo blanco se sentía plano.
   - **El estudio ya no tiene "Solo copiar":** todo prompt queda guardado como pedido.
+  - **Pasados a la guía Aelika Redes** (versión 3, confirmados por el usuario): gancho como titular, pasos que se
+    entienden solos, logo en todo post, zoom y asomo del teléfono, sin silencios, del toque al resultado, cierre con degradados,
+    base musical aunque haya audio en tendencia, prompts de Gemini con espacio concreto, 2 opciones y quitar logotipos.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

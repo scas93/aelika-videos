@@ -27,7 +27,7 @@ Reglas:
 | **ElevenLabs Music** (`scripts/musica.mjs`) | Por defecto: pista a la medida, instrumental, del largo exacto. |
 | **Biblioteca** (`public/musica/`, p. ej. Sunset Groove) | Continuidad con las demos. No se sube al repo (licencia). |
 | **Pixabay Music** | Si ElevenLabs no da el estilo; licencia libre para redes. |
-| **Audio en tendencia de Instagram** | Se exporta **sin música** y se agrega en la app al publicar. Útil para alcance. |
+| **Audio en tendencia de Instagram** | Útil para alcance. Aun así se exporta **con una base suave de ElevenLabs** al 0.15: si al publicar no se agrega el audio, el reel no queda con silencios; si se agrega, en Instagram se baja el sonido original. |
 
 Estilo de Aelika: **lo-fi house, pop acústico ligero o funk suave, 100–120 BPM, cálido, sin voces**. Nada épico, corporativo ni de EDM.
 
@@ -40,7 +40,9 @@ warm and friendly mood, no vocals, steady groove from the first second,
 clean ending.
 ```
 
-Que empiece con ritmo desde el primer segundo (no intros largas) y que el largo sea el del reel más 2 s.
+Que empiece con ritmo desde el primer segundo (no intros largas) y que el largo sea el del reel más 1–2 s.
+
+Prompt que funcionó (reel de gimnasios, 14 s): *Instrumental lo-fi house, 112 BPM, warm and light, soft electric piano chords, gentle plucked bass, crisp but soft drums, optimistic morning mood, steady energy from the first second, no build-up, no vocals, clean ending.*
 
 ## Efectos de sonido
 

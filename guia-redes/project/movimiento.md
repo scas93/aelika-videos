@@ -23,22 +23,25 @@ Curvas: `curva-entrada` (`cubic-bezier(0.16, 1, 0.3, 1)`, sale rápido y se asie
 | **Texto** | Entra por líneas: sube 24 px y aparece en `t-base` con `curva-entrada`, cada línea `t-escalonado` después de la anterior. Sale con un fade en `t-rapido`. |
 | **Frase resaltada** | Primero entra en `pieza-tinta`; 0.3 s después cambia a `pieza-resaltado` en `t-base`. Una vez por titular. |
 | **Fotos** | Acercamiento lento (Ken Burns): escala 1.00 → 1.08 durante todo el plano, hacia el sujeto. Sin giros. |
-| **Mockup de teléfono** | Sube desde abajo 120 px con `spring` (damping 200) en `t-lento`; dentro, las escenas de las demos con su dedo y zooms. |
+| **Mockup de teléfono** | Sube desde abajo 120 px con `spring` (damping 200) en `t-lento`; dentro, las escenas de las demos con su dedo. **Zoom por toma** (×1.3–1.6) a lo que importa: entra en `t-base` con la primera toma y cambia con corte seco en las siguientes; lo que sube detrás del paso numerado se desvanece. |
+| **Teléfono que se asoma** | En el gancho, hacia 1.5 s, el teléfono sale desde abajo (borde de arriba en y ≈ 1380) con la escena del paso 1 ya andando, y en el corte sube a su lugar: el producto aparece antes de 3 s sin tapar el gancho. |
 | **Tarjetas y píldoras** | Aparecen con escala 0.96 → 1 y opacidad en `t-base`; las palomitas y estados “Pagado” en `t-rapido`. |
 | **Cambio de plano** | **Corte seco en el tiempo de la música** (preferido). Si hace falta transición: deslizamiento horizontal de 80 px con fade en `t-rapido`. |
-| **Cierre** | Logo con la animación de entrada de Aelika, CTA en píldora que entra `t-base` después, fondo fijo, `t-cierre` en total. |
+| **Cierre** | Logo con la animación de entrada de Aelika **adelantada** (en el primer cuadro ya está el símbolo y la palabra entra enseguida), frase y CTA en píldora en cadena `t-base` después, fondo fijo con los degradados suaves del trío, `t-cierre` en total. |
 
 ## Ritmo
 
 - Un plano nuevo cada **1.5–3 s**. Ningún texto se queda menos de `t-pantalla-min`.
 - El primer cambio de plano llega **antes de los 3 s**, para que el que mira sienta que algo pasa.
 - La narración manda el corte: el plano cambia al empezar la frase que lo describe (marcas de escena en Remotion, como en las demos).
+- **Sin silencios de más de 1 s.** Genera la voz primero, mide cada frase y recorta las tomas a ella.
+- **Del toque al resultado:** salta las pantallas de espera y las hojas que oscurecen la app (Apple Pay con fondo gris): toca → “Listo” → confirmación.
 
 ## Subtítulos
 
 - Estilo `pieza-subtitulo` (54 px, 700), en bloques de **máximo 2 líneas y ~6 palabras**, sobre una píldora de `pieza-subtitulo-fondo` con `pieza-radio`.
-- Posición: centrados, con el borde inferior en y ≈ 1440 en el lienzo de 1920 (por encima de `seguro-reel-abajo`).
-- La palabra que se está diciendo cambia a `pieza-subtitulo-resaltado` (azul claro, legible sobre la píldora). Los bloques cambian sin animación, al ritmo de la voz.
+- Posición: centrados, con el borde inferior en y ≈ 1490 en el lienzo de 1920 (justo arriba de `seguro-reel-abajo`): tapan la barra de dirección del teléfono, no sus botones.
+- La palabra que se está diciendo cambia a `pieza-subtitulo-resaltado` (azul claro, legible sobre la píldora). Los bloques cambian sin animación, al ritmo de la voz. En Remotion basta la duración de la frase: el tiempo se reparte por letras.
 - Repiten la voz **palabra por palabra**: si la voz cambia, cambian los subtítulos.
 
 ## No

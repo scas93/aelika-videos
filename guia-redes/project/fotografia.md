@@ -36,13 +36,15 @@ Sin texto, sin letreros, sin logotipos, sin pantallas legibles.
 
 Proporción con `--aspect`: `9:16` para reels e historias, `4:5` para posts y carruseles.
 
+**El espacio para el texto se pide concreto:** “el tercio superior es pared lisa o fondo desenfocado sin objetos” (post) o “la mitad superior es pared lisa o ventana desenfocada; las personas en la mitad inferior” (reel, gancho de 3 líneas). “Espacio libre arriba” a secas no basta.
+
 ### Prompts base por giro
 
 | Giro | Prompt (completa con la plantilla) |
 |---|---|
 | Panadería | Panadera acomodando conchas y cuernitos en charolas de una vitrina de madera, luz de mañana, espacio libre arriba |
-| Cafetería | Barista entregando un café en vaso de papel sobre la barra, cliente con el teléfono en la mano de espaldas, espacio libre abajo |
-| Gimnasio / estudio | Instructora ajustando la postura de una alumna en un estudio pequeño con piso de madera, luz de tarde, espacio libre arriba |
+| Cafetería | Barista entregando un café en vaso de papel sobre la barra, cliente con el teléfono en la mano de espaldas en primer plano, luz de ventana por la mañana; el tercio superior es pared lisa o fondo desenfocado sin objetos *(usada en 20261202-post-cafeterias-sin-fila)* |
+| Gimnasio / estudio | Instructora ajustando la postura de una alumna en un estudio pequeño con piso de madera, luz de ventana por la mañana; la mitad superior es pared lisa clara o ventana desenfocada, las personas en la mitad inferior; sin espejos con reflejos de texto *(usada en 20261202-reel-gimnasios-clases)* |
 | Salón de belleza | Estilista cortando el cabello de una clienta frente al espejo, luz cálida, espejo sin reflejos de texto, espacio libre a la izquierda |
 | Retail / tienda | Dueña de una tienda de barrio empacando un pedido en bolsa de papel sobre el mostrador, espacio libre arriba |
 | B2B / mayoreo | Encargado revisando cajas apiladas en una bodega pequeña con luz natural, espacio libre abajo |
@@ -60,7 +62,10 @@ Nunca se cambia la cara, la ropa o el producto real de una persona en una foto d
 
 ## Después de generar
 
-- Revisa manos, dedos, letreros y pantallas: si hay letras o interfaces inventadas, se regenera o se tapa con el mockup.
+- **Genera 2 opciones** y elige por el espacio para el texto y por lo documental (gente haciendo algo, no posando).
+- Revisa a tamaño completo manos, dedos, letreros y pantallas: si hay letras o interfaces inventadas, se regenera o se tapa con el mockup.
+- **Gemini mete logotipos de marcas** (tenis, ropa deportiva, vasos): quítalos editando la misma foto con `--ref` y “solo cambia [el objeto]: [cómo], sin logotipo”. Conserva caras, ropa y luz.
+- Gemini necesita la **facturación activada** en AI Studio: con el plan gratuito las imágenes responden `429 … limit: 0`.
 - El texto de la pieza **lo pone Remotion encima**, con `pieza-velo` si va sobre la foto.
 - Guarda el prompt que funcionó en el `brief.md` de la pieza y, si sirve para otras, agrégalo a esta sección.
 

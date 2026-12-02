@@ -6,12 +6,14 @@ La estructura base de cada formato. Se puede romper cuando la idea lo pida, pero
 
 | Tiempo | Bloque | Qué pasa |
 |---|---|---|
-| 0–3 s | **Gancho** | Texto `pieza-gancho` desde el primer cuadro sobre una foto real o el problema en escena. La voz dice el gancho. |
+| 0–3 s | **Gancho** | Texto `pieza-gancho` desde el primer cuadro sobre una foto real o el problema en escena. La voz dice el gancho. Hacia 1.5 s el teléfono se asoma desde abajo. |
 | 3–8 s | **Problema** (opcional en reels de 15 s) | El dolor del dueño en una o dos tomas: fila, chats sin contestar, libreta de pedidos. |
-| 8–20 s | **Aelika lo resuelve** | Mockup de teléfono con escenas de las demos: el cliente pide, paga, el negocio recibe. 2–3 pasos, un subtítulo por paso. |
+| 8–20 s | **Aelika lo resuelve** | Mockup de teléfono con escenas de las demos, en tomas cortas con zoom: el cliente pide, paga, el negocio recibe. 2–3 pasos numerados, un subtítulo por paso. |
 | últimos 2.5 s | **Cierre** | CierreMarca: logo, frase de marca y CTA en píldora. |
 
 Portada: el cuadro del gancho, con el título centrado para el recorte 3:4 del perfil.
+
+Referencia: `20261202-reel-gimnasios-clases` (13 s): gancho 3 s · paso 1 de 3.5 s · paso 2 de 4.2 s · cierre 2.5 s.
 
 ## Carrusel (3–10 láminas, 1080 × 1350)
 
@@ -24,6 +26,8 @@ Portada: el cuadro del gancho, con el título centrado para el recorte 3:4 del p
 ## Post (1 imagen, 1080 × 1350)
 
 Un titular (`pieza-titular`, máx. 8 palabras, una frase resaltada) + un visual protagonista (foto, mockup o dato). Texto de apoyo solo si es imprescindible. El caption hace el resto.
+
+**Foto protagonista** (la más usada): foto a sangre con velo arriba y abajo; arriba **el gancho como titular**, una línea de bajada con el mensaje y, si se cuenta un paso a paso, hasta 3 pasos numerados con el trío; abajo la píldora de CTA a la izquierda y el logo a la derecha. Referencia: `20261202-post-cafeterias-sin-fila`.
 
 ## Historia (1–3 pantallas, 1080 × 1920)
 
@@ -40,6 +44,9 @@ Un titular (`pieza-titular`, máx. 8 palabras, una frase resaltada) + un visual 
 - [ ] Solo funciones que Aelika tiene; cifras de ejemplo presentadas como ejemplo.
 - [ ] Fotos reales primero; las de Gemini sin texto, logos ni pantallas inventadas.
 - [ ] Subtítulos idénticos a la voz; una voz por pieza; -14 LUFS.
-- [ ] Logo solo en el cierre o como sello; nunca abre.
+- [ ] Logo en el cierre de reels y en todo post (abajo a la derecha); nunca abre.
+- [ ] El gancho es el texto más grande; cada paso se entiende solo.
+- [ ] La app se lee en un teléfono (zoom a cada toma); sin pantallas oscurecidas.
+- [ ] Sin silencios de más de 1 s.
 - [ ] Caption: gancho en la primera línea, CTA con verbo, máximo 5 hashtags con `#aelika`.
 - [ ] `npm run check -- <Id> --sheet` sin errores y hoja de cuadros revisada.
