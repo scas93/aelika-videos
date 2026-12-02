@@ -1,12 +1,18 @@
 # 20261202-reel-gimnasios-clases
 
-Primer reel de marketing de Aelika (13.2 s, 9:16 + 4:5 nativo para el feed). Composiciones: `IgReelGimnasiosClases` y
+Primer reel de marketing de Aelika (25 s, 9:16 + 4:5 nativo para el feed). Composiciones: `IgReelGimnasiosClases` y
 `IgReelGimnasiosClases-4x5` (`config.tsx`, plantilla `src/marketing/reel.tsx`). Exporta con
 `npm run render -- IgReelGimnasiosClases` → `out/marketing/20261202-reel-gimnasios-clases/` (MP4 9:16, MP4 4:5 y portada PNG).
 
 ## Estado
 
-- **Lista, versión 2** (2026-12-02, tras la revisión con el usuario): subida al estudio (`b2ebc0d6…` 9:16, `2e17ccfe…` 4:5, con el logo actual en el cierre,
+- **Lista, versión 3** (2026-12-02): el usuario sintió la v2 (13 s) muy rápida y con final abrupto: "el intro y el outro ya son
+  casi medio video". Ahora 25 s con **4 pasos** (Eligen su clase · Apartan su lugar · Pagan ahí mismo · Les llega su
+  confirmación), un **argumento** ("Tú no contestas ni un mensaje") y un **cierre de 4.5 s** donde la voz dice "Aelika, el
+  mostrador digital de tu negocio. Pide una demo." Gancho + cierre = 30 % del video (antes 42 %). La reserva en pantalla dura
+  ~17.5 s: cumple el "en 20 segundos" del gancho. Subtítulos en bloques de ≤ 6 palabras. Música nueva de 26 s (mismo prompt),
+  efecto de notificación al llegar la confirmación. Subido al estudio: `9344ff99…` 9:16, `705c6eaa…` 4:5.
+- **Versión 2** (2026-12-02, tras la revisión con el usuario): subida al estudio (`b2ebc0d6…` 9:16, `2e17ccfe…` 4:5, con el logo actual en el cierre,
   `8cdd98c8…` portada) y pedido en `estado: "lista"`.
 - **Cambios de la v2** (feedback aprobado por el usuario):
   - **Zoom** en cada corte del teléfono (1.3–1.5): a tamaño completo la app se leía a ~7 pt en un celular.

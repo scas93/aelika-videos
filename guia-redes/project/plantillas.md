@@ -2,18 +2,20 @@
 
 La estructura base de cada formato. Se puede romper cuando la idea lo pida, pero se parte de aquí.
 
-## Reel (15–30 s, 1080 × 1920)
+## Reel (20–25 s paso a paso; 15 s solo para un mensaje suelto; 1080 × 1920)
 
 | Tiempo | Bloque | Qué pasa |
 |---|---|---|
 | 0–3 s | **Gancho** | Texto `pieza-gancho` desde el primer cuadro sobre una foto real o el problema en escena. La voz dice el gancho. Hacia 1.5 s el teléfono se asoma desde abajo. |
 | 3–8 s | **Problema** (opcional en reels de 15 s) | El dolor del dueño en una o dos tomas: fila, chats sin contestar, libreta de pedidos. |
 | 8–20 s | **Aelika lo resuelve** | Mockup de teléfono con escenas de las demos, en tomas cortas con zoom: el cliente pide, paga, el negocio recibe. 2–3 pasos numerados, un subtítulo por paso. |
-| últimos 2.5 s | **Cierre** | CierreMarca: logo, frase de marca y CTA en píldora. |
+| últimos 4 s | **Cierre** | CierreMarca: logo, frase de marca y CTA en píldora; la voz dice la frase y el CTA y queda medio segundo de aire. |
+
+**Proporción:** gancho + cierre ≤ 30 % del reel; lo demás es el producto. Si el gancho promete un tiempo (“en 20 segundos”), el flujo en pantalla dura eso o menos. Antes del cierre, un **argumento** corto que remate (“Tú no contestas ni un mensaje”).
 
 Portada: el cuadro del gancho, con el título centrado para el recorte 3:4 del perfil.
 
-Referencia: `20261202-reel-gimnasios-clases` (13 s): gancho 3 s · paso 1 de 3.5 s · paso 2 de 4.2 s · cierre 2.5 s.
+Referencia: `20261202-reel-gimnasios-clases` (25 s): gancho 3 s · 4 pasos de 3.4–5 s (elegir, apartar, pagar, confirmación + argumento) · cierre 4.5 s. Una versión de 13 s con 2 pasos se sintió “muy rápida y con final abrupto”.
 
 ## Carrusel (3–10 láminas, 1080 × 1350)
 

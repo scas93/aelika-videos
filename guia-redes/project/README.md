@@ -33,6 +33,8 @@ Fórmulas de gancho que funcionan para Aelika:
 
 ## Formatos y zonas seguras
 
+> **Largo de un reel:** 20–25 s si es paso a paso (3–4 pasos y un argumento); 15 s solo para un mensaje suelto. Gancho + cierre no pasan del 30 %.
+
 | Formato | Lienzo | Zona segura (sin texto ni botones) | Notas |
 |---|---|---|---|
 | Reel | 1080 × 1920 | arriba `seguro-reel-arriba` (250 px), abajo `seguro-reel-abajo` (420 px), derecha `seguro-reel-derecha` (120 px) | La portada se ve recortada a 3:4 en el perfil: título al centro. |

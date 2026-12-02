@@ -121,8 +121,8 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   Con `feed: true` se registra también `<Id>-4x5`, el mismo contenido acomodado al lienzo de feed.
   `npm run render -- <Id>` saca MP4 9:16, MP4 4:5 y portada en `out/marketing/<nombre>/`; `check --sheet` revisa voz,
   archivos y largo, y arma hojas con las zonas seguras en rojo.
-  - Base: `20261202-reel-gimnasios-clases` (13.2 s: gancho 3 s con el teléfono asomándose · pasos de 3.5 y 4.2 s con zoom ·
-    cierre 2.5 s · base musical suave).
+  - Base: `20261202-reel-gimnasios-clases` (25 s: gancho 3 s con el teléfono asomándose · 4 pasos de 3.4–5 s con zoom ·
+    argumento en el último paso · cierre de 4.5 s con la frase de marca dicha · base musical suave).
 
 ## Aprendizajes
 
@@ -180,6 +180,16 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   - **Pasados a la guía Aelika Redes** (versión 3, confirmados por el usuario): gancho como titular, pasos que se
     entienden solos, logo en todo post, zoom y asomo del teléfono, sin silencios, del toque al resultado, cierre con degradados,
     base musical aunque haya audio en tendencia, prompts de Gemini con espacio concreto, 2 opciones y quitar logotipos.
+
+- **2026-12-02 · 20261202-reel-gimnasios-clases v3 (feedback del usuario: "muy rápido, termina abrupto"):**
+  - **Un reel paso a paso dura 20–25 s**, con 3–4 pasos y un argumento ("Tú no contestas ni un mensaje"). 15 s solo para
+    un mensaje suelto. **Gancho + cierre ≤ 30 %** del video: en la v2 eran 5.5 de 13 s y se sentía todo intro y outro.
+  - **El cierre no corta en seco:** la voz dice la frase de marca y el CTA ("Aelika, el mostrador digital de tu negocio.
+    Pide una demo.") y queda ~0.5 s de aire con la música bajando: 4–4.5 s, no 2.5.
+  - **Si el gancho promete un tiempo** ("en 20 segundos"), que el flujo en pantalla dure eso o menos.
+  - Pantallas útiles de `classesStorefront` además del horario y el pago: `identify` 508–643 (nombre, WhatsApp y código) y
+    `done` 900–1050 ("¡Lugar apartado!" con la notificación de WhatsApp arriba).
+  - El estudio ya arma el guion así (cierre de 4 s con la frase de marca; 15 s marcado como "solo un mensaje").
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

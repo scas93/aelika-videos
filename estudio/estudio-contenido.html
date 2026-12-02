@@ -420,10 +420,11 @@ function guion() {
   const L = S.largo, beats = [{ pantalla: g, narracion: g, visual: "Foto del negocio", fuente: fotoVisual, d: 3 }];
   if (S.estilo === "gancho" && L >= 20) beats.push({ pantalla: fill(t.problema[0]), narracion: fill(t.problema[1]), visual: "El problema en escena", fuente: fotoVisual, d: 4 });
   const nPasos = S.estilo === "anuncio" ? 1 : (L >= 20 ? 3 : 2);
-  const resto = L - 2.5 - beats.reduce((a, b) => a + b.d, 0);
+  // cierre de 4 s: la voz dice la frase de marca y el CTA, y queda medio segundo de aire (con 2.5 s se sentía abrupto)
+  const resto = L - 4 - beats.reduce((a, b) => a + b.d, 0);
   if (S.estilo === "anuncio") beats.push({ pantalla: fill(t.titular), narracion: fill(t.mensaje), visual: pasos[0].visual, fuente: pasos[0].fuente, d: resto });
   else pasos.slice(0, nPasos).forEach((p) => beats.push({ ...p, d: resto / nPasos }));
-  beats.push({ ...cierre, d: 2.5 });
+  beats.push({ ...cierre, narracion: "Aelika, el mostrador digital de tu negocio. " + cierre.narracion, d: 4 });
   let t0 = 0; return beats.map((b) => { const r = { ...b, t: `${fmt(t0)}–${fmt(t0 + b.d)} s` }; t0 += b.d; return r; });
 }
 const fmt = (n) => (Math.round(n * 2) / 2).toString();
@@ -446,7 +447,7 @@ function renderQuestions() {
     h("button", { type: "button", class: "fmt", "aria-pressed": String(S.formato === k), on: { click: () => set({ formato: k }) } },
       h("div", { class: "shape", style: `width:${f.w}px;height:${f.h}px` }), h("b", { text: f.name }), h("span", { text: `${f.ratio} · ${f.size}` }))));
   const f = FORMATOS[S.formato];
-  if (S.formato === "reel") $("q-largo").replaceChildren(...[15, 20, 30].map((n) => optBtn(`${n} s`, S.largo === n, () => set({ largo: n }))));
+  if (S.formato === "reel") $("q-largo").replaceChildren(...[15, 20, 30].map((n) => optBtn(n === 15 ? "15 s (solo un mensaje)" : n === 20 ? "20–25 s (paso a paso)" : "30 s", S.largo === n, () => set({ largo: n }))));
   else if (S.formato === "carrusel") $("q-largo").replaceChildren(...[4, 5, 6, 7].map((n) => optBtn(`${n} láminas`, S.laminas === n, () => set({ laminas: n }))));
   else $("q-largo").replaceChildren();
   $("q-largo").hidden = !$("q-largo").childElementCount;

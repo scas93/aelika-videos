@@ -11,7 +11,7 @@ Todo lo que se mueve en un reel o historia de Aelika lo anima **Remotion** (30 f
 | `t-lento` | 0.8 s | 24 | Entrada del mockup de teléfono, cierre de marca |
 | `t-escalonado` | 0.06 s | 2 | Retraso entre palabras o líneas que entran en cadena |
 | `t-pantalla-min` | 1.5 s | 45 | Lo mínimo que un texto queda quieto en pantalla para leerse |
-| `t-cierre` | 2.5 s | 75 | Duración del cierre con logo y CTA |
+| `t-cierre` | 4 s | 120 | Duración del cierre con logo, frase de marca dicha y CTA (2.5 s se sentía abrupto) |
 
 Curvas: `curva-entrada` (`cubic-bezier(0.16, 1, 0.3, 1)`, sale rápido y se asienta) para todo lo que entra; `curva-salida` (`cubic-bezier(0.7, 0, 0.84, 0)`) para lo que sale. En Remotion: `Easing.bezier(0.16, 1, 0.3, 1)` dentro de `interpolate`, o `spring({fps, frame, config: {damping: 200}})` (sin rebote).
 
@@ -27,7 +27,7 @@ Curvas: `curva-entrada` (`cubic-bezier(0.16, 1, 0.3, 1)`, sale rápido y se asie
 | **Teléfono que se asoma** | En el gancho, hacia 1.5 s, el teléfono sale desde abajo (borde de arriba en y ≈ 1380) con la escena del paso 1 ya andando, y en el corte sube a su lugar: el producto aparece antes de 3 s sin tapar el gancho. |
 | **Tarjetas y píldoras** | Aparecen con escala 0.96 → 1 y opacidad en `t-base`; las palomitas y estados “Pagado” en `t-rapido`. |
 | **Cambio de plano** | **Corte seco en el tiempo de la música** (preferido). Si hace falta transición: deslizamiento horizontal de 80 px con fade en `t-rapido`. |
-| **Cierre** | Logo con la animación de entrada de Aelika **adelantada** (en el primer cuadro ya está el símbolo y la palabra entra enseguida), frase y CTA en píldora en cadena `t-base` después, fondo fijo con los degradados suaves del trío, `t-cierre` en total. |
+| **Cierre** | Logo con la animación de entrada de Aelika **adelantada** (en el primer cuadro ya está el símbolo y la palabra entra enseguida), frase y CTA en píldora en cadena `t-base` después, fondo fijo con los degradados suaves del trío, `t-cierre` en total; la voz termina ~0.5 s antes del final y la música baja en ese aire. |
 
 ## Ritmo
 
