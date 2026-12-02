@@ -6,11 +6,11 @@ Primera pieza de marketing de Aelika (post fijo de Instagram). Composición: `Ig
 
 ## Estado
 
-- Diseño listo y revisado con un **fondo temporal** en lugar de la foto.
-- **Falta la foto:** la llave de Gemini del entorno está en el plan gratuito y ahí todos los modelos de imagen
-  tienen cuota 0 (`429 … limit: 0`). Se destraba activando la facturación del proyecto de la llave en AI Studio
-  o con una foto real subida al estudio. Al tenerla, se guarda como `public/marketing/20261202-post-cafeterias-sin-fila/barra.png`
-  (reemplaza el fondo temporal, que no está en el repo), se ajusta `pos` en `config.tsx` si hace falta y se vuelve a renderizar.
+- **Lista** (2026-12-02): PNG subido al estudio (asset `2919d23ae8c02d66764fac5224fee848`) y pedido en `estado: "lista"`.
+- **Foto:** `public/marketing/20261202-post-cafeterias-sin-fila/barra.png`, generada con Gemini (`gemini-2.5-flash-image`,
+  4:5, 896×1152) con el prompt de abajo. De dos opciones se eligió la que tiene **pared lisa arriba** (el texto no
+  compite con estantes) y gente esperando al fondo; la otra tenía estantes con bolsas detrás del titular y una sonrisa
+  de banco de imágenes.
 
 ## Decisiones (sobre el pedido)
 

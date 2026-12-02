@@ -123,6 +123,11 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   - **Gemini necesita facturación:** con una llave del plan gratuito, *todos* los modelos de imagen responden
     `429 … limit: 0` (no es el límite diario: el plan gratuito no incluye imágenes). Antes de prometer una foto generada,
     prueba con una imagen chica; si da `limit: 0`, pide activar la facturación del proyecto en AI Studio o una foto real.
+    Después de activarla, AI Studio dice **Paid** de inmediato pero la API siguió con la cuota *FreeTier* unos minutos:
+    reintenta cada par de minutos antes de pensar que es otra llave.
+  - **Genera 2 opciones de foto** y elige por el espacio para el texto (pared lisa donde va el titular) y por lo
+    documental (gente esperando, sin sonrisa de banco de imágenes). `gemini-2.5-flash-image` a 4:5 entrega 896×1152;
+    a sangre en 1080×1350 se ve bien con el velo.
   - **El pedido puede no estar en el estudio:** el prompt decía `pedidos/<nombre>` pero el documento no existía (se copió
     el prompt sin guardarlo). Si falta, créalo con `ArtifactData set` y los campos del estudio (`nombre, formato, giro,
     tema, estilo, temporada, gancho, cta, caption, prompt, estado, archivos, creado, respuestas`).
