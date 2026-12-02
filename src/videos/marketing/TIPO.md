@@ -95,7 +95,10 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
 - **Subtítulos que repiten la voz** palabra por palabra (la mayoría lo ve sin sonido).
 - **Texto grande y corto:** máximo ~8 palabras por pantalla en reels; títulos ≥ 64 px en posts.
 - **Fidelidad al producto:** solo funciones que Aelika tiene, con la apariencia de la app real.
-- **Marca de Aelika:** logo, paleta y tipografía de `src/aelika/`. Las fotos del usuario mandan sobre las generadas.
+- **Marca de Aelika: la actual**, la del sistema de diseño (https://claude.ai/artifact/VaERcioyH13GQ9fLsmYeS6) y la guía Aelika
+  Redes. Logo: `LogoAelika` de `src/marketing/marca.tsx` ("aelika" en minúsculas con los tres círculos; SVG en `public/marca/`);
+  colores y letra: `P` y `T` de `src/marketing/lienzo.tsx`. **Nunca** `src/aelika/` (`AelikaLogo`, `Intro`, `Outro`): es la marca
+  anterior, que solo siguen usando las demos. Las fotos del usuario mandan sobre las generadas.
 - **Caption:** la primera línea (~125 caracteres) es el gancho; CTA claro; máximo 5 hashtags relevantes.
 - **Audio** a -14 LUFS (lo hace `render`); voz por encima de la música (`music.volume` ≈ 0.15 con narración).
 - **Entrega:** MP4 o PNG + `caption.txt` en `out/marketing/<pieza>/`, revisado con `check --sheet`.
@@ -106,10 +109,11 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   `src/videos/marketing/index.ts`: una composición con **un frame por lámina**, en la carpeta *Piezas* de Remotion Studio.
   `npm run render -- <Id>` saca un PNG por lámina en `out/marketing/<nombre>/`; `npm run check -- <Id> --sheet` revisa
   fotos, palabras por texto (máx. 8) y hace la hoja de láminas con el recorte 3:4 del perfil marcado en rojo.
-  - Base: `20261202-post-cafeterias-sin-fila` (post con foto a sangre, escena `src/scenes/post-foto.tsx`: eyebrow con el
-    gancho, titular con frase resaltada, pasos numerados y píldora de CTA). Copia su carpeta y cambia `config.tsx`.
+  - Base: `20261202-post-cafeterias-sin-fila` (post con foto a sangre, escena `src/scenes/post-foto.tsx`: el gancho como
+    titular con frase resaltada, bajada, pasos numerados, píldora de CTA y logo). Copia su carpeta y cambia `config.tsx`.
   - Tokens y piezas sueltas de la guía (colores `P`, escala `T`, `Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`) en
-    `src/marketing/lienzo.tsx`. Una composición nueva (carrusel, historia) va en `src/scenes/` y se documenta en `README.md`.
+    `src/marketing/lienzo.tsx`; el logo actual (`LogoAelika`, variantes `claro`/`oscuro`/`blanco`, con entrada animada) en
+    `src/marketing/marca.tsx`. Una composición nueva (carrusel, historia) va en `src/scenes/` y se documenta en `README.md`.
 - **Reels (e historias en video):** son `ReelConfig` (`src/core/pieza.ts`), registrados en `REELS` de
   `src/videos/marketing/index.ts`, con la plantilla `src/marketing/reel.tsx`: **bloques** `foto` (gancho sobre foto, desde el
   primer cuadro), `telefono` (paso numerado + **cortes** `[desde, hasta)` de escenas de las demos, con su dedo) y `cierre`
@@ -170,6 +174,9 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     audio en tendencia (en Instagram se baja el sonido original).
   - **Cierre de 2.5 s con degradados del trío** y el logo armado desde el primer cuadro; el fondo blanco se sentía plano.
   - **El estudio ya no tiene "Solo copiar":** todo prompt queda guardado como pedido.
+  - **Logo viejo (corregido el mismo día, lo notó el usuario):** las piezas usaban `AelikaLogo` de `src/aelika/` (el de las demos,
+    "Aelika" con mayúscula y el símbolo anterior). Ahora `LogoAelika` (`src/marketing/marca.tsx`), copiado del grupo Logos del
+    sistema de diseño. Antes de usar cualquier pieza de marca, compárala con el sistema de diseño actual.
   - **Pasados a la guía Aelika Redes** (versión 3, confirmados por el usuario): gancho como titular, pasos que se
     entienden solos, logo en todo post, zoom y asomo del teléfono, sin silencios, del toque al resultado, cierre con degradados,
     base musical aunque haya audio en tendencia, prompts de Gemini con espacio concreto, 2 opciones y quitar logotipos.

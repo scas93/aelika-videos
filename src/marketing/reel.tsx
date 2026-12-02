@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {AelikaLogo} from '../aelika/Aelika';
+import {LogoAelika} from './marca';
 import {BrandProvider} from '../core/brand';
 import {CorteEscena, ReelBloque, ReelConfig, anclaFrame, bloqueDur, bloqueInicios, reelDur} from '../core/pieza';
 import {Finger, Phone} from '../core/Phone';
@@ -175,8 +175,8 @@ const BloqueCierre: React.FC<{b: Extract<ReelBloque, {tipo: 'cierre'}>; L: Layou
       {/* fondo de marca: los tintes del trío en degradados suaves, sin formas que compitan con el logo */}
       <AbsoluteFill style={{background: `radial-gradient(60% 40% at 20% ${(L.cierre.logo / L.h) * 100}%, ${P.fondoAzul} 0%, transparent 100%), radial-gradient(60% 40% at 85% ${(L.cierre.cta / L.h) * 100}%, ${P.fondoVioleta} 0%, transparent 100%), radial-gradient(50% 30% at 50% 100%, ${P.fondoRosa} 0%, transparent 100%)`}} />
       <div style={{position: 'absolute', left: 0, right: 0, top: L.cierre.logo - 60, display: 'flex', justifyContent: 'center'}}>
-        {/* la animación de Aelika arranca adelantada: en el primer cuadro del cierre ya se ve el símbolo y la palabra entra enseguida */}
-        <AelikaLogo t={f + 45} scale={0.62} />
+        {/* logo actual del sistema de diseño (CierreMarca: 360–420 px); la entrada arranca adelantada para que el primer cuadro ya tenga logo */}
+        <LogoAelika ancho={400} variante="claro" t={f + 6} />
       </div>
       <div style={{position: 'absolute', left: P.margen, right: P.margen, top: L.cierre.frase, textAlign: 'center', ...T.titularSm, opacity: frase, transform: `translateY(${(1 - frase) * 24}px)`}}>
         {b.frase[0]}

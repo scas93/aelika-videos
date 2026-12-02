@@ -6,7 +6,7 @@ Primer reel de marketing de Aelika (13.2 s, 9:16 + 4:5 nativo para el feed). Com
 
 ## Estado
 
-- **Lista, versión 2** (2026-12-02, tras la revisión con el usuario): subida al estudio (`38ef1e7f…` 9:16, `d1b6222c…` 4:5,
+- **Lista, versión 2** (2026-12-02, tras la revisión con el usuario): subida al estudio (`b2ebc0d6…` 9:16, `2e17ccfe…` 4:5, con el logo actual en el cierre,
   `8cdd98c8…` portada) y pedido en `estado: "lista"`.
 - **Cambios de la v2** (feedback aprobado por el usuario):
   - **Zoom** en cada corte del teléfono (1.3–1.5): a tamaño completo la app se leía a ~7 pt en un celular.

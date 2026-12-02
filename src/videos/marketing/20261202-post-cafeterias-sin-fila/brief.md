@@ -7,9 +7,9 @@ Primera pieza de marketing de Aelika (post fijo de Instagram). Composición: `Ig
 ## Estado
 
 - **Lista, versión 2** (2026-12-02, tras la revisión con el usuario): PNG subido al estudio (asset
-  `ea2e5121be7ba3cfbc19f1d4a67c1ef3`) y pedido en `estado: "lista"`. Cambios: el **gancho pasa a ser el titular** ("¿Tu fila de la
+  `cd968956b29c2b2b8190c87da484ea34`, con el logo actual) y pedido en `estado: "lista"`. Cambios: el **gancho pasa a ser el titular** ("¿Tu fila de la
   mañana *espanta clientes*?"; antes iba chico en mayúsculas), **bajada** con el mensaje ("Con Aelika piden y pagan antes de llegar."),
-  paso 3 **"Recogen su café"** (antes "Pasan por él", que no se entendía) y **logo de Aelika** blanco abajo a la derecha.
+  paso 3 **"Recogen su café"** (antes "Pasan por él", que no se entendía) y **logo actual de Aelika** (variante para fondo oscuro, `LogoAelika`) abajo a la derecha.
 - **Foto:** `public/marketing/20261202-post-cafeterias-sin-fila/barra.png`, generada con Gemini (`gemini-2.5-flash-image`,
   4:5, 896×1152) con el prompt de abajo. De dos opciones se eligió la que tiene **pared lisa arriba** (el texto no
   compite con estantes) y gente esperando al fondo; la otra tenía estantes con bolsas detrás del titular y una sonrisa

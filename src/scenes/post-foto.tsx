@@ -1,12 +1,12 @@
 import React from 'react';
-import {AelikaLogo} from '../aelika/Aelika';
+import {LogoAelika} from '../marketing/marca';
 import {FotoSangre, IconoWhatsApp, Lienzo, P, PildoraCta, T, Velo} from '../marketing/lienzo';
 
 /**
  * Post de Instagram (1080×1350) con FOTO PROTAGONISTA a sangre:
  *  - arriba, sobre un velo de tinta: el GANCHO como titular (con una frase resaltada), una bajada corta con el mensaje
  *    y, opcional, pasos numerados (eyebrow opcional, solo para una etiqueta corta: el gancho nunca va chico);
- *  - abajo, sobre otro velo: la píldora de CTA y el logo de Aelika (blanco, chico, a la derecha).
+ *  - abajo, sobre otro velo: la píldora de CTA y el logo de Aelika (versión para fondo oscuro, chico, a la derecha).
  * Pide una foto con espacio libre arriba (fotografia.md de la guía Aelika Redes).
  */
 export type PostFotoProps = {
@@ -77,8 +77,8 @@ export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, 
         </div>
       )}
       {logo && (
-        <div style={{position: 'absolute', right: P.margen, bottom: P.margen + P.recortePerfil + 26}}>
-          <AelikaLogo t={300} scale={0.3} color={P.sobreTinta} />
+        <div style={{position: 'absolute', right: P.margen, bottom: P.margen + P.recortePerfil + 30}}>
+          <LogoAelika ancho={200} variante="oscuro" />
         </div>
       )}
     </Lienzo>

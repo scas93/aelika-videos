@@ -55,7 +55,9 @@ Para capturas sueltas: `node scripts/stills.mjs <Id> out/stills 140 520 1300` (`
 `out/marketing/<nombre>/`; `npm run check -- <Id> --sheet` revisa que existan las fotos, avisa de textos de más de 8 palabras
 y arma `out/<Id>-hoja.png` con el recorte 3:4 del perfil en rojo. Escena de post con foto a sangre: `src/scenes/post-foto.tsx`
 (`PostFoto`: el gancho como titular con frase resaltada, `bajada` con el mensaje, pasos numerados, píldora de CTA y logo de Aelika abajo a la derecha; `eyebrow` opcional solo para etiquetas cortas). Tokens de la guía Aelika Redes y piezas
-base (`Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`, letra Figtree): `src/marketing/lienzo.tsx`.
+base (`Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`, letra Figtree): `src/marketing/lienzo.tsx`. Logo actual de Aelika (el del sistema de diseño,
+"aelika" en minúsculas con los tres círculos; variantes `claro`, `oscuro`, `blanco` y entrada animada): `LogoAelika` en
+`src/marketing/marca.tsx`, con los SVG en `public/marca/`. `src/aelika/` es la marca anterior y solo la usan las demos.
 
 **Reels de Instagram:** `ReelConfig` en `src/core/pieza.ts`, registrados en `REELS` (`src/videos/marketing/index.ts`), con la
 plantilla `src/marketing/reel.tsx` (carpeta *Reels* del Studio). Un reel es una lista de bloques: `foto` (el gancho escrito desde el
