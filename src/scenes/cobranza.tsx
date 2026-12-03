@@ -12,11 +12,11 @@ import {TabletFrame} from './tablet-orders';
 
 /**
  * COBRANZA B2B conectada al ERP (estructura de beneficios, le habla a la empresa que cobra):
- *  - `erpSyncScene`: nos conectamos al ERP que ya usa (Odoo, SAP, CONTPAQi…) → cada factura sale con su liga → correo y WhatsApp.
+ *  - `erpSyncScene`: nos conectamos al ERP que ya usa (Odoo, SAP, CONTPAQi…) → cada pedido por cobrar sale con su liga → correo o WhatsApp → el pago regresa al ERP, que timbra la factura.
  *  - `emailInvoice`: el correo que le llega al cliente, con la imagen del negocio.
  *  - `payLinkScene`: la liga de pago (descuento por pronto pago, pagar total o abonar, tarjeta / transferencia / OXXO).
  *  - `rulesTablet`: el panel con las reglas de cobranza del negocio (crédito, parciales, recordatorios, pronto pago).
- * El regreso del pago al ERP se muestra con `tabletPayments` (labels de factura).
+ * El regreso del pago al ERP se muestra con `tabletPayments` (labels de pedido; "Factura timbrada").
  */
 export type Invoice = {folio: string; customer: string; amount: number; due: string};
 const money = (n: number) => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -107,7 +107,7 @@ const ErpSync: React.FC<{d: ErpSyncData}> = ({d}) => {
           </div>
           <div style={{marginTop: 18, borderRadius: 18, background: AE.sunken, padding: '14px 18px', opacity: link, transform: `scale(${0.9 + 0.1 * link})`, transformOrigin: 'left center'}}>
             <div style={{fontSize: 22, color: AE.inkSubtle, fontWeight: 600}}>
-              Factura {inv.folio} · vence {inv.due}
+              Pedido {inv.folio} · vence {inv.due}
             </div>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8}}>
               <span style={{fontSize: 30, fontWeight: 800, color: AE.ink}}>{money(inv.amount)}</span>
@@ -118,7 +118,7 @@ const ErpSync: React.FC<{d: ErpSyncData}> = ({d}) => {
       ))}
       <div style={{position: 'absolute', top: 1440, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: prog(f, T.links + 20, T.links + 34)}}>
         <div style={{padding: '18px 34px', borderRadius: 999, background: AE.surface, border: `1px solid ${AE.line}`, fontFamily: FIGTREE, fontSize: 30, fontWeight: 600, color: AE.inkBody}}>
-          Cada factura sale con su <span style={{color: AE.accentText, fontWeight: 700}}>liga de pago</span>, con tu imagen
+          Su <span style={{color: AE.accentText, fontWeight: 700}}>liga de pago</span>, por donde más le convenga
         </div>
       </div>
     </Capa>
@@ -135,7 +135,7 @@ export const erpSyncScene = (d: ErpSyncData): PhoneScene => ({
   marks: {open: 0, travel: ERP_T.travel, links: ERP_T.links},
   subtitles: [
     {at: 0, text: d.subtitles?.[0] ?? 'Nos conectamos al ERP que ya usas…'},
-    {at: ERP_T.arrive, text: d.subtitles?.[1] ?? '…y cada factura sale con su liga de pago.'},
+    {at: ERP_T.arrive, text: d.subtitles?.[1] ?? '…y cada cobro sale con su liga de pago.'},
   ],
 });
 
@@ -152,7 +152,7 @@ export type EmailData = {
   perspective?: Perspective;
   sub?: string;
 };
-const EMAIL_LEN = 120;
+const EMAIL_LEN = 150;
 
 const EmailScreen: React.FC<{d: EmailData}> = ({d}) => {
   const f = useCurrentFrame();
@@ -179,7 +179,7 @@ const EmailScreen: React.FC<{d: EmailData}> = ({d}) => {
             <div style={{fontSize: 13, color: '#8e8e93'}}>Para: {d.to}</div>
           </div>
         </div>
-        <div style={{fontSize: 19, fontWeight: 700, marginTop: 14, lineHeight: 1.25}}>Tu factura {inv.folio} está lista para pagar</div>
+        <div style={{fontSize: 19, fontWeight: 700, marginTop: 14, lineHeight: 1.25}}>Tu pedido {inv.folio} está listo para pagar</div>
       </div>
       <div style={{position: 'absolute', top: 210, left: 14, right: 14, borderRadius: 16, border: '1px solid #e5e5ea', overflow: 'hidden', opacity: body, transform: `translateY(${(1 - body) * 12}px)`}}>
         <div style={{position: 'relative', height: 132}}>
@@ -193,10 +193,10 @@ const EmailScreen: React.FC<{d: EmailData}> = ({d}) => {
         <div style={{padding: '14px 16px 18px'}}>
           <div style={{fontSize: 15}}>Hola, {d.to}:</div>
           <div style={{fontSize: 15, marginTop: 8, lineHeight: 1.4}}>
-            Tu factura <b>{inv.folio}</b> por <b>{money(inv.amount)}</b> vence el <b>{inv.due}</b>.
+            Tu pedido <b>{inv.folio}</b> por <b>{money(inv.amount)}</b> vence el <b>{inv.due}</b>.
           </div>
           {d.promo && <div style={{marginTop: 10, borderRadius: 10, background: '#e9f7ef', color: '#1e6b3f', fontSize: 13.5, fontWeight: 600, padding: '8px 10px'}}>{d.promo}</div>}
-          <div style={{marginTop: 16, height: 48, borderRadius: 12, background: colors.accent, color: '#fff', fontSize: 16.5, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>Pagar factura</div>
+          <div style={{marginTop: 16, height: 48, borderRadius: 12, background: colors.accent, color: '#fff', fontSize: 16.5, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>Pagar pedido</div>
           <div style={{marginTop: 10, fontSize: 12, color: '#8e8e93', textAlign: 'center'}}>Tarjeta · Transferencia · OXXO</div>
         </div>
       </div>
@@ -262,13 +262,13 @@ const PayLinkScreen: React.FC<{d: PayLinkData}> = ({d}) => {
         </div>
         <div style={{paddingBottom: 6}}>
           <div style={{fontSize: 18, fontWeight: 800}}>{d.business}</div>
-          <div style={{fontSize: 12.5, color: colors.muted}}>Pago seguro de tu factura</div>
+          <div style={{fontSize: 12.5, color: colors.muted}}>Pago seguro de tu pedido</div>
         </div>
       </div>
       <div style={{position: 'absolute', top: 222, left: 16, right: 16, borderRadius: 18, background: '#fff', border: `1px solid ${colors.line}`, padding: '14px 16px'}}>
         <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: colors.muted}}>
           <span>
-            Factura <b style={{color: colors.dark}}>{inv.folio}</b> · {inv.customer}
+            Pedido <b style={{color: colors.dark}}>{inv.folio}</b> · {inv.customer}
           </span>
         </div>
         <div style={{display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 6}}>
@@ -321,7 +321,7 @@ const PayLinkScreen: React.FC<{d: PayLinkData}> = ({d}) => {
               <span style={{fontSize: 19, fontWeight: 800, letterSpacing: 1}}>{d.clabe ?? '646 180 1530 0012 3456'}</span>
               <span style={{fontSize: 13, fontWeight: 700, color: colors.accent}}>Copiar</span>
             </div>
-            <div style={{fontSize: 12.5, color: colors.muted, marginTop: 8, lineHeight: 1.35}}>Es única para esta factura: el pago se confirma solo, sin mandar comprobante.</div>
+            <div style={{fontSize: 12.5, color: colors.muted, marginTop: 8, lineHeight: 1.35}}>Es única para este pedido: el pago se confirma solo, sin mandar comprobante.</div>
             <div style={{marginTop: 18, display: 'flex', alignItems: 'center', gap: 10, fontSize: 14, color: colors.muted, fontWeight: 600}}>
               <span style={{width: 16, height: 16, borderRadius: '50%', border: `2px solid ${colors.line}`, borderTopColor: colors.accent, transform: `rotate(${f * 14}deg)`}} />
               Esperando tu transferencia…
@@ -337,9 +337,9 @@ const PayLinkScreen: React.FC<{d: PayLinkData}> = ({d}) => {
           </div>
           <div style={{fontSize: 24, fontWeight: 800, marginTop: 22}}>¡Pago recibido!</div>
           <div style={{fontSize: 15, color: colors.muted, marginTop: 8, lineHeight: 1.4, padding: '0 40px'}}>
-            Factura {inv.folio} · {money(total)}
+            Pedido {inv.folio} · {money(total)}
             <br />
-            Te enviamos tu comprobante por correo y WhatsApp.
+            Tu factura te llega en cuanto se timbre.
           </div>
         </div>
       )}
@@ -367,7 +367,7 @@ export const payLinkScene = (d: PayLinkData): PhoneScene => {
     zooms: [{a: T.zoomA, b: T.zoomB, x: 195, y: 330, s: 1.35}],
     marks: {open: 0, methods: T.zoomB, transfer: T.sheet, paid: T.paid},
     subtitles: [
-      {at: 0, text: s.open ?? 'Ve su factura con descuento por pronto pago…'},
+      {at: 0, text: s.open ?? 'Ve su pedido, su monto y su fecha límite…'},
       {at: T.zoomB, text: s.methods ?? '…y paga con tarjeta, transferencia u OXXO.'},
       {at: T.sheet + 10, text: s.transfer ?? 'La transferencia se confirma sola.'},
       {at: T.paid, text: s.done ?? 'Listo: pagado, sin mandar comprobante.'},
@@ -387,7 +387,7 @@ export type RulesData = {
 };
 export const RULES_T = {first: 24, step: 26, more: 150, end: 270};
 export const B2B_NAV: [string, string][] = [
-  ['receipt', 'Facturas'],
+  ['receipt', 'Pedidos'],
   ['card', 'Cobranza'],
   ['users', 'Clientes'],
   ['chart', 'Reportes'],
@@ -461,7 +461,7 @@ const RulesScreen: React.FC<{d: RulesData; f: number}> = ({d, f}) => {
       <SideNav on="Cobranza" items={B2B_NAV} />
       <div style={{position: 'absolute', top: 58, left: 132, right: 0, bottom: 0, padding: '14px 18px'}}>
         <div style={{fontSize: 20, fontWeight: 800, letterSpacing: -0.4}}>Reglas de cobranza</div>
-        <div style={{fontSize: 12.5, color: AE.inkSubtle, marginTop: 2}}>Se aplican solas a cada factura que llega de tu ERP.</div>
+        <div style={{fontSize: 12.5, color: AE.inkSubtle, marginTop: 2}}>Se aplican solas a cada cobro que llega de tu ERP.</div>
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 12}}>
           {cards.map((c, i) => (
             <div key={c.title} style={{height: 150, borderRadius: 14, background: '#fff', border: `1px solid ${on(i) > 0.5 ? AE.ink : AE.line}`, padding: '12px 14px', boxSizing: 'border-box', opacity: 0.35 + 0.65 * rule(i), display: 'flex', flexDirection: 'column', gap: 8}}>

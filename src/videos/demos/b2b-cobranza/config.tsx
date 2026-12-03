@@ -1,15 +1,15 @@
 import {Perspective, VideoConfig} from '../../../core/types';
 import {B2B_NAV, emailInvoice, erpSyncScene, Invoice, payLinkScene, rulesTablet} from '../../../scenes/cobranza';
 import {beforeAfterScene, chapterScene, painScene, solutionScene, tabletPayments} from '../../../scenes/negocio';
-import {whatsappChat} from '../../../scenes/whatsapp';
 
 /**
  * COBRANZA B2B GENÉRICA · demo con ESTRUCTURA DE BENEFICIOS (misma fórmula que `super-generico`), le habla a la empresa que cobra.
  *   dolor de hoy (perseguir pagos, comprobantes, conciliar y capturar) → la solución en una frase → 3 beneficios → antes vs. con Aelika.
- *   1 · Cobras más rápido: nos conectamos a su ERP (Odoo, SAP, CONTPAQi…) → cada factura sale con su liga de pago con la imagen
- *       del negocio, por correo o WhatsApp → el cliente paga con tarjeta, transferencia u OXXO.
+ *   1 · Cobras más rápido: nos conectamos a su ERP (Odoo, SAP, CONTPAQi…) → cada pedido por cobrar sale con su liga de pago con la
+ *       imagen del negocio, por correo o WhatsApp (solo es el canal) → el cliente paga con tarjeta, transferencia u OXXO.
  *   2 · Se adapta a tus reglas: crédito y vencimientos, pagos parciales, recordatorios programados, descuento por pronto pago.
- *   3 · Cero captura: cada pago regresa al ERP, ya conciliado.
+ *   3 · Cero captura: le regresamos la info de cada pago al ERP, ya conciliado, y el ERP timbra la factura (la factura NO la hacemos).
+ * El dolor es que la empresa persigue a sus clientes (correos, llamadas); el pronto pago solo se menciona en las reglas.
  * Marca ficticia "Distribuidora Altamira" (mayorista); el cliente que paga es "Restaurante El Patio". Sin precio de Aelika.
  */
 const A = (f: string) => `b2b-cobranza/${f}`;
@@ -20,11 +20,11 @@ const EMPRESA: Perspective = {label: 'TU EMPRESA', sub: 'en tu panel de Aelika',
 const NOMBRE = 'Distribuidora Altamira';
 const URL = 'pagar.aelika.com/altamira';
 
-const FACTURA: Invoice = {folio: 'A-1042', customer: 'Restaurante El Patio', amount: 18450, due: '15 dic'};
+const FACTURA: Invoice = {folio: 'P-1042', customer: 'Restaurante El Patio', amount: 18450, due: '15 dic'};
 const FACTURAS: Invoice[] = [
   FACTURA,
-  {folio: 'A-1043', customer: 'Café Central', amount: 6280, due: '18 dic'},
-  {folio: 'A-1044', customer: 'Hotel Real del Valle', amount: 32900, due: '20 dic'},
+  {folio: 'P-1043', customer: 'Café Central', amount: 6280, due: '18 dic'},
+  {folio: 'P-1044', customer: 'Hotel Real del Valle', amount: 32900, due: '20 dic'},
 ];
 
 export const b2bCobranza: VideoConfig = {
@@ -56,23 +56,24 @@ export const b2bCobranza: VideoConfig = {
       kicker: 'HOY, EN TU COBRANZA',
       title: 'Así se ve',
       accent: 'cobrar cada mes',
+      inbox: {label: 'Por cobrar esta semana', icon: 'receipt'},
       messages: [
-        {who: 'Cliente · Café Central', text: '¿Me pasa la CLABE otra vez?'},
-        {who: 'Cliente · Hotel Real', text: 'Le mando el comprobante en la tarde'},
-        {who: 'Llamada saliente', text: 'Restaurante El Patio · sin respuesta', call: true},
-        {who: 'Cliente · El Patio', text: 'La próxima semana le pago'},
-        {who: 'Cliente · Abarrotes Lupita', text: 'Pagué la mitad, ¿cuánto me queda?'},
-        {who: 'Cliente · Café Central', text: '¿Ya les llegó mi transferencia?'},
-        {who: 'Cliente · Hotel Real', text: '¿Me reenvía la factura?'},
+        {who: 'Tú → Café Central', text: 'Buen día, le recuerdo su pago pendiente', via: 'mail'},
+        {who: 'Llamando a Restaurante El Patio', text: 'Sin respuesta · 3er intento', call: true},
+        {who: 'Tú → Hotel Real', text: '¿Nos confirma cuándo realiza su pago?', via: 'mail'},
+        {who: 'Tú → Abarrotes Lupita', text: 'Le reenvío los datos para transferir'},
+        {who: 'Tú → Café Central', text: 'Segundo aviso: su pago ya venció', via: 'mail'},
+        {who: 'Llamando a Hotel Real', text: 'Buzón de voz', call: true},
+        {who: 'Tú → El Patio', text: '¿Me manda su comprobante, por favor?', via: 'mail'},
       ],
-      unread: 41,
+      unread: 38,
       pains: [
-        {icon: 'phone', title: 'Perseguir pagos', desc: 'Llamadas y correos para cobrar cada factura.'},
+        {icon: 'phone', title: 'Perseguir clientes', desc: 'Escribir y llamar a cada uno para cobrar.'},
         {icon: 'receipt', title: 'Pedir comprobantes', desc: 'Y revisar uno por uno contra el banco.'},
         {icon: 'clock', title: 'Cartera vencida', desc: 'Días de crédito que se alargan sin aviso.'},
         {icon: 'edit', title: 'Capturar en el ERP', desc: 'Cada pago se registra a mano.'},
       ],
-      subtitles: ['Mensajes, llamadas y comprobantes…', '…y todo pasa por tu equipo de cobranza.'],
+      subtitles: ['Tu equipo escribiéndole y llamándole a cada cliente…', '…para poder cobrar.'],
     }),
 
     // 1 — La solución en una frase
@@ -102,53 +103,31 @@ export const b2bCobranza: VideoConfig = {
       to: 'Restaurante El Patio',
       cover: A('portada.jpg'),
       invoice: FACTURA,
-      promo: 'Paga antes del 25 nov y obtén 2% de descuento',
       perspective: CLIENTE,
-      sub: 'Le llega con tu imagen, por correo…',
+      sub: 'Le llega con tu imagen, por correo o WhatsApp.',
     }),
 
-    // 5 — Cliente: o por WhatsApp
-    whatsappChat({
-      title: NOMBRE,
-      statusTime: '9:02',
-      time: '9:02',
-      notice: true,
-      perspective: CLIENTE,
-      script: [
-        {
-          from: 'bot',
-          text: `Hola, *Restaurante El Patio*. Tu factura *A-1042* por *$18,450.00* vence el *15 dic*. Págala aquí con tarjeta, transferencia u OXXO.`,
-          card: {image: A('portada.jpg'), footer: URL, button: 'Pagar factura'},
-          tap: true,
-          zoom: true,
-          typing: 10,
-          sub: '…o por WhatsApp, lo que mejor te acomode.',
-        },
-      ],
-    }),
-
-    // 6 — Cliente: la liga de pago
+    // 5 — Cliente: la liga de pago
     payLinkScene({
       url: URL,
       cover: A('portada.jpg'),
       business: NOMBRE,
       invoice: FACTURA,
       terms: 'Crédito 30 días',
-      discount: {label: 'Pronto pago · 2%', pct: 2},
       pick: 1,
       perspective: CLIENTE,
     }),
 
-    // 7 — Beneficio 2
+    // 6 — Beneficio 2
     chapterScene({n: 2, title: 'Se adapta a', accent: 'tus reglas'}),
 
-    // 8 — Empresa: reglas de cobranza
+    // 7 — Empresa: reglas de cobranza
     rulesTablet({storeName: NOMBRE, perspective: EMPRESA}),
 
-    // 9 — Beneficio 3
+    // 8 — Beneficio 3
     chapterScene({n: 3, title: 'Cero', accent: 'captura'}),
 
-    // 10 — Empresa: el pago regresa al ERP, ya conciliado
+    // 9 — Empresa: el pago regresa al ERP, ya conciliado
     tabletPayments({
       storeName: NOMBRE,
       clock: '9:04',
@@ -157,36 +136,36 @@ export const b2bCobranza: VideoConfig = {
       title: 'Cada pago',
       accent: 'regresa a tu ERP',
       labels: {
-        order: 'Factura',
-        paid: 'Facturas pagadas',
-        paidPill: 'En tu ERP',
-        newPill: 'Conciliado',
+        order: 'Pedido',
+        paid: 'Pedidos cobrados',
+        paidPill: 'Factura timbrada',
+        newPill: 'Enviado a tu ERP',
         kpi3: ['Capturados a mano', '0'],
         nav: B2B_NAV,
         section: 'Cobranza',
-        toast: (o) => `Pago de ${o} registrado en tu ERP · ya conciliado`,
+        toast: (o) => `Pago del pedido ${o} enviado a tu ERP · factura timbrada`,
       },
       collected: 248630,
       paidCount: 23,
-      incoming: {time: '9:03', order: 'A-1042', customer: 'El Patio', method: 'Transferencia', amount: 18081},
+      incoming: {time: '9:03', order: 'P-1042', customer: 'El Patio', method: 'Transferencia', amount: 18450},
       rows: [
-        {time: '8:51', order: 'A-1038', customer: 'Café Central', method: 'Tarjeta', amount: 6280},
-        {time: '8:30', order: 'A-1035', customer: 'Hotel Real', method: 'Transferencia', amount: 32900},
-        {time: '8:12', order: 'A-1031', customer: 'Abarrotes Lupita', method: 'OXXO', amount: 4150},
-        {time: '7:58', order: 'A-1029', customer: 'Taquería Don Beto', method: 'Transferencia', amount: 9870},
-        {time: '7:40', order: 'A-1027', customer: 'Fonda La Güera', method: 'Tarjeta', amount: 5320},
+        {time: '8:51', order: 'P-1038', customer: 'Café Central', method: 'Tarjeta', amount: 6280},
+        {time: '8:30', order: 'P-1035', customer: 'Hotel Real', method: 'Transferencia', amount: 32900},
+        {time: '8:12', order: 'P-1031', customer: 'Abarrotes Lupita', method: 'OXXO', amount: 4150},
+        {time: '7:58', order: 'P-1029', customer: 'Taquería Don Beto', method: 'Transferencia', amount: 9870},
+        {time: '7:40', order: 'P-1027', customer: 'Fonda La Güera', method: 'Tarjeta', amount: 5320},
       ],
-      subtitles: {open: 'Cada pago queda registrado en tu ERP…', arrive: '…con su factura, sin capturar nada…', paid: '…y ya conciliado contra tu banco.'},
+      subtitles: {open: 'Te regresamos cada pago a tu ERP…', arrive: '…ya conciliado, sin capturar nada…', paid: '…y tu ERP timbra la factura.'},
     }),
 
-    // 11 — Antes vs. con Aelika
+    // 10 — Antes vs. con Aelika
     beforeAfterScene({
       kicker: 'TU COBRANZA',
       rows: [
-        {before: 'Llamar y mandar correos para cobrar', after: 'La liga le llega sola, con tu imagen'},
+        {before: 'Escribirle y llamarle a cada cliente', after: 'La liga le llega sola, con tu imagen'},
         {before: 'Pedir y revisar comprobantes', after: 'Paga con tarjeta, transferencia u OXXO'},
-        {before: 'Capturar cada pago en el ERP', after: 'Regresa solo a tu ERP'},
-        {before: 'Reglas en una hoja de Excel', after: 'Recordatorios y descuentos automáticos'},
+        {before: 'Capturar cada pago en el ERP', after: 'Tu ERP lo recibe y timbra la factura'},
+        {before: 'Recordatorios a mano', after: 'Recordatorios con tus reglas, solos'},
       ],
     }),
   ],
@@ -196,7 +175,7 @@ export const b2bCobranza: VideoConfig = {
 
   // Voz en off: Eric (ElevenLabs). Guion en ./narracion.json; se regenera con
   //   NODE_USE_ENV_PROXY=1 node scripts/narrate.mjs src/videos/demos/b2b-cobranza/narracion.json public/narracion/b2b-cobranza [--only 2,4]
-  // Escenas: 0 dolor · 1 solución · 2 cap. 1 · 3 ERP · 4 correo · 5 WhatsApp · 6 liga · 7 cap. 2 · 8 reglas · 9 cap. 3 · 10 pagos · 11 antes/después
+  // Escenas: 0 dolor · 1 solución · 2 cap. 1 · 3 ERP · 4 correo · 5 liga · 6 cap. 2 · 7 reglas · 8 cap. 3 · 9 pagos · 10 antes/después
   narration: {
     clips: [
       {src: 'narracion/b2b-cobranza/01.mp3', anchor: 'intro', offset: 0.3},
@@ -204,10 +183,10 @@ export const b2bCobranza: VideoConfig = {
       {src: 'narracion/b2b-cobranza/03.mp3', anchor: {scene: 1, mark: 'open'}, offset: 0.2},
       {src: 'narracion/b2b-cobranza/04.mp3', anchor: {scene: 2, mark: 'open'}, offset: 0.1},
       {src: 'narracion/b2b-cobranza/05.mp3', anchor: {scene: 4, mark: 'open'}, offset: 0.3},
-      {src: 'narracion/b2b-cobranza/06.mp3', anchor: {scene: 6, mark: 'open'}, offset: 0.3},
-      {src: 'narracion/b2b-cobranza/07.mp3', anchor: {scene: 7, mark: 'open'}, offset: 0.1},
-      {src: 'narracion/b2b-cobranza/08.mp3', anchor: {scene: 9, mark: 'open'}, offset: 0.1},
-      {src: 'narracion/b2b-cobranza/09.mp3', anchor: {scene: 11, mark: 'rows'}, offset: 0.2},
+      {src: 'narracion/b2b-cobranza/06.mp3', anchor: {scene: 5, mark: 'open'}, offset: 0.3},
+      {src: 'narracion/b2b-cobranza/07.mp3', anchor: {scene: 6, mark: 'open'}, offset: 0.1},
+      {src: 'narracion/b2b-cobranza/08.mp3', anchor: {scene: 8, mark: 'open'}, offset: 0.1},
+      {src: 'narracion/b2b-cobranza/09.mp3', anchor: {scene: 10, mark: 'rows'}, offset: 0.2},
       {src: 'narracion/b2b-cobranza/10.mp3', anchor: 'outro', offset: 0.4},
     ],
   },
