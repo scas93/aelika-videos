@@ -5,8 +5,8 @@ import {BrandAvatar, HomeIndicator, StatusBar} from '../../core/Phone';
 import {SW, prog, rgba, typed} from '../../core/theme';
 import {PhoneScene, Tap, Zoom} from '../../core/types';
 import {WaBanner} from './classes';
+import {NoAppCallout} from './shell';
 import {AE, FIGTREE, Icono, IconoOTexto} from '../../core/aelika';
-import {toCanvas} from '../../core/theme';
 
 /**
  * Storefront de PEDIDOS DE COMIDA (restaurantes, carnicerías, taquerías…).
@@ -489,7 +489,6 @@ const Done: React.FC<{f: number; d: OrdersData}> = ({f, d}) => {
 };
 
 // ------------------------------------------------------------------ inicio del súper (pasillos)
-const URL_TOP = 844 - 72 + 8; // barra del navegador (coordenadas de pantalla)
 
 const UrlBar: React.FC<{url: string}> = ({url}) => {
   const {colors} = useBrand();
@@ -639,31 +638,6 @@ const HomeScreen: React.FC<{d: OrdersData}> = ({d}) => {
   );
 };
 
-/** Globo "sin descargar aplicaciones" que señala la barra del navegador (capa sobre el lienzo; la escena no tiene zoom). */
-const NoAppCallout: React.FC<{text: string}> = ({text}) => {
-  const f = useCurrentFrame();
-  const [a, b] = HOME_T.noApp;
-  const p = Math.min(prog(f, a, a + 10), 1 - prog(f, b - 8, b));
-  if (p <= 0) return null;
-  const bar = toCanvas(16, URL_TOP);
-  const barEnd = toCanvas(SW - 16, URL_TOP + 38);
-  const pulse = 0.5 + 0.5 * Math.sin(f / 4);
-  return (
-    <>
-      <div style={{position: 'absolute', left: bar.x - 8, top: bar.y - 8, width: barEnd.x - bar.x + 16, height: barEnd.y - bar.y + 16, borderRadius: 30, border: `5px solid ${AE.violet}`, boxShadow: `0 0 0 ${8 + pulse * 10}px rgba(123,77,255,${0.25 - pulse * 0.12})`, opacity: p, zIndex: 18}} />
-      <div style={{position: 'absolute', left: 0, right: 0, top: bar.y - 150 + (1 - p) * 20, display: 'flex', justifyContent: 'center', opacity: p, zIndex: 18}}>
-        <div style={{position: 'relative', display: 'flex', alignItems: 'center', gap: 16, padding: '20px 34px 20px 22px', borderRadius: 999, background: AE.ink, color: '#fff', fontFamily: FIGTREE, fontSize: 40, fontWeight: 700, boxShadow: AE.shadowFloat}}>
-          <div style={{width: 52, height: 52, borderRadius: '50%', background: AE.violet, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-            <Icono name="check" size={32} color="#fff" stroke={2.6} />
-          </div>
-          {text}
-          <div style={{position: 'absolute', bottom: -14, left: '50%', marginLeft: -14, width: 28, height: 28, background: AE.ink, transform: 'rotate(45deg)', borderRadius: 4}} />
-        </div>
-      </div>
-    </>
-  );
-};
-
 /** Escena de inicio del súper (requiere `home`): se abre la tienda, globo "sin descargar aplicaciones" y toque en un pasillo. Va antes de `ordersStorefront` (que entra con `enter: 'left'`). */
 export const ordersHome = (d: OrdersData, sub?: string): PhoneScene => {
   const h = d.home!;
@@ -674,7 +648,7 @@ export const ordersHome = (d: OrdersData, sub?: string): PhoneScene => {
     duration: HOME_T.end,
     enter: 'up',
     Component: () => <HomeScreen d={d} />,
-    Overlay: h.noApp === '' ? undefined : () => <NoAppCallout text={h.noApp ?? 'Sin descargar aplicaciones'} />,
+    Overlay: h.noApp === '' ? undefined : () => <NoAppCallout text={h.noApp ?? 'Sin descargar aplicaciones'} a={HOME_T.noApp[0]} b={HOME_T.noApp[1]} />,
     taps: [{f: HOME_T.tap, x: 16 + col * (CELL_W + 8) + CELL_W / 2, y: GRID_TOP + row * (CELL_H + 8) + CELL_H / 2}],
     zooms: [],
     marks: {open: 0, tap: HOME_T.tap},

@@ -31,8 +31,9 @@ cfg = cfg
   .replace(`id: '${oldId}'`, `id: '${id}'`)
   .replace(new RegExp('`' + base + '/\\$\\{f\\}`', 'g'), '`' + dest + '/${f}`');
 if (name) {
-  const oldName = cfg.match(/brand: \{\s*name: '([^']+)'/)[1];
-  cfg = cfg.split(oldName).join(name);
+  // el nombre puede ir literal en brand.name o en una constante (p. ej. const NOMBRE = 'Súper La Esquina')
+  const oldName = (cfg.match(/brand: \{\s*name: '([^']+)'/) ?? cfg.match(/const NOMBRE = '([^']+)'/))?.[1];
+  if (oldName) cfg = cfg.split(oldName).join(name);
 }
 fs.mkdirSync(out, {recursive: true});
 fs.writeFileSync(path.join(out, 'config.tsx'), `// Copiado de ${base} con \`npm run new\`. Revisa marca, fotos, textos y precios.\n` + cfg);

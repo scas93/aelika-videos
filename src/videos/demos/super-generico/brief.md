@@ -2,6 +2,8 @@
 
 - **Tipo:** demo comercial · **variante:** genérica de giro (supermercados) · **Id:** `SuperGenerico` · **fecha:** 2026-12-03
 - **Estructura:** **de beneficios** (le habla al dueño, no a su cliente). Primera demo con esta estructura; ver "Estructura de beneficios" en `../TIPO.md`.
+- **Estado: APROBADO (2026-12-03) — es EL video genérico para supermercados.** No cambiarlo sin que el usuario lo pida;
+  para un súper concreto, copiarlo con `npm run new -- super-generico <carpeta> <Id> "Nombre"`.
 - **Duración:** ~87 s. Voz **Eric**, música *Sunset Groove*.
 
 ## Decisiones del usuario

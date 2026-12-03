@@ -2,7 +2,9 @@ import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {useBrand} from '../../core/brand';
 import {HomeIndicator, StatusBar} from '../../core/Phone';
-import {SW, prog} from '../../core/theme';
+import {SW, prog, toCanvas} from '../../core/theme';
+import {AE, FIGTREE, Icono} from '../../core/aelika';
+import {PhoneScene} from '../../core/types';
 
 /**
  * Piezas comunes a cualquier storefront (citas, pedidos, tienda…):
@@ -103,4 +105,47 @@ export const Success: React.FC<{f: number; start: number; title: string; lines: 
       </div>
     </div>
   );
+};
+
+const URL_TOP = 844 - 72 + 8; // barra del navegador de los storefronts (coordenadas de pantalla)
+
+/**
+ * Globo "Sin descargar aplicaciones" que señala la barra del navegador (capa sobre el lienzo).
+ * Úsalo en frames SIN zoom de cámara (la capa no sigue a la cámara). `a`/`b`: frames de entrada y salida.
+ */
+export const NoAppCallout: React.FC<{text: string; a: number; b: number}> = ({text, a, b}) => {
+  const f = useCurrentFrame();
+  const p = Math.min(prog(f, a, a + 10), 1 - prog(f, b - 8, b));
+  if (p <= 0) return null;
+  const bar = toCanvas(16, URL_TOP);
+  const barEnd = toCanvas(SW - 16, URL_TOP + 38);
+  const pulse = 0.5 + 0.5 * Math.sin(f / 4);
+  return (
+    <>
+      <div style={{position: 'absolute', left: bar.x - 8, top: bar.y - 8, width: barEnd.x - bar.x + 16, height: barEnd.y - bar.y + 16, borderRadius: 30, border: `5px solid ${AE.violet}`, boxShadow: `0 0 0 ${8 + pulse * 10}px rgba(123,77,255,${0.25 - pulse * 0.12})`, opacity: p, zIndex: 18}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: bar.y - 150 + (1 - p) * 20, display: 'flex', justifyContent: 'center', opacity: p, zIndex: 18}}>
+        <div style={{position: 'relative', display: 'flex', alignItems: 'center', gap: 16, padding: '20px 34px 20px 22px', borderRadius: 999, background: AE.ink, color: '#fff', fontFamily: FIGTREE, fontSize: 40, fontWeight: 700, boxShadow: AE.shadowFloat}}>
+          <div style={{width: 52, height: 52, borderRadius: '50%', background: AE.violet, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+            <Icono name="check" size={32} color="#fff" stroke={2.6} />
+          </div>
+          {text}
+          <div style={{position: 'absolute', bottom: -14, left: '50%', marginLeft: -14, width: 28, height: 28, background: AE.ink, transform: 'rotate(45deg)', borderRadius: 4}} />
+        </div>
+      </div>
+    </>
+  );
+};
+
+/** Agrega a cualquier escena de storefront el globo "Sin descargar aplicaciones" entre los frames `a` y `b`. */
+export const conGloboSinApp = (scene: PhoneScene, a: number, b: number, text = 'Sin descargar aplicaciones'): PhoneScene => {
+  const Prev = scene.Overlay;
+  return {
+    ...scene,
+    Overlay: () => (
+      <>
+        {Prev && <Prev />}
+        <NoAppCallout text={text} a={a} b={b} />
+      </>
+    ),
+  };
 };

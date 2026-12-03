@@ -13,6 +13,8 @@ carruseles e historias de Aelika; los pedidos llegan del artefacto "Estudio de c
   agrégalo con fecha a la sección *Aprendizajes* del `TIPO.md` correspondiente, y actualiza el `brief.md` del video.
   Si la mejora es de código (escenas, scripts), documéntala también en `README.md`.
 - **Antes de entregar un video:** `npm run check -- <Id> --sheet` sin errores y revisión de la hoja de cuadros.
+- **Al usuario se le manda siempre la versión LIGERA** (`npm run render -- <Id>` → `out/<Id>-ver.mp4`, 720×1280, ~5 MB)
+  hasta que diga que ya; solo entonces `npm run render -- <Id> --completo` (1080×1920).
 - **Ramas:** trabaja en `main` o en una rama que se una a `main` al terminar; no dejes ramas sueltas.
 - **Marca:** el único logo es `LogoAelika`/`SimboloAelika` (`src/marketing/marca.tsx`) y la única guía es el sistema de diseño de
   aelika.com (https://claude.ai/artifact/VaERcioyH13GQ9fLsmYeS6; en demos vía `src/core/aelika.tsx`). La marca anterior (triángulo

@@ -1,4 +1,7 @@
-// Uso: npm run render -- <Composicion> [--formats 9x16,4x5,16x9] [--no-norm]
+// Uso: npm run render -- <Composicion> [--completo] [--formats 9x16,4x5,16x9] [--no-norm]
+//
+// POR DEFECTO saca solo la versión LIGERA de los videos (720×1280, out/<Id>-ver.mp4) para revisarla en el chat:
+// el usuario pidió ver siempre la ligera hasta que diga que ya. Con --completo, la de calidad completa (y formatos).
 //
 // 1. Renderiza el video vertical con Remotion.
 // 2. Normaliza el audio a -14 LUFS (el nivel que esperan Instagram, TikTok y YouTube).
@@ -20,6 +23,8 @@ if (!id) {
 const fi = args.indexOf('--formats');
 const formats = fi >= 0 ? args[fi + 1].split(',') : ['9x16'];
 const norm = !args.includes('--no-norm');
+const completo = args.includes('--completo') || fi >= 0;
+const SCALE_ARGS = completo ? [] : ['--scale=0.6666666666666666'];
 
 fs.mkdirSync('out', {recursive: true});
 
@@ -70,13 +75,17 @@ if (reel) {
   process.exit(0);
 }
 
-const out = path.join('out', `${id}.mp4`);
-renderNorm(id, out);
+const out = path.join('out', completo ? `${id}.mp4` : `${id}-ver.mp4`);
+renderNorm(id, out, SCALE_ARGS);
+if (!completo) {
+  console.log(`listo (ligero, 720×1280): ${out} · para la versión completa: npm run render -- ${id} --completo`);
+  process.exit(0);
+}
 
 /** 1. Renderiza con Remotion y 2. normaliza el audio a -14 LUFS (dos pasadas de loudnorm; el video se recodifica a yuv420p para que se vea en cualquier reproductor). */
-function renderNorm(comp, out) {
+function renderNorm(comp, out, extra = []) {
   const raw = out.replace(/\.mp4$/, '.raw.mp4');
-  execFileSync('npx', ['remotion', 'render', 'src/index.ts', comp, norm ? raw : out, '--codec=h264', '--crf=18'], {stdio: 'inherit'});
+  execFileSync('npx', ['remotion', 'render', 'src/index.ts', comp, norm ? raw : out, '--codec=h264', '--crf=18', ...extra], {stdio: 'inherit'});
 
   // 2. audio a -14 LUFS (dos pasadas de loudnorm; el video pasa a yuv420p estándar: Remotion lo deja en yuvj420p y algunos reproductores no lo abren)
   const hasAudio = norm && execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', raw]).toString().trim() !== '';
@@ -89,7 +98,7 @@ function renderNorm(comp, out) {
     const probe = spawnSync('ffmpeg', ['-hide_banner', '-i', raw, '-af', `loudnorm=${target}:print_format=json`, '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
     const m = JSON.parse(probe.stderr.slice(probe.stderr.lastIndexOf('{')));
     const af = `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
-    ff('-i', raw, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-af', af, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out);
+    ff('-i', raw, '-c:v', 'libx264', '-crf', extra.length ? '26' : '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-af', af, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out);
     fs.rmSync(raw);
     console.log(`audio: ${Number(m.input_i).toFixed(1)} LUFS → -14 LUFS`);
   }

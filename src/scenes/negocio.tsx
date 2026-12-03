@@ -57,6 +57,8 @@ const Titulo: React.FC<{kicker: string; title: string; accent?: string; top: num
 export type PainData = {
   kicker?: string;
   title?: string;
+  /** parte resaltada del titular (por defecto "los pedidos") */
+  accent?: string;
   /** mensajes que van llegando (el más nuevo arriba) */
   messages: {who: string; text: string; call?: boolean}[];
   /** cuántos sin leer al final */
@@ -77,7 +79,7 @@ const Pain: React.FC<{d: PainData}> = ({d}) => {
   return (
     <Capa len={PAIN_T.end}>
       <Fondo />
-      <Titulo kicker={d.kicker ?? 'HOY, EN TU NEGOCIO'} title={d.title ?? 'Así te llegan'} accent="los pedidos" top={150} />
+      <Titulo kicker={d.kicker ?? 'HOY, EN TU NEGOCIO'} title={d.title ?? 'Así te llegan'} accent={d.accent ?? 'los pedidos'} top={150} />
       {/* bandeja de mensajes */}
       <div style={{position: 'absolute', top: 470, left: 70, right: 70, height: 1150, opacity: 1 - dim * 0.8, filter: `blur(${dim * 6}px)`, transform: `scale(${1 - dim * 0.05})`}}>
         <div style={{display: 'flex', justifyContent: 'center', marginBottom: 26}}>
@@ -319,6 +321,8 @@ export type PaymentsData = {
   /** cobrado antes del pago que entra */
   collected: number;
   paidCount: number;
+  /** textos del panel para otros giros (gimnasio: "Concepto", "Pagos de hoy"…) */
+  labels?: {order?: string; paid?: string; toast?: (order: string) => string};
   perspective?: Perspective;
   subtitles?: Partial<Record<'open' | 'arrive' | 'paid', string>>;
 };
@@ -349,7 +353,7 @@ const PaymentsScreen: React.FC<{d: PaymentsData; f: number}> = ({d, f}) => {
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10}}>
           {[
             ['Cobrado hoy', money(total), INK],
-            ['Pedidos pagados', String(d.paidCount + (paid ? 1 : 0)), INK],
+            [d.labels?.paid ?? 'Pedidos pagados', String(d.paidCount + (paid ? 1 : 0)), INK],
             ['Por cobrar', '$0', GREEN],
           ].map(([k, v, c]) => (
             <div key={k} style={{background: '#fff', border: `1px solid ${LINE}`, borderRadius: 12, padding: '10px 14px'}}>
@@ -361,7 +365,7 @@ const PaymentsScreen: React.FC<{d: PaymentsData; f: number}> = ({d, f}) => {
         <div style={{marginTop: 12, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 12, padding: '6px 4px', overflow: 'hidden'}}>
           <div style={{display: 'grid', gridTemplateColumns: COLS, gap: 8, padding: '6px 12px 8px', fontSize: 11, fontWeight: 700, color: GRAY, textTransform: 'uppercase', letterSpacing: 0.6, borderBottom: `1px solid ${LINE}`}}>
             <span>Hora</span>
-            <span>Pedido</span>
+            <span>{d.labels?.order ?? 'Pedido'}</span>
             <span>Cliente</span>
             <span>Método</span>
             <span style={{textAlign: 'right'}}>Monto</span>
@@ -395,7 +399,7 @@ const PaymentsScreen: React.FC<{d: PaymentsData; f: number}> = ({d, f}) => {
       {/* aviso */}
       {paid && (
         <div style={{position: 'absolute', bottom: 16, left: '50%', transform: `translate(-50%, ${(1 - pp) * 20}px)`, opacity: pp, background: INK, color: '#fff', borderRadius: 999, padding: '9px 18px', fontSize: 14, fontWeight: 600, whiteSpace: 'nowrap', fontFamily: FONT}}>
-          <span style={{display: 'inline-flex', alignItems: 'center', gap: 8}}><Icono name="check" size={16} color="#fff" />Transferencia del pedido {d.incoming.order} recibida · sin comprobante</span>
+          <span style={{display: 'inline-flex', alignItems: 'center', gap: 8}}><Icono name="check" size={16} color="#fff" />{d.labels?.toast ? d.labels.toast(d.incoming.order) : `Transferencia del pedido ${d.incoming.order} recibida · sin comprobante`}</span>
         </div>
       )}
     </div>
@@ -439,6 +443,8 @@ export type CampaignData = {
   pick: number;
   template: {image: string; text: string; buttons: string[]};
   results: {orders: number; sales: number};
+  /** etiquetas de los resultados (por defecto "pedidos" y "en ventas") */
+  resultLabels?: [string, string];
   perspective?: Perspective;
   subtitles?: Partial<Record<'open' | 'send' | 'results', string>>;
 };
@@ -482,11 +488,11 @@ const CampaignScreen: React.FC<{d: CampaignData; f: number}> = ({d, f}) => {
               <div style={{display: 'flex', gap: 18, marginTop: 4}}>
                 <div>
                   <div style={{fontSize: 28, fontWeight: 800, color: GREEN}}>{Math.round(d.results.orders * n)}</div>
-                  <div style={{fontSize: 12, color: GRAY}}>pedidos</div>
+                  <div style={{fontSize: 12, color: GRAY}}>{d.resultLabels?.[0] ?? 'pedidos'}</div>
                 </div>
                 <div>
                   <div style={{fontSize: 28, fontWeight: 800, color: GREEN}}>{money(d.results.sales * n)}</div>
-                  <div style={{fontSize: 12, color: GRAY}}>en ventas</div>
+                  <div style={{fontSize: 12, color: GRAY}}>{d.resultLabels?.[1] ?? 'en ventas'}</div>
                 </div>
               </div>
             </div>
