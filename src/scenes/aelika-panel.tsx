@@ -2,6 +2,7 @@ import React from 'react';
 import {useCurrentFrame} from 'remotion';
 import {AE, FIGTREE} from '../core/aelika';
 import {LogoAelika} from '../marketing/marca';
+import {IconoWhatsApp} from '../marketing/lienzo';
 import {HomeIndicator, StatusBar} from '../core/Phone';
 import {prog} from '../core/theme';
 import {PhoneScene} from '../core/types';
@@ -78,9 +79,7 @@ const PanelScreen: React.FC<{d: PanelData}> = ({d}) => {
       {notif > 0 && (
         <div style={{position: 'absolute', top: 52 + (1 - notif) * -190, left: 10, right: 10, zIndex: 60, borderRadius: 22, background: 'rgba(250,250,250,.97)', boxShadow: '0 10px 30px rgba(0,0,0,.2)', padding: '12px 14px', display: 'flex', gap: 10}}>
           <div style={{width: 36, height: 36, borderRadius: 10, background: '#25d366', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
-            <svg width="20" height="20" viewBox="0 0 24 24">
-              <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="#fff" />
-            </svg>
+            <IconoWhatsApp size={26} color="#fff" />
           </div>
           <div style={{flex: 1, minWidth: 0}}>
             <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 13.5}}>

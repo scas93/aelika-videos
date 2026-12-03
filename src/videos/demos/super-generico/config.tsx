@@ -1,6 +1,6 @@
 import {Perspective, VideoConfig} from '../../../core/types';
 import {beforeAfterScene, chapterScene, painScene, solutionScene, tabletCampaign, tabletPayments} from '../../../scenes/negocio';
-import {ORDERS_T, ordersStorefront} from '../../../scenes/storefront/orders';
+import {OrdersData, ORDERS_T, ordersHome, ordersStorefront} from '../../../scenes/storefront/orders';
 import {tabletOrders} from '../../../scenes/tablet-orders';
 import {trimScene, withSubs} from '../../../scenes/trim';
 import {whatsappChat} from '../../../scenes/whatsapp';
@@ -24,35 +24,52 @@ const NOMBRE = 'Súper La Esquina';
 const URL = 'pide.aelika.com/super-la-esquina';
 
 const items = [
-  {name: 'Aguacate Hass', detail: 'Por kilo', price: 69, photo: A('aguacate.jpg'), qty: 1},
-  {name: 'Jitomate saladet', detail: 'Por kilo', price: 32, photo: A('jitomate.jpg'), qty: 2},
-  {name: 'Plátano', detail: 'Por kilo', price: 26, photo: A('platano.jpg')},
-  {name: 'Bistec de res', detail: 'Por kilo', price: 239, photo: A('bistec.jpg'), qty: 1},
-  {name: 'Pechuga de pollo', detail: 'Por kilo', price: 159, photo: A('pechuga.jpg'), qty: 1},
-  {name: 'Leche entera', detail: '1 litro', price: 29, photo: A('leche.jpg'), qty: 3},
-  {name: 'Huevo blanco', detail: '18 piezas', price: 68, photo: A('huevo.jpg')},
-  {name: 'Pan de caja', detail: 'Grande', price: 52, photo: A('pan.jpg')},
+  {aisle: 'Frutas y verduras', name: 'Aguacate Hass', detail: 'Por kilo', price: 69, photo: A('aguacate.jpg'), qty: 1},
+  {aisle: 'Frutas y verduras', name: 'Jitomate saladet', detail: 'Por kilo', price: 32, photo: A('jitomate.jpg'), qty: 2},
+  {aisle: 'Frutas y verduras', name: 'Plátano', detail: 'Por kilo', price: 26, photo: A('platano.jpg')},
+  {aisle: 'Carnicería', name: 'Bistec de res', detail: 'Por kilo', price: 239, photo: A('bistec.jpg'), qty: 1},
+  {aisle: 'Carnicería', name: 'Pechuga de pollo', detail: 'Por kilo', price: 159, photo: A('pechuga.jpg'), qty: 1},
+  {aisle: 'Lácteos y huevo', name: 'Leche entera', detail: '1 litro', price: 29, photo: A('leche.jpg'), qty: 3},
+  {aisle: 'Lácteos y huevo', name: 'Huevo blanco', detail: '18 piezas', price: 68, photo: A('huevo.jpg')},
+  {aisle: 'Panadería', name: 'Pan de caja', detail: 'Grande', price: 52, photo: A('pan.jpg')},
 ];
 const pedidas = items.filter((i) => i.qty).map((i) => ({qty: i.qty!, name: i.name, price: i.price, photo: i.photo}));
 
 // El storefront completo dura ~34 s; aquí solo importa probar que el cliente lo hace solo: menú → envío → pago → listo.
 const T = ORDERS_T;
+const tiendaData: OrdersData = {
+  url: URL,
+  coverPhoto: A('portada.jpg'),
+  title: NOMBRE,
+  subtitle: 'Súper a domicilio · Abierto hasta las 22:00',
+  items,
+  customer: 'Laura',
+  cartNote: '8 productos de tu súper 🛒',
+  delivery: {address: 'Av. Patria 1891, Zapopan', uberPrice: 39, uberEta: '25–35 min', arrival: '1:35 p. m.'},
+  pickup: {address: 'Av. Guadalupe 2140', ready: '30 min'},
+  orderNumber: '#2148',
+  from: NOMBRE,
+  statusTime: '12:40',
+  // inicio con pasillos de súper en cuadrícula (pedido del usuario, como el diseño de la página)
+  home: {
+    aisles: [
+      {name: 'Carnicería', icon: 'meat'},
+      {name: 'Salchichonería', icon: 'sausage'},
+      {name: 'Lácteos y huevo', icon: 'milk'},
+      {name: 'Frutas y verduras', icon: 'apple'},
+      {name: 'Panadería', icon: 'bread'},
+      {name: 'Abarrotes', icon: 'jar'},
+      {name: 'Botanas y dulces', icon: 'snack'},
+      {name: 'Bebidas', icon: 'bottle'},
+      {name: 'Limpieza y hogar', icon: 'spray'},
+    ],
+    pick: 3,
+    promo: {title: 'Ofertas de la semana', sub: '12 productos con precio especial'},
+    search: 'Busca aguacate, leche, pan…',
+  },
+};
 const tienda = trimScene(
-  ordersStorefront({
-    url: URL,
-    coverPhoto: A('portada.jpg'),
-    title: NOMBRE,
-    subtitle: 'Súper a domicilio · Abierto hasta las 22:00',
-    categories: ['Frutas y verduras', 'Carnes', 'Lácteos', 'Panadería', 'Abarrotes'],
-    items,
-    customer: 'Laura',
-    cartNote: '8 productos de tu súper 🛒',
-    delivery: {address: 'Av. Patria 1891, Zapopan', uberPrice: 39, uberEta: '25–35 min', arrival: '1:35 p. m.'},
-    pickup: {address: 'Av. Guadalupe 2140', ready: '30 min'},
-    orderNumber: '#2148',
-    from: NOMBRE,
-    statusTime: '12:40',
-  }),
+  {...ordersStorefront(tiendaData), enter: 'left'},
   [
     [30, 285], // menú: agrega productos y toca el carrito
     [488, 640], // a domicilio: cotización del envío
@@ -63,7 +80,7 @@ const tienda = trimScene(
 );
 // subtítulos dichos desde el lado del negocio (frames de la escena ya recortada)
 const tiendaSubs = withSubs(tienda, [
-  {at: 0, text: 'El cliente arma su súper solo, con todo tu catálogo.'},
+  {at: 0, text: 'Elige su pasillo y arma su súper solo.'},
   {at: 150, text: 'Nadie de tu equipo anota nada.'},
   {at: 255, text: 'El envío se cotiza al momento.'},
   {at: 405, text: 'Y paga en línea, antes de que surtas.'},
@@ -140,23 +157,34 @@ export const superGenerico: VideoConfig = {
       notice: true,
       perspective: CLIENTE,
       script: [
-        {from: 'user', text: 'Hola! quiero hacer mi súper 🛒', sub: 'Tu cliente te escribe por WhatsApp…'},
+        {from: 'user', text: 'Hola', sub: 'Tu cliente te escribe por WhatsApp…'},
         {
           from: 'bot',
-          text: '¡Hola! 👋 Arma tu súper aquí y te lo llevamos a casa.',
+          text: `¡Hola! 👋 Bienvenido a *${NOMBRE}*. ¿En qué te ayudo?`,
+          buttons: ['Hacer pedido', 'Preguntas frecuentes'],
+          tapButton: 0,
+          typing: 12,
+          sub: '…tu asistente le contesta al instante…',
+        },
+        {
+          from: 'bot',
+          text: 'Arma tu súper aquí y te lo llevamos a casa.',
           card: {image: A('portada.jpg'), footer: URL, button: 'Hacer mi súper'},
           tap: true,
           zoom: true,
-          typing: 14,
-          sub: '…y tu asistente le manda tu tienda al instante.',
+          typing: 10,
+          sub: '…y le manda tu tienda.',
         },
       ],
     }),
 
-    // 4 — Cliente: arma su súper, envío y pago (recortado)
+    // 4 — Cliente: se abre la tienda (sin descargar aplicaciones) y elige pasillo
+    ordersHome(tiendaData),
+
+    // 5 — Cliente: arma su súper, envío y pago (recortado)
     tiendaSubs,
 
-    // 5 — Negocio: el pedido llega completo y pagado al iPad
+    // 6 — Negocio: el pedido llega completo y pagado al iPad
     trimScene(
       tabletOrders({
         storeName: NOMBRE,
@@ -174,10 +202,10 @@ export const superGenerico: VideoConfig = {
       [[16, 200]],
     ),
 
-    // 6 — Beneficio 2
+    // 7 — Beneficio 2
     chapterScene({n: 2, title: 'Cobras antes', accent: 'de surtir'}),
 
-    // 7 — Negocio: panel de pagos
+    // 8 — Negocio: panel de pagos
     tabletPayments({
       storeName: NOMBRE,
       clock: '13:20',
@@ -195,10 +223,10 @@ export const superGenerico: VideoConfig = {
       subtitles: {open: 'Cada pedido llega pagado: tarjeta o Apple Pay.', arrive: 'Las transferencias se confirman solas…', paid: '…sin revisar comprobantes.'},
     }),
 
-    // 8 — Beneficio 3
+    // 9 — Beneficio 3
     chapterScene({n: 3, title: 'Vendes', accent: 'más'}),
 
-    // 9 — Negocio: campaña por WhatsApp
+    // 10 — Negocio: campaña por WhatsApp
     tabletCampaign({
       storeName: NOMBRE,
       clock: '11:05',
@@ -218,7 +246,7 @@ export const superGenerico: VideoConfig = {
       subtitles: {open: 'Eliges a quién escribirle…', send: '…y les llega tu oferta por WhatsApp.', results: 'Y ves cuánto vendió cada campaña.'},
     }),
 
-    // 10 — Cliente: le llega la oferta y vuelve a pedir
+    // 11 — Cliente: le llega la oferta y vuelve a pedir
     whatsappChat({
       title: NOMBRE,
       statusTime: '11:06',
@@ -238,7 +266,7 @@ export const superGenerico: VideoConfig = {
       ],
     }),
 
-    // 11 — Antes vs. con Aelika
+    // 12 — Antes vs. con Aelika
     beforeAfterScene({
       kicker: 'TU SÚPER',
       rows: [
@@ -255,20 +283,20 @@ export const superGenerico: VideoConfig = {
 
   // Voz en off: Eric (ElevenLabs). Guion en ./narracion.json; se regenera con
   //   NODE_USE_ENV_PROXY=1 node scripts/narrate.mjs src/videos/demos/super-generico/narracion.json public/narracion/super-generico [--only 2,4]
-  // Escenas: 0 dolor · 1 solución · 2 cap. 1 · 3 WhatsApp · 4 tienda · 5 iPad · 6 cap. 2 · 7 pagos · 8 cap. 3 · 9 campaña · 10 oferta · 11 antes/después
+  // Escenas: 0 dolor · 1 solución · 2 cap. 1 · 3 WhatsApp · 4 inicio (pasillos) · 5 tienda · 6 iPad · 7 cap. 2 · 8 pagos · 9 cap. 3 · 10 campaña · 11 oferta · 12 antes/después
   narration: {
     clips: [
       {src: 'narracion/super-generico/01.mp3', anchor: 'intro', offset: 0.3},
       {src: 'narracion/super-generico/02.mp3', anchor: {scene: 0, mark: 'chats'}, offset: 0.6},
       {src: 'narracion/super-generico/03.mp3', anchor: {scene: 1, mark: 'open'}, offset: 0.2},
       {src: 'narracion/super-generico/04.mp3', anchor: {scene: 2, mark: 'open'}, offset: 0.1},
-      {src: 'narracion/super-generico/05.mp3', anchor: {scene: 4, mark: 'add'}, offset: 0},
-      {src: 'narracion/super-generico/06.mp3', anchor: {scene: 4, mark: 'quote'}, offset: -1.2},
-      {src: 'narracion/super-generico/07.mp3', anchor: 5, offset: 0.1},
-      {src: 'narracion/super-generico/08.mp3', anchor: {scene: 6, mark: 'open'}, offset: 0.1},
-      {src: 'narracion/super-generico/09.mp3', anchor: {scene: 8, mark: 'open'}, offset: 0.1},
-      {src: 'narracion/super-generico/10.mp3', anchor: {scene: 10, mark: 'turn0'}, offset: 0.8},
-      {src: 'narracion/super-generico/11.mp3', anchor: {scene: 11, mark: 'rows'}, offset: 0.2},
+      {src: 'narracion/super-generico/05.mp3', anchor: {scene: 4, mark: 'open'}, offset: 0.2},
+      {src: 'narracion/super-generico/06.mp3', anchor: {scene: 5, mark: 'quote'}, offset: -2.6},
+      {src: 'narracion/super-generico/07.mp3', anchor: 6, offset: 0.1},
+      {src: 'narracion/super-generico/08.mp3', anchor: {scene: 7, mark: 'open'}, offset: 0.1},
+      {src: 'narracion/super-generico/09.mp3', anchor: {scene: 9, mark: 'open'}, offset: 0.1},
+      {src: 'narracion/super-generico/10.mp3', anchor: {scene: 11, mark: 'turn0'}, offset: 0.8},
+      {src: 'narracion/super-generico/11.mp3', anchor: {scene: 12, mark: 'rows'}, offset: 0.2},
       {src: 'narracion/super-generico/12.mp3', anchor: 'outro', offset: 0.4},
     ],
   },

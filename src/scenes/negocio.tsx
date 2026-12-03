@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {AE, FIGTREE, FondoAelika, Icono, IconBox} from '../core/aelika';
 import {LogoAelika, SimboloAelika} from '../marketing/marca';
+import {IconoWhatsApp} from '../marketing/lienzo';
 import {BrandAvatar} from '../core/Phone';
 import {prog} from '../core/theme';
 
@@ -81,8 +82,8 @@ const Pain: React.FC<{d: PainData}> = ({d}) => {
       <div style={{position: 'absolute', top: 470, left: 70, right: 70, height: 1150, opacity: 1 - dim * 0.8, filter: `blur(${dim * 6}px)`, transform: `scale(${1 - dim * 0.05})`}}>
         <div style={{display: 'flex', justifyContent: 'center', marginBottom: 26}}>
           <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '12px 26px 12px 14px', borderRadius: 999, background: '#fff', border: `1px solid ${LINE}`, boxShadow: AE.shadowCard, fontFamily: FONT}}>
-            <div style={{width: 50, height: 50, borderRadius: '50%', background: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-              <Icono name="chat" size={28} color="#fff" />
+            <div style={{width: 50, height: 50, borderRadius: 14, background: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+              <IconoWhatsApp size={34} color="#fff" />
             </div>
             <div style={{fontSize: 32, fontWeight: 700, color: INK}}>WhatsApp de tu negocio</div>
             <div style={{minWidth: 64, height: 50, borderRadius: 999, background: AE.pink, color: '#fff', fontSize: 30, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 14px', transform: `scale(${1 + 0.12 * Math.max(0, Math.sin(f / 2.2)) * (f < PAIN_T.cards ? 1 : 0)})`}}>{unread}</div>
@@ -119,7 +120,7 @@ const Pain: React.FC<{d: PainData}> = ({d}) => {
                 }}
               >
                 <div style={{width: 76, height: 76, borderRadius: 20, background: m.call ? AE.pink : '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
-                  <Icono name={m.call ? 'phone' : 'chat'} size={38} color="#fff" />
+                  {m.call ? <Icono name="phone" size={38} color="#fff" /> : <IconoWhatsApp size={50} color="#fff" />}
                 </div>
                 <div style={{flex: 1, minWidth: 0}}>
                   <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 28, fontWeight: 700, color: INK}}>

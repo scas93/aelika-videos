@@ -4,6 +4,7 @@ import {useBrand} from '../../core/brand';
 import {BrandAvatar, HomeIndicator, StatusBar} from '../../core/Phone';
 import {SW, prog, rgba, typed} from '../../core/theme';
 import {PhoneScene} from '../../core/types';
+import {IconoWhatsApp} from '../../marketing/lienzo';
 
 /**
  * Storefront de CLASES (estudios de ejercicio, yoga, pilates…).
@@ -142,9 +143,7 @@ export const WaBanner: React.FC<{p: number; from: string; children: React.ReactN
   return (
     <div style={{position: 'absolute', top: 52 + (1 - p) * -130, left: 10, right: 10, zIndex: 60, borderRadius: 20, background: 'rgba(245,245,245,.97)', boxShadow: '0 8px 24px rgba(0,0,0,.18)', padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center'}}>
       <div style={{width: 34, height: 34, borderRadius: 9, background: '#25d366', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0}}>
-        <svg width="20" height="20" viewBox="0 0 24 24">
-          <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="#fff" />
-        </svg>
+        <IconoWhatsApp size={24} color="#fff" />
       </div>
       <div style={{flex: 1, minWidth: 0}}>
         <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 13}}>

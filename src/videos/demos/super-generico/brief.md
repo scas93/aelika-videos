@@ -29,3 +29,8 @@
 ## Pendiente
 - Música: `public/musica/sunset-groove.mp3` no está en esta sesión (pedírsela al usuario antes de renderizar).
 - Para personalizar a un súper: cambiar `brand`, productos y fotos; la voz no dice el nombre del negocio.
+
+## Cambios v2 (2026-12-03)
+- Chatbot: "Hola" → botones Hacer pedido / Preguntas frecuentes → tienda.
+- Tienda: inicio con 9 pasillos en cuadrícula (como el diseño de la página) y globo "Sin descargar aplicaciones"; línea 5 de la voz lo dice.
+- Notificaciones con el logo de WhatsApp. Dura 92 s.

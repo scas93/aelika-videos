@@ -4,6 +4,7 @@ import {useBrand} from '../core/brand';
 import {BrandAvatar, HomeIndicator, StatusBar} from '../core/Phone';
 import {FONT, SCREEN_Y, PS, lerp, prog, rgba} from '../core/theme';
 import {PhoneScene} from '../core/types';
+import {IconoWhatsApp} from '../marketing/lienzo';
 
 /**
  * "Llegan de donde sea, todo empieza en WhatsApp": tarjetas de Google Maps,
@@ -60,11 +61,7 @@ const MERGE = 126;
 const PHONE_C = {x: 540, y: 900};
 const WA = '#25d366';
 
-const WaIcon: React.FC<{size: number; color?: string}> = ({size, color = '#fff'}) => (
-  <svg width={size} height={size} viewBox="0 0 24 24">
-    <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill={color} />
-  </svg>
-);
+const WaIcon: React.FC<{size: number; color?: string}> = ({size, color = '#fff'}) => <IconoWhatsApp size={size * 1.2} color={color} />;
 
 const WaButton: React.FC<{label?: string; pressed: boolean; full?: boolean}> = ({label = 'WhatsApp', pressed, full}) => (
   <div style={{height: 44, borderRadius: 22, background: WA, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 19, fontWeight: 700, padding: '0 16px', flex: full ? 1 : undefined, transform: pressed ? 'scale(.92)' : 'none', boxShadow: pressed ? `0 0 0 6px ${rgba(WA, 0.25)}` : 'none'}}>

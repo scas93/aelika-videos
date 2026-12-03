@@ -213,3 +213,5 @@ Otros canales que todavía no existen: Facebook (página y Messenger) y post o r
 - `trimScene(escena, [[desde, hasta], …])` (`src/scenes/trim.tsx`): deja solo esos tramos de una escena (corte seco) y recorre toques, zooms, subtítulos y marcas. `withSubs` cambia sus subtítulos.
 - `TabletFrame` (exportado de `tablet-orders.tsx`): el marco del iPad para dibujar otras vistas del panel. `tabletOrders` acepta `idleIcon`.
 - `perspective: null` en una escena quita la etiqueta de perspectiva hasta que otra escena ponga una.
+
+**Inicio con pasillos (súper):** `ordersHome(data)` (en `src/scenes/storefront/orders.tsx`) es una escena previa a `ordersStorefront` cuando `data.home` existe: encabezado, buscador, promo y cuadrícula de pasillos con íconos de línea (`meat`, `sausage`, `milk`, `apple`, `bread`, `jar`, `snack`, `bottle`, `spray`), globo "Sin descargar aplicaciones" sobre la barra del navegador (`home.noApp`, `''` lo quita) y toque en `home.pick`. Con `home`, el menú se ve como el pasillo (sin portada) y conviene `enter: 'left'`. Las notificaciones de WhatsApp usan `IconoWhatsApp`.
