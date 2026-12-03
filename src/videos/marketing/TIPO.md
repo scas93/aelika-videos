@@ -215,6 +215,20 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   por pedido, lo más distinto posible a las 4 piezas recientes y nunca con el mismo acento ni fondo que la última; se
   guarda en el pedido (`look`) y va en el prompt. Sin `look`, la pieza usa el diseño base (violeta, claro, gancho arriba).
   Probado con el reel de gimnasios en dos looks (rosa oscuro con tarjeta y píldora; azul de color con número grande).
+- **2026-12-03 · 20261203-post-b2b-conciliacion (primer post con argumentos de venta):**
+  - **Problema → solución en un post:** el problema va en el eyebrow ("Sin cruzar depósitos a mano") y el gancho, que es la
+    solución, de titular. El argumento 1 va en la bajada; el 2 y el 3, como **palomitas** (`puntos` de `PostFoto`), no
+    numerados: los argumentos no son pasos.
+  - **Las frases de los argumentos se repiten en el caption** pero hay que unirlas: pegadas tal cual empiezan dos oraciones
+    con "Y". En B2B se dice "catálogo", no "menú" (convendría que el estudio lo cambie por giro).
+  - **Foto B2B:** pedir "una tabla con hojas en la mano" da el problema (papeles, conciliar a mano) sin texto legible; pedir
+    "sin etiquetas legibles en las cajas" funcionó.
+
+- **2026-12-03 · 20261203-post-b2b-conciliacion-2 (variante con gancho en pregunta):**
+  - **Gancho en pregunta = el problema:** va de titular sin eyebrow; la bajada da la solución ("Con Aelika, …") y, como no hay
+    eyebrow, caben los **tres** argumentos como palomitas sin que el texto baje a la persona de la foto.
+  - **Una variante pide otra foto:** sacada del gancho ("cierras el día" → tarde, escritorio con pilas de notas y
+    calculadora). Pilas de papeles = el problema de un vistazo, sin texto legible.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

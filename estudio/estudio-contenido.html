@@ -518,7 +518,7 @@ function guion() {
 }
 const fmt = (n) => (Math.round(n * 2) / 2).toString();
 function caption() {
-  const lines = [ganchoFinal(), [fill(flujo().caption), ...argsSel().map((a) => fill(a.frase))].join(" ")];
+  const lines = [ganchoFinal(), [fill(flujo().caption), ...argsSel().map((a) => cap(fill(a.frase).replace(/^Y (como )?/, (m, c) => (c ? "Como " : ""))))].join(" ")];
   if (S.promo.trim()) lines.push(S.promo.trim());
   lines.push(CTAS[S.cta].caption);
   const tags = [...new Set([...GIROS[S.giro].tags, ...argsSel().map((a) => a.tag)])].slice(0, 4).concat("#aelika");

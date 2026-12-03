@@ -24,6 +24,8 @@ export type PostFotoProps = {
   logo?: boolean;
   /** pasos cortos ("Piden", "Pagan"…): se numeran con el trío azul–violeta–rosa */
   pasos?: string[];
+  /** argumentos que no son pasos ("Entra directo a tu ERP"…): lista con palomitas del trío, uno por línea */
+  puntos?: string[];
   cta?: string;
   /** alto del velo de arriba en px (por defecto 820) */
   veloAlto?: number;
@@ -33,7 +35,7 @@ export type PostFotoProps = {
 
 const TRIO = [P.azul, P.violeta, P.rosa];
 
-export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, bajada, pasos, cta, logo = true, veloAlto = 820, look}) => {
+export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, bajada, pasos, puntos, cta, logo = true, veloAlto = 820, look}) => {
   const top = P.margen + P.recortePerfil;
   const lk = conLook(look);
   const ac = ACENTO[lk.acento];
@@ -70,6 +72,20 @@ export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, 
                   }}
                 >
                   {i + 1}
+                </div>
+                <div style={{...T.cuerpo, fontWeight: 600}}>{p}</div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {puntos?.length ? (
+          <div style={{display: 'flex', flexDirection: 'column', gap: 20, marginTop: 40}}>
+            {puntos.map((p, i) => (
+              <div key={p} style={{display: 'flex', alignItems: 'center', gap: 18}}>
+                <div style={{width: 52, height: 52, borderRadius: 999, background: TRIO[i % 3], display: 'grid', placeItems: 'center', flexShrink: 0}}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden>
+                    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke={i % 3 === 2 ? P.tinta : P.sobreTinta} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </div>
                 <div style={{...T.cuerpo, fontWeight: 600}}>{p}</div>
               </div>

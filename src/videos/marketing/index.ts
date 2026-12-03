@@ -1,6 +1,8 @@
 import {PiezaConfig, ReelConfig} from '../../core/pieza';
 import {VideoConfig} from '../../core/types';
 import {igPostCafeteriasSinFila} from './20261202-post-cafeterias-sin-fila/config';
+import {igPostB2bConciliacion} from './20261203-post-b2b-conciliacion/config';
+import {igPostB2bConciliacion2} from './20261203-post-b2b-conciliacion-2/config';
 import {igReelGimnasiosClases} from './20261202-reel-gimnasios-clases/config';
 
 /**
@@ -11,6 +13,6 @@ import {igReelGimnasiosClases} from './20261202-reel-gimnasios-clases/config';
  */
 export const MARKETING: VideoConfig[] = [];
 
-export const PIEZAS: PiezaConfig[] = [igPostCafeteriasSinFila];
+export const PIEZAS: PiezaConfig[] = [igPostCafeteriasSinFila, igPostB2bConciliacion, igPostB2bConciliacion2];
 
 export const REELS: ReelConfig[] = [igReelGimnasiosClases];
