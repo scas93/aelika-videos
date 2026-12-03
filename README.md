@@ -210,6 +210,7 @@ Otros canales que todavía no existen: Facebook (página y Messenger) y post o r
   `painScene` (bandeja de WhatsApp saturada → 4 tarjetas de dolor; marcas `chats, cards`), `solutionScene` (logo + frase + 3 beneficios; `len`, `chipsAt`),
   `chapterScene` ("Beneficio 1 de 3"), `tabletPayments` (iPad · Pagos: cobrado hoy, por cobrar $0, transferencia que se confirma sola; marcas `arrive, paid`),
   `tabletCampaign` (iPad · Campañas: audiencia → enviar → resultados; marcas `send, results`) y `beforeAfterScene` (antes vs. con Aelika; marca `rows`).
+- `src/scenes/cobranza.tsx` (cobranza B2B conectada al ERP): `erpSyncScene` (ERP → Aelika → liga por correo y WhatsApp), `emailInvoice` (correo con la imagen del negocio), `payLinkScene` (liga de pago: pronto pago, total/abono, tarjeta/transferencia/OXXO, pago recibido) y `rulesTablet` (reglas de cobranza en el panel). Para el panel de pagos con facturas usa `tabletPayments` con `labels` y `B2B_NAV`.
 - `trimScene(escena, [[desde, hasta], …])` (`src/scenes/trim.tsx`): deja solo esos tramos de una escena (corte seco) y recorre toques, zooms, subtítulos y marcas. `withSubs` cambia sus subtítulos.
 - `TabletFrame` (exportado de `tablet-orders.tsx`): el marco del iPad para dibujar otras vistas del panel. `tabletOrders` acepta `idleIcon`.
 - `perspective: null` en una escena quita la etiqueta de perspectiva hasta que otra escena ponga una.

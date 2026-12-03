@@ -24,17 +24,17 @@ const TONOS = ['blue', 'violet', 'pink'] as const;
 const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
 
 /** Fondo de Aelika (sistema de diseño): `surface-page` liso, sin degradados. */
-const Fondo: React.FC<{circulos?: boolean}> = ({circulos}) => <FondoAelika circulos={circulos} />;
+export const Fondo: React.FC<{circulos?: boolean}> = ({circulos}) => <FondoAelika circulos={circulos} />;
 
 /** Entrada/salida de toda la capa. */
-const Capa: React.FC<{len: number; children: React.ReactNode}> = ({len, children}) => {
+export const Capa: React.FC<{len: number; children: React.ReactNode}> = ({len, children}) => {
   const f = useCurrentFrame();
   const p = Math.min(prog(f, 0, 12), 1 - prog(f, len - 6, len + 10));
   return <AbsoluteFill style={{opacity: p}}>{children}</AbsoluteFill>;
 };
 
 /** Encabezado sobre el contenido: rótulo pequeño + título grande con una parte resaltada. */
-const Titulo: React.FC<{kicker: string; title: string; accent?: string; top: number; at?: number; size?: number}> = ({kicker, title, accent, top, at = 4, size = 74}) => {
+export const Titulo: React.FC<{kicker: string; title: string; accent?: string; top: number; at?: number; size?: number}> = ({kicker, title, accent, top, at = 4, size = 74}) => {
   const f = useCurrentFrame();
   const p = prog(f, at, at + 16);
   return (
@@ -266,7 +266,7 @@ export const chapterScene = (d: ChapterData): PhoneScene => ({
 });
 
 // ================================================================== piezas del panel en el iPad
-const TopBar: React.FC<{store: string; section: string; clock: string}> = ({store, section, clock}) => (
+export const TopBar: React.FC<{store: string; section: string; clock: string}> = ({store, section, clock}) => (
   <div style={{position: 'absolute', top: 0, left: 0, right: 0, height: 58, background: INK, color: '#fff', display: 'flex', alignItems: 'center', gap: 12, padding: '0 18px', fontFamily: FONT}}>
     <BrandAvatar size={34} />
     <div style={{fontSize: 17, fontWeight: 700}}>{store}</div>
@@ -280,15 +280,17 @@ const TopBar: React.FC<{store: string; section: string; clock: string}> = ({stor
   </div>
 );
 
-const SideNav: React.FC<{on: string}> = ({on}) => (
+export const SideNav: React.FC<{on: string; items?: [string, string][]}> = ({on, items}) => (
   <div style={{position: 'absolute', top: 58, bottom: 0, left: 0, width: 132, background: '#fff', borderRight: `1px solid ${LINE}`, padding: '14px 10px', display: 'flex', flexDirection: 'column', gap: 4, fontFamily: FONT}}>
-    {[
-      ['receipt', 'Pedidos'],
-      ['box', 'Catálogo'],
-      ['card', 'Pagos'],
-      ['megaphone', 'Campañas'],
-      ['users', 'Clientes'],
-    ].map(([i, t]) => (
+    {(
+      items ?? [
+        ['receipt', 'Pedidos'],
+        ['box', 'Catálogo'],
+        ['card', 'Pagos'],
+        ['megaphone', 'Campañas'],
+        ['users', 'Clientes'],
+      ]
+    ).map(([i, t]) => (
       <div key={t} style={{display: 'flex', alignItems: 'center', gap: 8, padding: '8px 9px', borderRadius: 10, fontSize: 13, fontWeight: 600, background: t === on ? AE.sunken : 'transparent', color: t === on ? INK : GRAY}}>
         <Icono name={i} size={15} color={t === on ? INK : GRAY} />
         {t}
@@ -297,7 +299,7 @@ const SideNav: React.FC<{on: string}> = ({on}) => (
   </div>
 );
 
-const Pill: React.FC<{bg: string; fg: string; children: React.ReactNode}> = ({bg, fg, children}) => (
+export const Pill: React.FC<{bg: string; fg: string; children: React.ReactNode}> = ({bg, fg, children}) => (
   <span style={{display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, background: bg, color: fg, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap'}}>
     <span style={{width: 6, height: 6, borderRadius: '50%', background: fg}} />
     {children}
@@ -305,7 +307,7 @@ const Pill: React.FC<{bg: string; fg: string; children: React.ReactNode}> = ({bg
 );
 
 /** Encabezado del lado del negocio sobre el iPad (y = 150…480). */
-const IpadHead: React.FC<{kicker: string; title: string; accent?: string}> = (p) => <Titulo {...p} top={190} size={66} at={6} />;
+export const IpadHead: React.FC<{kicker: string; title: string; accent?: string}> = (p) => <Titulo {...p} top={190} size={66} at={6} />;
 
 // ================================================================== 4. PAGOS: todo cobrado, sin comprobantes
 export type PaymentsData = {
@@ -322,7 +324,7 @@ export type PaymentsData = {
   collected: number;
   paidCount: number;
   /** textos del panel para otros giros (gimnasio: "Concepto", "Pagos de hoy"…) */
-  labels?: {order?: string; paid?: string; toast?: (order: string) => string};
+  labels?: {order?: string; paid?: string; toast?: (order: string) => string; paidPill?: string; newPill?: string; kpi3?: [string, string]; nav?: [string, string][]; section?: string};
   perspective?: Perspective;
   subtitles?: Partial<Record<'open' | 'arrive' | 'paid', string>>;
 };
@@ -347,14 +349,14 @@ const PaymentsScreen: React.FC<{d: PaymentsData; f: number}> = ({d, f}) => {
   );
   return (
     <div style={{position: 'absolute', inset: 0, background: AE.page, color: INK, fontFamily: FONT, overflow: 'hidden'}}>
-      <TopBar store={d.storeName} section="Pagos" clock={d.clock ?? '13:20'} />
-      <SideNav on="Pagos" />
+      <TopBar store={d.storeName} section={d.labels?.section ?? 'Pagos'} clock={d.clock ?? '13:20'} />
+      <SideNav on={d.labels?.section ?? 'Pagos'} items={d.labels?.nav} />
       <div style={{position: 'absolute', top: 58, left: 132, right: 0, bottom: 0, padding: '16px 18px'}}>
         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10}}>
           {[
             ['Cobrado hoy', money(total), INK],
             [d.labels?.paid ?? 'Pedidos pagados', String(d.paidCount + (paid ? 1 : 0)), INK],
-            ['Por cobrar', '$0', GREEN],
+            [d.labels?.kpi3?.[0] ?? 'Por cobrar', d.labels?.kpi3?.[1] ?? '$0', GREEN],
           ].map(([k, v, c]) => (
             <div key={k} style={{background: '#fff', border: `1px solid ${LINE}`, borderRadius: 12, padding: '10px 14px'}}>
               <div style={{fontSize: 12, color: GRAY, fontWeight: 600}}>{k}</div>
@@ -379,7 +381,7 @@ const PaymentsScreen: React.FC<{d: PaymentsData; f: number}> = ({d, f}) => {
                 paid ? (
                   <span style={{display: 'inline-block', transform: `scale(${1 + 0.15 * Math.sin(Math.PI * pp)})`}}>
                     <Pill bg={AE.successTint} fg={AE.success}>
-                      Confirmado solo
+                      {d.labels?.newPill ?? 'Confirmado solo'}
                     </Pill>
                   </span>
                 ) : (
@@ -392,7 +394,7 @@ const PaymentsScreen: React.FC<{d: PaymentsData; f: number}> = ({d, f}) => {
             />
           </div>
           {d.rows.map((r) => (
-            <Row key={r.order} r={r} status={<Pill bg={AE.successTint} fg={AE.success}>Pagado</Pill>} />
+            <Row key={r.order} r={r} status={<Pill bg={AE.successTint} fg={AE.success}>{d.labels?.paidPill ?? 'Pagado'}</Pill>} />
           ))}
         </div>
       </div>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <circle cx="300" cy="300" r="296" fill="#102a43"/>
+  <circle cx="300" cy="300" r="262" fill="none" stroke="#e8590c" stroke-width="10"/>
+  <path d="M150 390 L262 200 L318 292 L352 240 L450 390 Z" fill="#ffffff"/>
+  <path d="M262 200 L290 248 L272 262 L252 240 Z" fill="#e8590c"/>
+  <rect x="150" y="404" width="300" height="12" rx="6" fill="#e8590c"/>
+  <text x="300" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="50" letter-spacing="6" fill="#ffffff">ALTAMIRA</text>
+  <text x="300" y="168" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="26" letter-spacing="8" fill="#9fb3c8">DISTRIBUIDORA</text>
+</svg>
