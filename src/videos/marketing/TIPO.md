@@ -97,8 +97,8 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
 - **Fidelidad al producto:** solo funciones que Aelika tiene, con la apariencia de la app real.
 - **Marca de Aelika: la actual**, la del sistema de diseño (https://claude.ai/artifact/VaERcioyH13GQ9fLsmYeS6) y la guía Aelika
   Redes. Logo: `LogoAelika` de `src/marketing/marca.tsx` ("aelika" en minúsculas con los tres círculos; SVG en `public/marca/`);
-  colores y letra: `P` y `T` de `src/marketing/lienzo.tsx`. **Nunca** `src/aelika/` (`AelikaLogo`, `Intro`, `Outro`): es la marca
-  anterior, que solo siguen usando las demos. Las fotos del usuario mandan sobre las generadas.
+  colores y letra: `P` y `T` de `src/marketing/lienzo.tsx`. La marca anterior (`src/aelika/`) ya
+  no existe: se borró el 2026-12-03 y las demos también usan el logo y el sistema de diseño actuales. Las fotos del usuario mandan sobre las generadas.
 - **Caption:** la primera línea (~125 caracteres) es el gancho; CTA claro; máximo 5 hashtags relevantes.
 - **Audio** a -14 LUFS (lo hace `render`); voz por encima de la música (`music.volume` ≈ 0.15 con narración).
 - **Entrega:** MP4 o PNG + `caption.txt` en `out/marketing/<pieza>/`, revisado con `check --sheet`.

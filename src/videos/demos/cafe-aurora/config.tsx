@@ -15,8 +15,8 @@ import {whatsappChat} from '../../../scenes/whatsapp';
 const A = (f: string) => `cafe-aurora/${f}`;
 
 const CLIENTE: Perspective = {label: 'TU CLIENTE', sub: 'desde su celular', icon: 'person'};
-const TELEFONO: Perspective = {label: 'TU CAFETERÍA', sub: 'en el teléfono del encargado', icon: 'store', color: '#0b8cf3'};
-const IPAD: Perspective = {label: 'TU CAFETERÍA', sub: 'en el iPad de la barra', icon: 'store', color: '#0b8cf3'};
+const TELEFONO: Perspective = {label: 'TU CAFETERÍA', sub: 'en el teléfono del encargado', icon: 'store'};
+const IPAD: Perspective = {label: 'TU CAFETERÍA', sub: 'en el iPad de la barra', icon: 'store'};
 
 const URL = 'pide.aelika.com/cafe-aurora';
 const DIRECCION = 'Av. Chapultepec 120, Americana';
@@ -179,9 +179,9 @@ export const cafeAurora: VideoConfig = {
     title: 'Todo lo que',
     titleAccent: 'puedes sumar',
     items: [
-      {icon: '🎁', title: 'Programa de lealtad', desc: 'Sellos digitales: el décimo café va por tu cuenta.'},
-      {icon: '📣', title: 'Promociones y campañas', desc: 'Avisa del pan recién salido o de tu bebida de temporada.'},
-      {icon: '🔔', title: 'Recordatorios automáticos', desc: 'Un mensaje para que vuelvan por su café de siempre.'},
+      {icon: 'gift', title: 'Programa de lealtad', desc: 'Sellos digitales: el décimo café va por tu cuenta.'},
+      {icon: 'megaphone', title: 'Promociones y campañas', desc: 'Avisa del pan recién salido o de tu bebida de temporada.'},
+      {icon: 'bell', title: 'Recordatorios automáticos', desc: 'Un mensaje para que vuelvan por su café de siempre.'},
     ],
   },
 

@@ -5,6 +5,7 @@ import {BrandAvatar} from '../../core/Phone';
 import {prog, typed} from '../../core/theme';
 import {PhoneScene} from '../../core/types';
 import {Cta, Field, StepHeader, StorefrontShell, Step, Success} from './shell';
+import {IconoOTexto} from '../../core/aelika';
 
 /**
  * Storefront de CITAS (barbería, spa, uñas, consultorio…).
@@ -91,9 +92,9 @@ const Face: React.FC<{hair: string; skin: string; size: number; brand: Brand}> =
 const Menu: React.FC<{f: number; d: AppointmentsData}> = ({f, d}) => {
   const {colors, displayFont} = useBrand();
   const items = d.menu ?? [
-    {icon: '📅', title: 'Agendar cita', desc: 'Elige servicio, profesional y horario'},
-    {icon: '🏷️', title: 'Ver promociones', desc: 'Paquetes y descuentos del mes'},
-    {icon: '🛍️', title: 'Comprar productos', desc: 'Lleva a casa lo que usamos'},
+    {icon: 'calendar', title: 'Agendar cita', desc: 'Elige servicio, profesional y horario'},
+    {icon: 'tag', title: 'Ver promociones', desc: 'Paquetes y descuentos del mes'},
+    {icon: 'cart', title: 'Comprar productos', desc: 'Lleva a casa lo que usamos'},
   ];
   return (
     <>
@@ -127,7 +128,7 @@ const Menu: React.FC<{f: number; d: AppointmentsData}> = ({f, d}) => {
               boxShadow: primary ? '0 10px 22px rgba(0,0,0,.2)' : '0 2px 6px rgba(0,0,0,.04)',
             }}
           >
-            <div style={{fontSize: 28}}>{it.icon}</div>
+            <IconoOTexto name={it.icon} size={28} />
             <div style={{flex: 1}}>
               <div style={{fontWeight: 700, fontSize: 17}}>{it.title}</div>
               <div style={{fontSize: 13, opacity: 0.75, marginTop: 2}}>{it.desc}</div>

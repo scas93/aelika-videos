@@ -49,7 +49,7 @@ Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto 
   `src/videos/marketing/index.ts`; parte de la base de la ficha ("Bases para arrancar") y exporta con
   `npm run render -- <Id>` (un PNG por lámina en `out/marketing/<pieza>/`).
 - **Marca actual siempre:** logo `LogoAelika` (`src/marketing/marca.tsx`), colores y letra de `src/marketing/lienzo.tsx`.
-  Nunca `AelikaLogo`, `Intro` ni `Outro` de `src/aelika/`: son la marca anterior de las demos.
+  La marca anterior (`src/aelika/`) se borró; no la recrees.
 - Escribe `out/marketing/<pieza>/caption.txt` con el caption y los hashtags.
 - Parte de la base que indica la ficha en "Bases para arrancar"; si no hay base para ese formato, créala ahí.
 

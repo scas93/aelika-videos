@@ -1,6 +1,7 @@
 import React from 'react';
 import {useCurrentFrame} from 'remotion';
-import {AelikaMark} from '../aelika/Aelika';
+import {AE, FIGTREE} from '../core/aelika';
+import {LogoAelika} from '../marketing/marca';
 import {HomeIndicator, StatusBar} from '../core/Phone';
 import {prog} from '../core/theme';
 import {PhoneScene} from '../core/types';
@@ -21,8 +22,8 @@ export type PanelData = {
   subtitle?: string;
 };
 
-const NAVY = '#101a33';
-const GRAD = 'linear-gradient(90deg,#0b8cf3,#13bcc9 55%,#7fcf33)';
+const NAVY = AE.ink;
+const GRAD = AE.violet;
 
 const PanelScreen: React.FC<{d: PanelData}> = ({d}) => {
   const f = useCurrentFrame();
@@ -30,44 +31,44 @@ const PanelScreen: React.FC<{d: PanelData}> = ({d}) => {
   const booked = Math.round(d.item.booked * fill);
   const notif = prog(f, 66, 80);
   return (
-    <div style={{position: 'absolute', inset: 0, background: '#f5f7fa', color: NAVY}}>
+    <div style={{position: 'absolute', inset: 0, background: AE.page, color: NAVY, fontFamily: FIGTREE}}>
       <StatusBar time={d.statusTime ?? '5:30'} />
       <div style={{position: 'absolute', top: 58, left: 18, right: 18, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-        <AelikaMark size={0.16} />
-        <div style={{fontSize: 12.5, color: '#6b7488', fontWeight: 600}}>{d.business} · Panel</div>
+        <LogoAelika ancho={92} />
+        <div style={{fontSize: 12.5, color: AE.inkSubtle, fontWeight: 600}}>{d.business} · Panel</div>
       </div>
       <div style={{position: 'absolute', top: 110, left: 18, right: 18}}>
-        <div style={{fontSize: 13, color: '#6b7488', fontWeight: 600, letterSpacing: 0.5}}>{d.dateLabel.toUpperCase()}</div>
+        <div style={{fontSize: 13, color: AE.inkSubtle, fontWeight: 600, letterSpacing: 0.5}}>{d.dateLabel.toUpperCase()}</div>
         <div style={{fontSize: 25, fontWeight: 700, letterSpacing: -0.6, marginTop: 2}}>Clases de hoy</div>
       </div>
-      <div style={{position: 'absolute', top: 182, left: 14, right: 14, borderRadius: 20, background: '#fff', boxShadow: '0 6px 20px rgba(16,26,51,.08)', padding: 16}}>
+      <div style={{position: 'absolute', top: 182, left: 14, right: 14, borderRadius: 20, background: '#fff', boxShadow: AE.shadowCard, padding: 16}}>
         <div style={{display: 'flex', alignItems: 'baseline', gap: 10}}>
           <div style={{fontSize: 24, fontWeight: 700}}>{d.item.time}</div>
           <div style={{fontSize: 16, fontWeight: 600}}>{d.item.name}</div>
         </div>
-        <div style={{fontSize: 13, color: '#6b7488', marginTop: 2}}>con {d.item.who}</div>
+        <div style={{fontSize: 13, color: AE.inkSubtle, marginTop: 2}}>con {d.item.who}</div>
         <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 14, fontSize: 13.5, fontWeight: 600}}>
           <span>Lugares</span>
           <span>
             {booked} de {d.item.capacity}
           </span>
         </div>
-        <div style={{height: 10, borderRadius: 5, background: '#e8edf3', marginTop: 6, overflow: 'hidden'}}>
+        <div style={{height: 10, borderRadius: 5, background: AE.sunken, marginTop: 6, overflow: 'hidden'}}>
           <div style={{width: `${(booked / d.item.capacity) * 100}%`, height: '100%', borderRadius: 5, background: GRAD}} />
         </div>
-        <div style={{marginTop: 14, fontSize: 12.5, color: '#6b7488', fontWeight: 600}}>Asistentes</div>
+        <div style={{marginTop: 14, fontSize: 12.5, color: AE.inkSubtle, fontWeight: 600}}>Asistentes</div>
         <div style={{display: 'flex', flexDirection: 'column', marginTop: 4}}>
           {d.attendees.map((a, i) => {
             const p = prog(f, 14 + i * 3, 24 + i * 3);
             const isNew = i === d.highlight;
             return (
-              <div key={a} style={{display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderBottom: i < d.attendees.length - 1 ? '1px solid #eef1f5' : 'none', opacity: p}}>
-                <div style={{width: 26, height: 26, borderRadius: '50%', background: isNew ? GRAD : '#e8edf3', color: isNew ? '#fff' : '#6b7488', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11.5, fontWeight: 700}}>{a[0]}</div>
+              <div key={a} style={{display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', borderBottom: i < d.attendees.length - 1 ? `1px solid ${AE.line}` : 'none', opacity: p}}>
+                <div style={{width: 26, height: 26, borderRadius: '50%', background: isNew ? GRAD : AE.sunken, color: isNew ? '#fff' : AE.inkSubtle, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11.5, fontWeight: 700}}>{a[0]}</div>
                 <div style={{flex: 1, fontSize: 14, fontWeight: isNew ? 700 : 500}}>{a}</div>
                 {isNew ? (
-                  <div style={{fontSize: 11, fontWeight: 700, color: '#0b8cf3', padding: '3px 8px', borderRadius: 999, background: 'rgba(11,140,243,.1)'}}>Nueva · paquete 5</div>
+                  <div style={{fontSize: 11, fontWeight: 700, color: AE.violetText, padding: '3px 8px', borderRadius: 999, background: AE.violetTint}}>Nueva · paquete 5</div>
                 ) : (
-                  <div style={{fontSize: 12, color: '#21a36b', fontWeight: 600}}>✓ Confirmó</div>
+                  <div style={{fontSize: 12, color: AE.success, fontWeight: 600}}>Confirmó</div>
                 )}
               </div>
             );

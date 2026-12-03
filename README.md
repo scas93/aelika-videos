@@ -57,7 +57,14 @@ y arma `out/<Id>-hoja.png` con el recorte 3:4 del perfil en rojo. Escena de post
 (`PostFoto`: el gancho como titular con frase resaltada, `bajada` con el mensaje, pasos numerados, píldora de CTA y logo de Aelika abajo a la derecha; `eyebrow` opcional solo para etiquetas cortas). Tokens de la guía Aelika Redes y piezas
 base (`Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`, letra Figtree): `src/marketing/lienzo.tsx`. Logo actual de Aelika (el del sistema de diseño,
 "aelika" en minúsculas con los tres círculos; variantes `claro`, `oscuro`, `blanco` y entrada animada): `LogoAelika` en
-`src/marketing/marca.tsx`, con los SVG en `public/marca/`. `src/aelika/` es la marca anterior y solo la usan las demos.
+`src/marketing/marca.tsx`, con los SVG en `public/marca/`. Es el **único** logo de Aelika en el repo: la marca anterior (`src/aelika/`, triángulo verde-azul) se borró el 2026-12-03.
+
+**Marca de Aelika en las demos** (`src/core/aelika.tsx`, sistema de diseño de aelika.com): tokens `AE`, letra Figtree, `Intro` y `Outro`
+(logo nuevo, lema con la segunda línea resaltada, botón casi negro, contacto con íconos de línea), `FondoAelika` (surface-page, con
+los tres círculos al 8 % detrás del teléfono), íconos de línea `Icono`/`IconBox` (sin emojis: en configs, `icon: 'bell'`, `'gift'`,
+`'megaphone'`…; un emoji viejo se traduce solo). Subtítulos en píldora tinta, etiquetas de perspectiva blancas (negocio azul,
+cliente violeta), add-ons en tarjetas blancas con ícono en el trío. La marca del prospecto (`brand`) solo vive dentro de sus
+pantallas (tienda, WhatsApp, avatar). Las grabaciones (`grabacion/remotion/src/marca.jsx`) usan una copia del mismo logo.
 
 **Reels de Instagram:** `ReelConfig` en `src/core/pieza.ts`, registrados en `REELS` (`src/videos/marketing/index.ts`), con la
 plantilla `src/marketing/reel.tsx` (carpeta *Reels* del Studio). Un reel es una lista de bloques: `foto` (el gancho escrito desde el

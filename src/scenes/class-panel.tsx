@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
-import {AelikaIcon} from '../aelika/Aelika';
+import {SimboloAelika} from '../marketing/marca';
 import {useBrand} from '../core/brand';
 import {HomeIndicator, StatusBar} from '../core/Phone';
 import {SW, prog, rgba} from '../core/theme';
@@ -73,7 +73,7 @@ const AppBar: React.FC<{d: ClassFullData; badge: boolean; back?: string}> = ({d,
       </div>
     ) : (
       <>
-        <AelikaIcon size={26} />
+        <SimboloAelika size={26} />
         <div style={{fontSize: 16, fontWeight: 700, color: INK}}>{d.business}</div>
       </>
     )}
@@ -288,7 +288,7 @@ const WeekScreen: React.FC<{d: WeekData; f: number}> = ({d, f}) => {
       {/* barra lateral */}
       <div style={{position: 'absolute', left: 0, top: 0, bottom: 0, width: SIDE, background: '#fff', borderRight: `1px solid ${LINE}`, padding: '12px 10px', boxSizing: 'border-box'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: 6, marginBottom: 14}}>
-          <AelikaIcon size={18} />
+          <SimboloAelika size={18} />
           <span style={{fontSize: 12.5, fontWeight: 700}}>{d.business}</span>
         </div>
         {['Hoy', 'Clases', 'Clientes', 'Paquetes', 'Ventas'].map((n) => (

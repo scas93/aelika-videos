@@ -18,7 +18,7 @@ import {HistoryMsg, whatsappChat} from '../../../scenes/whatsapp';
 const A = (f: string) => `karmele/${f}`;
 
 const CLIENTE: Perspective = {label: 'CLIENTE', sub: 'desde su celular', icon: 'person'};
-const PEDIDOS: Perspective = {label: 'KARMELE · PEDIDOS', sub: 'Nataly, encargada de pedidos', icon: 'store', color: '#0b8cf3'};
+const PEDIDOS: Perspective = {label: 'KARMELE · PEDIDOS', sub: 'Nataly, encargada de pedidos', icon: 'store'};
 
 // ---------- textos que se repiten entre escenas
 const URL = 'pide.aelika.com/karmele';
@@ -216,9 +216,9 @@ export const karmele: VideoConfig = {
     title: 'Todo lo que',
     titleAccent: 'puedes sumar',
     items: [
-      {icon: '🔔', title: 'Recordatorios automáticos', desc: 'Un aviso por WhatsApp antes de la hora en que pasan por su pedido.'},
-      {icon: '📣', title: 'Promociones y campañas', desc: 'Lanza el pan de temporada o un descuento a tus clientes en un clic.'},
-      {icon: '🎁', title: 'Programa de lealtad', desc: 'Sellos y recompensas que hacen volver a tus clientes.'},
+      {icon: 'bell', title: 'Recordatorios automáticos', desc: 'Un aviso por WhatsApp antes de la hora en que pasan por su pedido.'},
+      {icon: 'megaphone', title: 'Promociones y campañas', desc: 'Lanza el pan de temporada o un descuento a tus clientes en un clic.'},
+      {icon: 'gift', title: 'Programa de lealtad', desc: 'Sellos y recompensas que hacen volver a tus clientes.'},
     ],
   },
 

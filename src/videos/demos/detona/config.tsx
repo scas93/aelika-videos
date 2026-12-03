@@ -146,10 +146,10 @@ export const detona: VideoConfig = {
     title: 'Todo lo que',
     titleAccent: 'puedes sumar',
     items: [
-      {icon: '🔔', title: 'Recordatorios automáticos', desc: 'Confirmación y recordatorio de cada clase por WhatsApp, sin que muevas un dedo.'},
-      {icon: '📣', title: 'Campañas y promociones', desc: 'Lanza descuentos, clases especiales y eventos a tus alumnas en\u00a0un\u00a0clic.'},
-      {icon: '👥', title: 'Notificaciones para tu equipo', desc: 'Cada instructora recibe sus clases del día y avisos de cambios.'},
-      {icon: '🎁', title: 'Programa de lealtad', desc: 'Sellos y recompensas que hacen volver a tus alumnas.'},
+      {icon: 'bell', title: 'Recordatorios automáticos', desc: 'Confirmación y recordatorio de cada clase por WhatsApp, sin que muevas un dedo.'},
+      {icon: 'megaphone', title: 'Campañas y promociones', desc: 'Lanza descuentos, clases especiales y eventos a tus alumnas en\u00a0un\u00a0clic.'},
+      {icon: 'users', title: 'Notificaciones para tu equipo', desc: 'Cada instructora recibe sus clases del día y avisos de cambios.'},
+      {icon: 'gift', title: 'Programa de lealtad', desc: 'Sellos y recompensas que hacen volver a tus alumnas.'},
     ],
   },
 

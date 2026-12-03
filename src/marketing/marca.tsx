@@ -4,7 +4,7 @@ import {interpolate, spring, useVideoConfig} from 'remotion';
 /**
  * Logo de Aelika del sistema de diseño actual (https://claude.ai/artifact/VaERcioyH13GQ9fLsmYeS6, grupo Logos):
  * la palabra "aelika" en minúsculas y los tres círculos a la derecha. Copias de los SVG en `public/marca/`.
- * NO uses `AelikaLogo` de `src/aelika/` en piezas de redes: es el logo anterior (el de las demos).
+ * Es el ÚNICO logo de Aelika en el repo (demos, redes y grabaciones).
  *
  * Variantes (como el sistema): `claro` (palabra en tinta, sobre fondos claros), `oscuro` (palabra blanca y círculos
  * a color, sobre tinta o fotos oscuras con velo), `blanco` (una tinta, círculos blancos al 55 %, sobre color o fotos).
@@ -41,3 +41,16 @@ export const LogoAelika: React.FC<{ancho: number; variante?: VarianteLogo; t?: n
     </svg>
   );
 };
+
+/**
+ * Símbolo de Aelika (solo los tres círculos), para íconos, avatares y marcas de agua.
+ * `opacidad` < 1 para usarlo de fondo (8–12 % detrás de un mockup, como pide el sistema).
+ */
+export const SimboloAelika: React.FC<{size: number; variante?: VarianteLogo; opacidad?: number}> = ({size, variante = 'claro', opacidad = 1}) => (
+  <svg width={size} height={(size * 76) / 80} viewBox="10 10 80 76" style={{display: 'block', opacity: opacidad}}>
+    {CIRCULOS.map((d, i) => (
+      <path key={i} d={d} fill={variante === 'blanco' ? '#FFFFFF' : TRIO[i]} fillOpacity={variante === 'blanco' ? 0.55 : 1} />
+    ))}
+    {variante !== 'blanco' && CRUCES.map((d, i) => <path key={'x' + i} d={d} fill={(variante === 'claro' ? CRUCES_CLARO : CRUCES_OSCURO)[i]} />)}
+  </svg>
+);

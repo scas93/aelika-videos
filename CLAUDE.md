@@ -14,6 +14,9 @@ carruseles e historias de Aelika; los pedidos llegan del artefacto "Estudio de c
   Si la mejora es de código (escenas, scripts), documéntala también en `README.md`.
 - **Antes de entregar un video:** `npm run check -- <Id> --sheet` sin errores y revisión de la hoja de cuadros.
 - **Ramas:** trabaja en `main` o en una rama que se una a `main` al terminar; no dejes ramas sueltas.
+- **Marca:** el único logo es `LogoAelika`/`SimboloAelika` (`src/marketing/marca.tsx`) y la única guía es el sistema de diseño de
+  aelika.com (https://claude.ai/artifact/VaERcioyH13GQ9fLsmYeS6; en demos vía `src/core/aelika.tsx`). La marca anterior (triángulo
+  verde-azul, "Aelika" con mayúscula) se borró: no la recrees.
 - **Secretos:** nunca subas sesiones (`state.json`), teléfonos, códigos ni llaves. La llave de ElevenLabs la inyecta el entorno.
 - **Solo staging** para grabar la app real (`grabacion/`); nunca enviar pedidos ni pagos en producción.
 

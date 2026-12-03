@@ -16,9 +16,9 @@ const A = (f: string) => `alekka/${f}`;
 
 const NEGOCIO = '#20362d';
 const CLIENTE: Perspective = {label: 'TU CLIENTE', sub: 'desde su celular', icon: 'person'};
-const ENCARGADO: Perspective = {label: 'ALEKKA', sub: 'tu encargado, en su teléfono', icon: 'store', color: '#0b8cf3'};
-const IPAD: Perspective = {label: 'ALEKKA', sub: 'en la tablet del mostrador', icon: 'store', color: '#0b8cf3'};
-const IMPRESORA: Perspective = {label: 'ALEKKA', sub: 'en la impresora de la cocina', icon: 'store', color: '#0b8cf3'};
+const ENCARGADO: Perspective = {label: 'ALEKKA', sub: 'tu encargado, en su teléfono', icon: 'store'};
+const IPAD: Perspective = {label: 'ALEKKA', sub: 'en la tablet del mostrador', icon: 'store'};
+const IMPRESORA: Perspective = {label: 'ALEKKA', sub: 'en la impresora de la cocina', icon: 'store'};
 
 const URL = 'pide.aelika.com/alekka';
 // TODO(usuario): dirección real de la sucursal e Instagram de Alekka (no se encontraron en la web)
@@ -196,9 +196,9 @@ export const alekka: VideoConfig = {
     title: 'Todo lo que',
     titleAccent: 'puedes sumar',
     items: [
-      {icon: '📣', title: 'Campañas de marketing', desc: 'Promociones y novedades para todos tus clientes.'},
-      {icon: '📊', title: 'Reportes automáticos', desc: 'Tus ventas y pedidos, sin tener que pedirlos.'},
-      {icon: '🛵', title: 'Pedidos a domicilio', desc: 'Con el envío cotizado al momento.'},
+      {icon: 'megaphone', title: 'Campañas de marketing', desc: 'Promociones y novedades para todos tus clientes.'},
+      {icon: 'chart', title: 'Reportes automáticos', desc: 'Tus ventas y pedidos, sin tener que pedirlos.'},
+      {icon: 'truck', title: 'Pedidos a domicilio', desc: 'Con el envío cotizado al momento.'},
     ],
   },
 

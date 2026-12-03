@@ -14,8 +14,8 @@ import {whatsappChat} from '../../../scenes/whatsapp';
 const A = (f: string) => `fuerza-gym/${f}`;
 
 const CLIENTE: Perspective = {label: 'TU CLIENTE', sub: 'desde su celular', icon: 'person'};
-const GYM_TEL: Perspective = {label: 'TU GIMNASIO', sub: 'en el panel de Aelika, desde tu teléfono', icon: 'store', color: '#0b8cf3'};
-const GYM_TAB: Perspective = {label: 'TU GIMNASIO', sub: 'en el panel de Aelika, desde la tablet', icon: 'store', color: '#0b8cf3'};
+const GYM_TEL: Perspective = {label: 'TU GIMNASIO', sub: 'en el panel de Aelika, desde tu teléfono', icon: 'store'};
+const GYM_TAB: Perspective = {label: 'TU GIMNASIO', sub: 'en el panel de Aelika, desde la tablet', icon: 'store'};
 
 const URL = 'reservas.fuerzagym.mx';
 
@@ -223,9 +223,9 @@ export const fuerzaGym: VideoConfig = {
     title: 'Todo lo que',
     titleAccent: 'puedes sumar',
     items: [
-      {icon: '🔔', title: 'Recordatorios automáticos', desc: 'Confirmación y recordatorio de cada clase por WhatsApp.'},
-      {icon: '📣', title: 'Campañas y promociones', desc: 'Retos, clases especiales y descuentos para todos tus clientes.'},
-      {icon: '📊', title: 'Reportes automáticos', desc: 'Asistencia, ventas y paquetes, sin tener que pedirlos.'},
+      {icon: 'bell', title: 'Recordatorios automáticos', desc: 'Confirmación y recordatorio de cada clase por WhatsApp.'},
+      {icon: 'megaphone', title: 'Campañas y promociones', desc: 'Retos, clases especiales y descuentos para todos tus clientes.'},
+      {icon: 'chart', title: 'Reportes automáticos', desc: 'Asistencia, ventas y paquetes, sin tener que pedirlos.'},
     ],
   },
 

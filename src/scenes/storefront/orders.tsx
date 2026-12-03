@@ -5,6 +5,7 @@ import {BrandAvatar, HomeIndicator, StatusBar} from '../../core/Phone';
 import {SW, prog, rgba, typed} from '../../core/theme';
 import {PhoneScene, Tap, Zoom} from '../../core/types';
 import {WaBanner} from './classes';
+import {IconoOTexto} from '../../core/aelika';
 
 /**
  * Storefront de PEDIDOS DE COMIDA (restaurantes, carnicerías, taquerías…).
@@ -245,7 +246,7 @@ const Option: React.FC<{top: number; icon: React.ReactNode; title: string; sub: 
   const {colors} = useBrand();
   return (
     <div style={{position: 'absolute', left: 16, right: 16, top, height: 78, borderRadius: 18, background: on ? rgba(colors.accent, 0.1) : '#fff', border: `${on ? 2 : 1}px solid ${on ? colors.accent : colors.line}`, display: 'flex', alignItems: 'center', gap: 12, padding: '0 14px', boxSizing: 'border-box'}}>
-      <div style={{width: 44, height: 44, borderRadius: 12, background: colors.light, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22}}>{icon}</div>
+      <div style={{width: 44, height: 44, borderRadius: 12, background: colors.light, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22}}>{typeof icon === 'string' ? <IconoOTexto name={icon} size={24} color={colors.dark} /> : icon}</div>
       <div style={{flex: 1, minWidth: 0}}>
         <div style={{fontSize: 16, fontWeight: 700}}>{title}</div>
         <div style={{fontSize: 12.5, color: colors.muted, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>{sub}</div>

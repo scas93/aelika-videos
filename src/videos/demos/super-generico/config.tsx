@@ -18,7 +18,7 @@ import {whatsappChat} from '../../../scenes/whatsapp';
 const A = (f: string) => `super-generico/${f}`;
 
 const CLIENTE: Perspective = {label: 'TU CLIENTE', sub: 'desde su celular', icon: 'person'};
-const NEGOCIO: Perspective = {label: 'TU SÚPER', sub: 'en el iPad del mostrador', icon: 'store', color: '#1f7a3e'};
+const NEGOCIO: Perspective = {label: 'TU SÚPER', sub: 'en el iPad del mostrador', icon: 'store'};
 
 const NOMBRE = 'Súper La Esquina';
 const URL = 'pide.aelika.com/super-la-esquina';
@@ -107,10 +107,10 @@ export const superGenerico: VideoConfig = {
       ],
       unread: 47,
       pains: [
-        {icon: '⏱️', title: 'Contestar uno por uno', desc: 'Cada mensaje es alguien de tu equipo pegado al teléfono.'},
-        {icon: '📝', title: 'Anotar a mano', desc: 'Y equivocarse de producto o de cantidad.'},
-        {icon: '📦', title: 'Confirmar qué hay', desc: 'Ir al pasillo, regresar y volver a escribir.'},
-        {icon: '🧾', title: 'Perseguir pagos', desc: 'Revisar comprobantes contra el banco.'},
+        {icon: 'clock', title: 'Contestar uno por uno', desc: 'Cada mensaje es alguien de tu equipo pegado al teléfono.'},
+        {icon: 'edit', title: 'Anotar a mano', desc: 'Y equivocarse de producto o de cantidad.'},
+        {icon: 'box', title: 'Confirmar qué hay', desc: 'Ir al pasillo, regresar y volver a escribir.'},
+        {icon: 'receipt', title: 'Perseguir pagos', desc: 'Revisar comprobantes contra el banco.'},
       ],
       subtitles: ['Mensajes y llamadas a todas horas…', '…y todo pasa por alguien de tu equipo.'],
     }),
@@ -120,9 +120,9 @@ export const superGenerico: VideoConfig = {
       line1: 'Tu WhatsApp se convierte en',
       line2: 'tu súper en línea',
       chips: [
-        {icon: '⏱️', text: 'Ahorras tiempo'},
-        {icon: '💳', text: 'Cobras seguro'},
-        {icon: '📈', text: 'Vendes más'},
+        {icon: 'clock', text: 'Ahorras tiempo'},
+        {icon: 'card', text: 'Cobras seguro'},
+        {icon: 'trending', text: 'Vendes más'},
       ],
       len: 185,
       chipsAt: 100,
@@ -161,7 +161,7 @@ export const superGenerico: VideoConfig = {
       tabletOrders({
         storeName: NOMBRE,
         clock: '12:41',
-        idleIcon: '🛒',
+        idleIcon: 'cart',
         perspective: NEGOCIO,
         queue: [
           {number: '#2147', customer: 'Jorge M.', items: 11, time: '12:31', status: 'prep'},

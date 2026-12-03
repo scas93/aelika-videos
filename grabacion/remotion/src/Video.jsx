@@ -4,7 +4,7 @@ import {
   useCurrentFrame, useVideoConfig,
 } from 'remotion';
 import timeline from './timeline.json';
-import LOGO from './logo.json';
+import { LogoAelika } from './marca';
 
 // ---------------------------------------------------------------- layout
 export const FPS = 30;
@@ -18,7 +18,8 @@ const PHONE_CY = 862;
 const PHONE_X = (W - PHONE_W) / 2, PHONE_Y = PHONE_CY - PHONE_H / 2;
 const SCR_X = PHONE_X + BEZ, SCR_Y = PHONE_Y + BEZ;
 
-const C = { bg: '#F4F1EC', ink: '#141414', muted: '#6b665f', accent: '#076986' };
+// colores del sistema de diseño de Aelika (surface-page, ink, ink-subtle)
+const C = { bg: '#F6F6F9', ink: '#0B0B14', muted: '#6B6B7B', accent: '#6A3DF0' };
 
 // ---------------------------------------------------------------- timing
 const TITLE_END = 3.1;          // intro chat starts here (after the logo intro)
@@ -116,60 +117,25 @@ const CAMERA = (() => {
 
 // ---------------------------------------------------------------- components
 const Background = () => (
-  <AbsoluteFill style={{ background: `radial-gradient(120% 70% at 50% 55%, #FBF9F6 0%, ${C.bg} 60%, #EDE8E0 100%)` }} />
+  <AbsoluteFill style={{ background: C.bg }} />
 );
 
-export const Logo = ({ width = 700 }) => (
-  <Img src={staticFile('logo/aelika_full.png')} style={{ width, height: width * LOGO.h / LOGO.w }} />
-);
+export const Logo = ({ width = 700 }) => <LogoAelika ancho={width} />;
 
-// ---------------------------------------------------------------- logo intro (playful drop + bounce + letter pops + shine)
-const L_LAND = 13;                    // frame the icon hits the "floor"
-const L_SLIDE = L_LAND + 9;           // icon slides left, letters pop out
-const L_SHINE = L_LAND + 28;          // shine sweep + chime
+// ---------------------------------------------------------------- logo intro (logo de Aelika: círculos en cadena y la palabra sube)
+const L_IN = 3;                       // frame en que empiezan los círculos
 const L_OUT = 84;                     // logo leaves as the phone comes in
 const INTRO_SFX = [
-  { f: L_LAND, src: 'intro_land.wav', v: 0.9 },
-  ...LOGO.parts.slice(1).map((p, i) => ({ f: L_SLIDE + 3 + i * 3, src: `intro_pop${i}.wav`, v: 0.75 })),
-  { f: L_SHINE, src: 'intro_chime.wav', v: 0.8 },
+  ...[0, 1, 2].map((i) => ({ f: L_IN + i * 3, src: `intro_pop${i}.wav`, v: 0.75 })),
+  { f: L_IN + 16, src: 'intro_chime.wav', v: 0.8 },
 ];
 const LogoIntro = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const K = 820 / LOGO.w;                         // logo display scale
-  const LW = LOGO.w * K, LH = LOGO.h * K;
-  const icon = LOGO.parts[0];
-  // icon: gravity fall, landing squash, one small hop
-  const fall = interpolate(frame, [3, L_LAND], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.quad) });
-  const hop = frame > L_LAND && frame < L_LAND + 9 ? Math.sin(Math.PI * (frame - L_LAND) / 9) : 0;
-  const iy = -1100 * (1 - fall) - 70 * hop;
-  const squash = interpolate(frame, [L_LAND - 1, L_LAND + 2, L_LAND + 5, L_LAND + 9, L_LAND + 11, L_LAND + 14], [1, 0.74, 1.1, 1, 0.9, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  // icon starts centered, then springs to its place on the left
-  const slide = spring({ frame: frame - L_SLIDE, fps, config: { damping: 13, stiffness: 160 } });
-  const iconCenteredX = (LW - icon.w * K) / 2;
-  const ix = iconCenteredX + (icon.x * K - iconCenteredX) * slide;
-  // whole logo exits
   const out = interpolate(frame, [L_OUT, L_OUT + 10], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.in(Easing.cubic) });
-  const shine = interpolate(frame, [L_SHINE - 2, L_SHINE + 12], [-0.4, 1.4], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.quad) });
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: 1 - out, transform: `translateY(${-90 * out}px) scale(${1 - 0.1 * out})` }}>
-      <div style={{ position: 'relative', width: LW, height: LH, marginTop: -60 }}>
-        {/* soft contact shadow under the icon */}
-        <div style={{ position: 'absolute', left: ix + icon.w * K * 0.1, top: LH - 6, width: icon.w * K * 0.8, height: 22, borderRadius: '50%',
-          background: 'rgba(40,30,20,.18)', filter: 'blur(6px)', opacity: fall * (1 - slide * 0.6), transform: `scaleX(${0.6 + 0.4 * fall + (1 - squash) * 0.8})` }} />
-        <Img src={staticFile('logo/icon.png')} style={{ position: 'absolute', left: ix, top: 0, width: icon.w * K, height: LH,
-          transform: `translateY(${iy}px) scale(${2 - squash}, ${squash})`, transformOrigin: '50% 100%' }} />
-        {LOGO.parts.slice(1).map((p, i) => {
-          const s = spring({ frame: frame - (L_SLIDE + 3 + i * 3), fps, config: { damping: 9, stiffness: 220, mass: 0.6 } });
-          return (
-            <Img key={p.name} src={staticFile(`logo/${p.name}.png`)} style={{ position: 'absolute', left: p.x * K, top: 0, width: p.w * K, height: LH,
-              opacity: Math.min(1, s * 3), transform: `translateY(${(1 - s) * 50}px) scale(${s})`, transformOrigin: '50% 100%' }} />
-          );
-        })}
-        {/* shine sweep, masked to the logo shape */}
-        <div style={{ position: 'absolute', inset: 0, WebkitMaskImage: `url(${staticFile('logo/aelika_full.png')})`, WebkitMaskSize: '100% 100%',
-          maskImage: `url(${staticFile('logo/aelika_full.png')})`, maskSize: '100% 100%', opacity: frame >= L_SHINE - 2 ? 1 : 0,
-          background: `linear-gradient(105deg, transparent ${shine * 100 - 18}%, rgba(255,255,255,.85) ${shine * 100}%, transparent ${shine * 100 + 18}%)` }} />
+      <div style={{ marginTop: -60 }}>
+        <LogoAelika ancho={760} t={frame - L_IN} />
       </div>
     </AbsoluteFill>
   );
@@ -236,9 +202,9 @@ const Caption = ({ n, text, enter, exit, top }) => {
       opacity: pin * (1 - pout), transform: `translateY(${(1 - pin) * 40 - pout * 30}px)` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 22, padding: '16px 34px 16px 18px', borderRadius: 999, background: '#fff',
         boxShadow: '0 10px 30px -12px rgba(60,40,20,.25)' }}>
-        <div style={{ width: 66, height: 66, borderRadius: 33, background: done ? '#1f9d55' : C.ink, color: '#fff', display: 'flex',
-          alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter Display', fontWeight: 700, fontSize: 34 }}>{n}</div>
-        <div style={{ fontFamily: 'Inter Display', fontWeight: 650, fontSize: 42, color: C.ink, letterSpacing: -0.5, whiteSpace: 'nowrap' }}>{text}</div>
+        <div style={{ width: 66, height: 66, borderRadius: 33, background: done ? '#15703F' : C.ink, color: '#fff', display: 'flex',
+          alignItems: 'center', justifyContent: 'center', fontFamily: 'Figtree, sans-serif', fontWeight: 700, fontSize: 34 }}>{n}</div>
+        <div style={{ fontFamily: 'Figtree, sans-serif', fontWeight: 700, fontSize: 42, color: C.ink, letterSpacing: -0.5, whiteSpace: 'nowrap' }}>{text}</div>
       </div>
     </div>
   );
@@ -300,7 +266,7 @@ export const Main = ({ logo, closingText }) => {
       {frame >= CLOSING_START && (
         <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', gap: 40, opacity: closeIn, transform: `scale(${0.92 + closeIn * 0.08})` }}>
           <Logo width={720} />
-          {closingText ? <div style={{ fontFamily: 'Inter Display', fontWeight: 600, fontSize: 52, color: C.muted, textAlign: 'center' }}>{closingText}</div> : null}
+          {closingText ? <div style={{ fontFamily: 'Figtree, sans-serif', fontWeight: 600, fontSize: 52, color: C.muted, textAlign: 'center' }}>{closingText}</div> : null}
         </AbsoluteFill>
       )}
       <Sfx />

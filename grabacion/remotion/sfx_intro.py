@@ -1,4 +1,4 @@
-"""Original sound effects for the logo intro: landing 'boing', rising letter pops and a bright final chime."""
+"""Original sound effects for the logo intro: three rising pops (one per circle of the Aelika logo) and a bright final chime; intro_land.wav is no longer used."""
 import os, wave
 import numpy as np
 PUB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")

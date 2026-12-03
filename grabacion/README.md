@@ -4,7 +4,7 @@
 
 Videos verticales (1080×1920, ≤ 40 s) que muestran cómo un cliente hace un pedido con Aelika:
 chat de WhatsApp → app de pedidos dentro de un iPhone → confirmación por WhatsApp,
-con intro animada del logo, pasos numerados, close-ups y sonidos de toques y mensajes.
+con intro animada del logo de Aelika (el nuevo, `remotion/src/marca.jsx`, copia de `src/marketing/marca.tsx`), pasos numerados, close-ups y sonidos de toques y mensajes.
 
 | Video | Flujo | Composición |
 |---|---|---|

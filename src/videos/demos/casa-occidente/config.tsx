@@ -83,9 +83,9 @@ export const casaOccidente: VideoConfig = {
     appointmentsStorefront({
       header: {title: 'CASA OCCIDENTE', subtitle: 'BARBERÍA & BAR · GUADALAJARA', note: '🕘 Abierto hoy · 9:00 a. m. – 9:00 p. m.'},
       menu: [
-        {icon: '📅', title: 'Agendar cita', desc: 'Elige servicio, barbero y horario'},
-        {icon: '🏷️', title: 'Ver promociones', desc: 'Paquetes y descuentos del mes'},
-        {icon: '🧴', title: 'Comprar productos', desc: 'Ceras, aceites y más'},
+        {icon: 'calendar', title: 'Agendar cita', desc: 'Elige servicio, barbero y horario'},
+        {icon: 'tag', title: 'Ver promociones', desc: 'Paquetes y descuentos del mes'},
+        {icon: 'box', title: 'Comprar productos', desc: 'Ceras, aceites y más'},
       ],
       services: [
         {name: 'Corte', duration: '45 min', price: '$280'},
@@ -156,10 +156,10 @@ export const casaOccidente: VideoConfig = {
 
   addons: {
     items: [
-      {icon: '🔔', title: 'Notificaciones de seguimiento', desc: 'Confirmación, recordatorio y «califica tu servicio» por WhatsApp, en automático.'},
-      {icon: '📣', title: 'Promociones y campañas', desc: 'Lanza descuentos y promociones a tus clientes en un clic.'},
-      {icon: '👥', title: 'Notificaciones para tu equipo', desc: 'Su agenda al iniciar el día y un aviso cada vez que una cita cambia.'},
-      {icon: '🎁', title: 'Programa de lealtad', desc: 'Sellos y recompensas que hacen volver a tus clientes.'},
+      {icon: 'bell', title: 'Notificaciones de seguimiento', desc: 'Confirmación, recordatorio y «califica tu servicio» por WhatsApp, en automático.'},
+      {icon: 'megaphone', title: 'Promociones y campañas', desc: 'Lanza descuentos y promociones a tus clientes en un clic.'},
+      {icon: 'users', title: 'Notificaciones para tu equipo', desc: 'Su agenda al iniciar el día y un aviso cada vez que una cita cambia.'},
+      {icon: 'gift', title: 'Programa de lealtad', desc: 'Sellos y recompensas que hacen volver a tus clientes.'},
     ],
   },
 };

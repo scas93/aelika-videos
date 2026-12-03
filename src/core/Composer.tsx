@@ -1,11 +1,12 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Freeze, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
-import {AelikaMark, Intro, Outro} from '../aelika/Aelika';
+import {AE, FIGTREE, FondoAelika, Intro, Outro} from './aelika';
+import {LogoAelika} from '../marketing/marca';
 import {BrandAvatar} from './Phone';
 import {Addons, addonsDuration} from '../scenes/addons';
-import {BrandProvider, useBrand} from './brand';
+import {BrandProvider} from './brand';
 import {Finger, Phone} from './Phone';
-import {FONT, H, SW, W, prog, rgba, toCanvas, win} from './theme';
+import {H, SW, W, prog, rgba, toCanvas, win} from './theme';
 import {Enter, NarrationAnchor, Perspective, Tap, VideoConfig, Zoom} from './types';
 
 // Tiempos fijos de la plantilla (30 fps)
@@ -95,7 +96,6 @@ const Camera: React.FC<{zooms: Zoom[]; exitAt: number; children: React.ReactNode
 
 const Subtitles: React.FC<{subs: {a: number; b: number; text: string}[]}> = ({subs}) => {
   const f = useCurrentFrame();
-  const {colors} = useBrand();
   const sc = subs.find((s) => f >= s.a && f < s.b);
   if (!sc || !sc.text) return null;
   const p = win(f, sc.a, sc.b, 8, 6);
@@ -103,15 +103,14 @@ const Subtitles: React.FC<{subs: {a: number; b: number; text: string}[]}> = ({su
     <div style={{position: 'absolute', left: 0, right: 0, top: 1718, display: 'flex', justifyContent: 'center', zIndex: 20}}>
       <div
         style={{
-          fontFamily: FONT,
+          fontFamily: FIGTREE,
           fontWeight: 600,
           fontSize: sc.text.length > 36 ? 38 : 44,
-          color: colors.light,
+          color: '#FFFFFF',
           padding: '20px 40px',
           borderRadius: 999,
-          background: rgba(colors.dark, 0.8),
-          border: `1.5px solid ${rgba(colors.accentLight, 0.4)}`,
-          boxShadow: '0 12px 30px rgba(0,0,0,.35)',
+          background: rgba(AE.ink, 0.9),
+          boxShadow: AE.shadowFloat,
           opacity: p,
           transform: `translateY(${(1 - p) * 18}px)`,
           letterSpacing: -0.4,
@@ -128,7 +127,6 @@ const Subtitles: React.FC<{subs: {a: number; b: number; text: string}[]}> = ({su
 /** Etiqueta de perspectiva sobre el teléfono; al cambiar de dueño, sale una y entra la otra. */
 const PerspectiveBadge: React.FC<{ranges: {a: number; b: number; p: Perspective}[]}> = ({ranges}) => {
   const f = useCurrentFrame();
-  const {colors} = useBrand();
   const r = ranges.find((x) => f >= x.a - 6 && f < x.b + 6);
   if (!r) return null;
   const first = r === ranges[0];
@@ -137,7 +135,7 @@ const PerspectiveBadge: React.FC<{ranges: {a: number; b: number; p: Perspective}
   const p = Math.min(inn, 1 - out);
   if (p <= 0) return null;
   const pop = 1 + 0.12 * Math.sin(Math.PI * prog(f, r.a + 6, r.a + 20)) * (first ? 0 : 1);
-  const c = r.p.color ?? colors.accent;
+  const c = r.p.color ?? (r.p.icon === 'store' ? AE.blue : AE.violet);
   const icon =
     r.p.icon === 'store' ? (
       <path d="M4 10h16v10H4zM3 10l2-5h14l2 5M9 20v-5h6v5" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round" />
@@ -149,37 +147,21 @@ const PerspectiveBadge: React.FC<{ranges: {a: number; b: number; p: Perspective}
     );
   return (
     <div style={{position: 'absolute', left: 0, right: 0, top: 18, display: 'flex', justifyContent: 'center', zIndex: 25, opacity: p, transform: `translateY(${(1 - p) * -24}px) scale(${pop})`}}>
-      <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '12px 30px 12px 14px', borderRadius: 999, background: rgba(colors.dark, 0.88), border: `2px solid ${c}`, boxShadow: '0 10px 30px rgba(0,0,0,.3)', fontFamily: FONT}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 16, padding: '12px 30px 12px 14px', borderRadius: 999, background: AE.surface, border: `1px solid ${AE.line}`, boxShadow: AE.shadowFloat, fontFamily: FIGTREE}}>
         <div style={{width: 54, height: 54, borderRadius: '50%', background: c, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
           <svg width="30" height="30" viewBox="0 0 24 24">{icon}</svg>
         </div>
         <div>
-          <div style={{fontSize: 30, fontWeight: 700, letterSpacing: 2.5, color: colors.light}}>{r.p.label}</div>
-          {r.p.sub && <div style={{fontSize: 21, color: rgba(colors.light, 0.75), marginTop: 1}}>{r.p.sub}</div>}
+          <div style={{fontSize: 30, fontWeight: 800, letterSpacing: 2.5, color: AE.ink}}>{r.p.label}</div>
+          {r.p.sub && <div style={{fontSize: 21, color: AE.inkSubtle, marginTop: 1}}>{r.p.sub}</div>}
         </div>
       </div>
     </div>
   );
 };
 
-const Background: React.FC = () => {
-  const f = useCurrentFrame();
-  const {colors, canvas} = useBrand();
-  const gx = 50 + Math.sin(f / 90) * 12;
-  if (canvas === 'light') {
-    return (
-      <AbsoluteFill style={{background: `linear-gradient(165deg, ${colors.paper} 0%, ${colors.light} 45%, ${colors.accentLight} 120%)`}}>
-        <AbsoluteFill style={{background: `radial-gradient(circle at ${gx}% 70%, ${rgba(colors.accent, 0.22)}, transparent 55%)`}} />
-      </AbsoluteFill>
-    );
-  }
-  return (
-    <AbsoluteFill style={{background: `linear-gradient(165deg, ${colors.dark} 0%, ${colors.dark2} 38%, ${colors.accentDark} 85%, ${colors.accent} 125%)`}}>
-      <AbsoluteFill style={{background: `radial-gradient(circle at ${gx}% 72%, ${rgba(colors.accentLight, 0.28)}, transparent 55%)`}} />
-      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 10%, rgba(255,255,255,.05), transparent 40%)'}} />
-    </AbsoluteFill>
-  );
-};
+/** Lienzo de Aelika: `surface-page` con el símbolo al 8 % detrás del teléfono (sistema de diseño). */
+const Background: React.FC = () => <FondoAelika circulos />;
 
 // ------------------------------------------------------------------ video
 const Flow: React.FC<{cfg: VideoConfig}> = ({cfg}) => {
@@ -270,31 +252,22 @@ const Cover: React.FC<{cover: NonNullable<VideoConfig['cover']>; outro?: VideoCo
       </AbsoluteFill>
     );
   }
-  const {colors, canvas, displayFont} = useBrand();
-  const light = canvas === 'light';
   const out = prog(f, 10, COVER_LEN);
-  const fg = light ? colors.dark : colors.light;
   return (
     <AbsoluteFill style={{opacity: 1 - out, zIndex: 50}}>
-      <AbsoluteFill
-        style={{
-          background: light
-            ? `linear-gradient(165deg, ${colors.paper} 0%, ${colors.light} 45%, ${colors.accentLight} 120%)`
-            : `linear-gradient(165deg, ${colors.dark} 0%, ${colors.dark2} 40%, ${colors.accentDark} 90%, ${colors.accent} 130%)`,
-        }}
-      />
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', textAlign: 'center', color: fg, padding: '0 80px', transform: `scale(${1 + out * 0.04})`}}>
+      <FondoAelika circulos />
+      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', textAlign: 'center', color: AE.ink, padding: '0 80px', transform: `scale(${1 + out * 0.04})`}}>
         <BrandAvatar size={300} />
-        {cover.kicker && <div style={{marginTop: 64, fontFamily: FONT, fontSize: 32, fontWeight: 600, letterSpacing: 10, color: light ? colors.accentDark : colors.accentLight}}>{cover.kicker}</div>}
+        {cover.kicker && <div style={{marginTop: 64, fontFamily: FIGTREE, fontSize: 30, fontWeight: 700, letterSpacing: 6, color: AE.inkSubtle}}>{cover.kicker}</div>}
         {cover.title && (
-          <div style={{marginTop: 28, fontFamily: displayFont, fontSize: 92, fontWeight: light ? 300 : 700, lineHeight: 1.1, letterSpacing: -2}}>
+          <div style={{marginTop: 28, fontFamily: FIGTREE, fontSize: 92, fontWeight: 600, lineHeight: 1.08, letterSpacing: '-0.025em'}}>
             {cover.title[0]}
             <br />
-            {cover.title[1]}
+            <span style={{color: AE.accentText}}>{cover.title[1]}</span>
           </div>
         )}
-        <div style={{position: 'absolute', bottom: 150, display: 'flex', alignItems: 'center', gap: 20, fontFamily: FONT, fontSize: 30, color: light ? colors.muted : colors.accentLight}}>
-          con <AelikaMark size={0.42} color={light ? undefined : '#ffffff'} />
+        <div style={{position: 'absolute', bottom: 150, display: 'flex', alignItems: 'center', gap: 20, fontFamily: FIGTREE, fontSize: 30, fontWeight: 600, color: AE.inkSubtle}}>
+          con <LogoAelika ancho={210} />
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -307,7 +280,7 @@ export const VideoTemplate: React.FC<{cfg: VideoConfig}> = ({cfg}) => {
     <BrandProvider brand={cfg.brand}>
       <Music cfg={cfg} />
       <Narration cfg={cfg} />
-      <AbsoluteFill style={{width: W, height: H, fontFamily: FONT, overflow: 'hidden', background: '#f3efe9'}}>
+      <AbsoluteFill style={{width: W, height: H, fontFamily: FIGTREE, overflow: 'hidden', background: AE.page}}>
         <Sequence from={lead + flowStart(cfg)} layout="none">
           <Flow cfg={cfg} />
         </Sequence>

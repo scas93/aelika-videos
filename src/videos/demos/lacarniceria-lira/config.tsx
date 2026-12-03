@@ -112,10 +112,10 @@ export const lacarniceriaLira: VideoConfig = {
     title: 'Todo lo que',
     titleAccent: 'puedes sumar',
     items: [
-      {icon: '📅', title: 'Reservaciones', desc: 'Tus clientes apartan mesa desde WhatsApp, sin llamadas.'},
-      {icon: '📣', title: 'Promociones', desc: 'Lanza el combo del fin de semana a todos tus clientes en un clic.'},
-      {icon: '🎁', title: 'Programa de lealtad', desc: 'Puntos y recompensas que hacen volver a tus clientes.'},
-      {icon: '🎉', title: 'Pedidos para eventos', desc: 'Cotiza y cobra pedidos grandes con anticipo.'},
+      {icon: 'calendar', title: 'Reservaciones', desc: 'Tus clientes apartan mesa desde WhatsApp, sin llamadas.'},
+      {icon: 'megaphone', title: 'Promociones', desc: 'Lanza el combo del fin de semana a todos tus clientes en un clic.'},
+      {icon: 'gift', title: 'Programa de lealtad', desc: 'Puntos y recompensas que hacen volver a tus clientes.'},
+      {icon: 'party', title: 'Pedidos para eventos', desc: 'Cotiza y cobra pedidos grandes con anticipo.'},
     ],
   },
 
