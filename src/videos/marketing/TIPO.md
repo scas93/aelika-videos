@@ -30,8 +30,8 @@ que manda en lo que la guía no cambie. Cuando un aprendizaje de aquí se confir
 - **Dónde se guarda cada cosa:**
   - **Repo** (`src/videos/marketing/<nombre>/`): la fuente: `brief.md` con el pedido, config de Remotion, guion de
     narración. Con eso se regenera la pieza.
-  - **Estudio** (colección `pedidos`, documento `<nombre>`): el estado (`pedido` → `en-produccion` → `lista` →
-    `publicada`), el caption y los **archivos finales** (MP4/PNG subidos como assets del estudio, campo
+  - **Estudio** (colección `pedidos`, documento `<nombre>`): el estado (`pedido` → `en-produccion` → `por-revisar` →
+    `aprobada` o `cambios` → `programada` → `publicada`; los últimos los marca el usuario), el caption y los **archivos finales** (MP4/PNG subidos como assets del estudio, campo
     `archivos: [{id, nombre, tipo}]`). Desde ahí el usuario los ve, los descarga y copia el caption para publicar.
   - **`out/`**: solo de trabajo; no se sube al repo (los MP4 pesan y se regeneran).
 
@@ -235,6 +235,16 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   contraseñas; la escena `identify` de las demos sirve de base) → piden de tu **catálogo con sus precios** → pagan con tarjeta
   o **lo cargan a su crédito**. Se dice "catálogo", nunca "menú". Los argumentos se reparten uno por paso, el principal primero
   y nunca en los pasos de WhatsApp o login (ya son largos); si no cabe, va solo en el caption.
+
+- **2026-12-03 · Campañas semanales** (pedido del usuario: "una sola narrativa y que de ahí salgan todas las piezas"):
+  el estudio tiene la pestaña **Campaña de la semana**: narrativa, 1–2 giros, 1–3 argumentos, mezcla (p. ej. 2 reels,
+  1 carrusel, 1 post, 2 historias), CTA y semana. Arma el calendario (feed lun/mié/vie/dom 19:00, historias mar/jue 12:00),
+  con un papel por pieza (Atraer, Explicar, Convencer, Cerrar, Conversar, Mostrar), un argumento principal distinto por
+  pieza, ganchos sin repetir y el mismo acento en toda la serie. Guarda `campanas/<id>` y un pedido por pieza (con
+  `campana`, `fecha`, `hora`, `papel`). **Publicación semiautomática con revisión obligatoria:** la sesión deja cada pieza
+  en `por-revisar`; el usuario aprueba o pide cambios en la vista **Semana**, programa las aprobadas en Meta Business
+  Suite y las marca `programada` y luego `publicada`. Historias: `encuesta` (pregunta + sticker de encuesta) o `demo`
+  (pantalla del flujo + "Responde DEMO"); los stickers se ponen al programar.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

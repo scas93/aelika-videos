@@ -81,7 +81,7 @@ a { color: var(--accent-text); font-weight: 600; }
 .seg button[aria-pressed="true"] { background: var(--action); color: var(--on-action); }
 .sub-q { padding: 4px 0 0 12px; display: grid; gap: 8px; }
 
-input[type=text], select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
+input[type=text], input[type=date], input[type=time], select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0; }
 textarea { resize: vertical; min-height: 60px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -141,6 +141,24 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
 .pill.en-produccion { background: var(--violet-tint); color: var(--violet-text); }
 .pill.lista { background: var(--pink-tint); color: var(--pink-text); }
 .pill.publicada { background: var(--success-tint); color: var(--success); }
+.pill.por-revisar { background: #FFF1D6; color: #8A5300; }
+.pill.cambios { background: var(--pink-tint); color: var(--pink-text); }
+.pill.aprobada { background: var(--success-tint); color: var(--success); }
+.pill.programada { background: var(--blue-tint); color: var(--blue-text); }
+.tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; justify-self: start; }
+.tabs button { font: inherit; font-weight: 700; font-size: 14px; border: 0; background: transparent; color: var(--ink-muted); padding: 9px 18px; border-radius: 999px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--action); color: var(--on-action); }
+.stepper { display: inline-flex; align-items: center; gap: 10px; }
+.stepper b { min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.cal { display: grid; gap: 10px; }
+.cal-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.cal-when { display: grid; gap: 6px; align-content: start; }
+.cal-when select, .cal-when input, .cal-body select { font-size: 13px; padding: 6px 8px; border-radius: 10px; }
+.cal-body { display: grid; gap: 6px; min-width: 0; }
+.cal-body > b { font-size: 14px; }
+@media (max-width: 520px) { .cal-row { grid-template-columns: minmax(0, 1fr); } }
+.piece .when { font-size: 12px; font-weight: 800; color: var(--ink); }
+.review { display: grid; gap: 6px; }
 .empty { color: var(--ink-subtle); font-size: 14px; }
 .status { font-size: 13px; color: var(--ink-muted); }
 @media (prefers-reduced-motion: no-preference) { .opt, .card-opt, .fmt, .btn { transition: background-color .15s, border-color .15s, color .15s; } }
@@ -152,10 +170,66 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
       <div class="mark" aria-hidden="true"><i style="background:var(--blue)"></i><i style="background:var(--violet)"></i><i style="background:var(--pink)"></i></div>
       <div><div class="eyebrow">Instagram de Aelika</div><h1>Estudio de contenido</h1></div>
     </div>
-    <p class="muted" style="max-width:560px">Contesta las preguntas y el estudio arma el pedido: nombre, gancho, guion, caption y audio, con la guía <a href="https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK" target="_blank" rel="noopener">Aelika Redes</a>. Luego copia el prompt y pégalo en una sesión de <b>aelika-videos</b>.</p>
+    <p class="muted" style="max-width:560px">Define la campaña de la semana (o una pieza suelta) y el estudio arma los pedidos: calendario, ganchos, guiones, captions y diseño, con la guía <a href="https://claude.ai/artifact/2UiQVtvHVhiqWiZvK5nGdK" target="_blank" rel="noopener">Aelika Redes</a>. Luego copia el prompt y pégalo en una sesión de <b>aelika-videos</b>; tú revisas y apruebas cada pieza antes de programarla.</p>
   </header>
 
-  <div class="grid">
+  <div class="tabs" role="tablist" aria-label="Qué vamos a armar">
+    <button type="button" role="tab" id="tab-camp" aria-selected="true">Campaña de la semana</button>
+    <button type="button" role="tab" id="tab-suelta" aria-selected="false">Pieza suelta</button>
+  </div>
+
+  <div class="grid" id="camp">
+    <section class="panel" aria-label="Campaña">
+      <div class="q">
+        <div class="q-head"><span class="num">1</span><h3>¿Cuál es la narrativa de la semana?</h3></div>
+        <p class="hint">Una idea que cuentan todas las piezas, cada una desde otro ángulo.</p>
+        <input type="text" id="c-nombre" placeholder="Nombre corto, p. ej. Cobranza sin perseguir" aria-label="Nombre de la campaña">
+        <textarea id="c-narrativa" rows="3" placeholder="p. ej. Los distribuidores pierden horas cuadrando pagos y persiguiendo cobros; con Aelika eso se hace solo." aria-label="Narrativa de la semana"></textarea>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">2</span><h3>¿A qué negocios le hablamos?</h3></div>
+        <p class="hint">Uno o dos. Con dos, las piezas se reparten entre ellos.</p>
+        <div class="opts" id="c-giros"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">3</span><h3>Argumentos de venta</h3></div>
+        <p class="hint">De 1 a 3, en orden. Cada pieza toma uno distinto como principal.</p>
+        <div class="cards" id="c-args"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">4</span><h3>¿Qué piezas?</h3></div>
+        <div class="yn" id="c-mezcla"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">5</span><h3>¿Qué debe hacer quien lo ve?</h3></div>
+        <div class="opts" id="c-cta"></div>
+      </div>
+      <div class="q">
+        <div class="q-head"><span class="num">6</span><h3>¿Qué semana?</h3></div>
+        <p class="hint">El lunes de la semana en que se publica. Feed a las 19:00 y historias a las 12:00; cámbialo por pieza.</p>
+        <input type="date" id="c-lunes" aria-label="Lunes de la semana" style="max-width:220px">
+      </div>
+    </section>
+
+    <div class="col sticky">
+      <section class="panel" aria-labelledby="h-cal">
+        <div class="panel-head"><h2 id="h-cal">Calendario</h2><span class="tags" id="c-tags"></span></div>
+        <div class="cal" id="c-cal"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary btn-sm" id="c-acento">🎲 Otro color de la serie</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="c-otros">🎲 Otros diseños</button>
+        </div>
+      </section>
+      <section class="prompt" aria-labelledby="h-cgo">
+        <div><div class="eyebrow">Para producir</div><h2 id="h-cgo" style="color:var(--on-inverse)">Campaña lista</h2></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-primary" id="c-go">Guardar campaña y copiar prompt</button><span class="status" id="c-falta"></span></div>
+        <span class="status" id="c-status" role="status"></span>
+        <details><summary>Ver el prompt</summary><pre id="c-prompt"></pre></details>
+      </section>
+    </div>
+  </div>
+
+  <div class="grid" id="suelta" hidden>
     <section class="panel" aria-label="Preguntas">
       <div class="q">
         <div class="q-head"><span class="num">1</span><h3>¿Qué vamos a hacer?</h3></div>
@@ -227,9 +301,19 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
     </div>
   </div>
 
+  <section class="panel" aria-labelledby="h-semana" id="semana" hidden>
+    <div class="panel-head">
+      <div><h2 id="h-semana">Semana</h2><p class="subtle">Revisa cada pieza: apruébala o pide cambios. Las aprobadas se programan en Meta Business Suite (descarga, copia el caption y márcala programada).</p></div>
+      <div class="filters"><select id="s-camp" aria-label="Campaña"></select><span class="pill" id="s-estado"></span></div>
+    </div>
+    <p class="muted" id="s-resumen" style="margin:0"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-secondary btn-sm" id="s-copiar">Copiar prompt de producción</button><span class="status" id="s-status" role="status"></span></div>
+    <div class="pieces" id="s-piezas"></div>
+  </section>
+
   <section class="panel" aria-labelledby="h-piezas">
     <div class="panel-head">
-      <div><h2 id="h-piezas">Piezas</h2><p class="subtle">Cada pedido guardado. La sesión sube aquí el video o las imágenes terminadas para que las descargues y publiques.</p></div>
+      <div><h2 id="h-piezas">Piezas</h2><p class="subtle">Cada pedido guardado. La sesión sube aquí el video o las imágenes terminadas; nada se publica sin tu aprobación.</p></div>
       <div class="filters">
         <select id="f-formato" aria-label="Filtrar por formato"></select>
         <select id="f-giro" aria-label="Filtrar por negocio"></select>
@@ -410,7 +494,7 @@ const LOOK_BASE = { acento: "violeta", fondo: "claro", gancho: "arriba", paso: "
 const LOOK_TXT = { acento: { azul: "acento azul", violeta: "acento violeta", rosa: "acento rosa" }, fondo: { claro: "fondo claro", tinte: "fondo de color", tinta: "fondo oscuro" },
   gancho: { arriba: "gancho arriba", centro: "gancho al centro", tarjeta: "gancho en tarjeta" }, paso: { circulo: "pasos en círculo", pildora: "pasos en píldora", numero: "pasos con número grande" },
   subtitulos: { oscuro: "subtítulos oscuros", claro: "subtítulos claros" }, cierre: { degradado: "cierre con degradado", tinta: "cierre oscuro", color: "cierre de color" } };
-const ESTADOS = { pedido: "Pedido", "en-produccion": "En producción", lista: "Lista para publicar", publicada: "Publicada" };
+const ESTADOS = { pedido: "Pedido", "en-produccion": "En producción", "por-revisar": "Por revisar", cambios: "Con cambios", aprobada: "Aprobada", programada: "Programada", lista: "Lista (sin revisar)", publicada: "Publicada" };
 
 /* ================= Estado ================= */
 const $ = (id) => document.getElementById(id);
@@ -426,7 +510,7 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 const DEFAULT = { formato: "reel", largo: 25, laminas: 5, args: ["sin-fila"], giro: "cafeterias", estilo: "gancho", gancho: 0, ganchoPropio: "",
-  look: null, cta: "whatsapp", app: true, negocio: false, voz: true, vozId: "", musica: "medida", gemini: true, usarFotos: false, temporada: "", promo: "", feed: false, fotos: [] };
+  look: null, historiaTipo: "", fecha: "", campana: null, cta: "whatsapp", app: true, negocio: false, voz: true, vozId: "", musica: "medida", gemini: true, usarFotos: false, temporada: "", promo: "", feed: false, fotos: [] };
 let S = load() || { ...DEFAULT };
 function load() { try { const v = JSON.parse(localStorage.getItem("estudio-v2") || "null"); return v ? migrar({ ...DEFAULT, ...v }) : null; } catch { return null; } }
 /* respuestas guardadas con el antiguo "tema" (una sola opción) pasan a ser el primer argumento */
@@ -472,7 +556,7 @@ const lookCodigo = (l) => "{" + Object.entries(l).map(([k, v]) => `${k}: '${v}'`
 
 /* Nombre automático: fecha-formato-negocio-argumento principal (+ -2, -3 si ya existe) */
 function hoy() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; }
-function nombreBase() { return [hoy(), FORMATOS[S.formato].abbr, S.giro, S.args[0]].join("-"); }
+function nombreBase() { return [S.fecha || hoy(), FORMATOS[S.formato].abbr, S.giro, S.args[0]].join("-"); }
 function nombre() {
   const base = nombreBase(); const ids = new Set(pedidos.map((p) => p.id));
   if (!ids.has(base)) return base;
@@ -496,9 +580,17 @@ function guion() {
     if (S.args.length > 1) mid.push({ pantalla: argsSel().map((a) => a.name).join(" · "), narracion: argsSel().map((a) => fill(a.frase)).join(" "), visual: "Lámina de argumentos: 2–3 líneas con un círculo de marca cada una", fuente: "Solo texto" });
     return [{ pantalla: g, narracion: "Desliza →", visual: "Gancho grande", fuente: fotoVisual }, ...mid, { ...cierre, visual: "Lámina de CTA sobre tinta con sello" }];
   }
+  // en historias se muestra la pantalla más vistosa del flujo (el catálogo o el horario), no el chat ni el login
+  const vistosa = pasos.find((p) => /^Storefront/.test(p.visual)) || pasos[1] || pasos[0];
+  if (S.formato === "historia" && S.historiaTipo === "encuesta") {
+    return [
+      { pantalla: g, narracion: "Encuesta: «Sí, a diario» / «A veces»", visual: "Pregunta grande sobre foto; espacio abajo para el sticker de encuesta (se pone al programar)", fuente: fotoVisual },
+      { pantalla: fill(t.mensaje), narracion: (S.cta === "whatsapp" ? "Responde DEMO" : cta.texto) + " (sticker de enlace o respuesta al programar)", visual: S.app ? vistosa.visual : "Foto del negocio", fuente: S.app ? "Escena de la app" : fotoVisual },
+    ];
+  }
   if (S.formato === "historia") {
     const out = [{ pantalla: g, narracion: g, visual: "Pregunta grande", fuente: fotoVisual }];
-    if (S.app) out.push({ pantalla: pasos[1].pantalla, narracion: fill(t.mensaje), visual: pasos[1].visual, fuente: "Escena de la app" });
+    if (S.app) out.push({ pantalla: vistosa.pantalla, narracion: fill(t.mensaje), visual: vistosa.visual, fuente: "Escena de la app" });
     out.push({ pantalla: S.cta === "whatsapp" ? "Responde DEMO" : cta.texto, narracion: cta.texto + ".", visual: "CTA con sticker o respuesta", fuente: "Solo texto" });
     return out;
   }
@@ -655,12 +747,17 @@ function renderSummary() {
   $("prompt-out").textContent = buildPrompt();
 }
 const cell = (s) => String(s || "").replace(/\|/g, "/").replace(/\n+/g, " ").trim();
-function buildPrompt() {
-  const f = FORMATOS[S.formato], t = arg0(), g = GIROS[S.giro], id = nombre();
+function buildPrompt(idFijo) {
+  const f = FORMATOS[S.formato], t = arg0(), g = GIROS[S.giro], id = idFijo || nombre();
   const L = [];
   L.push(`# Pedido de contenido de Instagram · Aelika`, ``);
   L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía de diseño Aelika Redes (\`guia-redes/project/\`, ${GUIA_URL}). El guion es un punto de partida: mejóralo siguiendo la guía, sin cambiar los argumentos de venta, el gancho elegido ni la llamada a la acción, y dime qué decidiste.`, ``);
   L.push(`**Pieza:** \`${id}\` (pedido guardado en el estudio: \`pedidos/${id}\`)`);
+  if (S.campana) {
+    const c = S.campana;
+    L.push(`**Campaña:** ${c.nombre} (\`campanas/${c.id}\`) · pieza ${c.n} de ${c.total} · se publica el ${fechaTxt(c.fechaIso, 0)} a las ${c.hora}`);
+    L.push(`**Narrativa de la semana:** ${c.narrativa}`, `**Papel de esta pieza:** ${c.papel} — ${c.angulo}. Que se sienta parte de la serie (mismo acento) sin repetir el ángulo de las otras piezas.`);
+  }
   L.push(`**Categorías:** formato \`${S.formato}\` · negocio \`${S.giro}\` · argumentos \`${S.args.join(", ")}\` · flujo \`${flujoKey()}\`${S.temporada ? ` · temporada ${S.temporada}` : ""}`);
   L.push(`**Formato:** ${f.name.toLowerCase()} ${f.ratio} ${f.size}${S.formato === "reel" ? `, ${S.largo === 20 ? 25 : S.largo} s${S.feed ? " + versión 4:5 para el feed" : ""}` : ""}${S.formato === "carrusel" ? `, ${S.laminas} láminas` : ""}`);
   L.push(`**Para:** ${g.name} · **Flujo que se muestra:** ${flujo().name} · **Cómo lo contamos:** ${ESTILOS[S.estilo].name}`);
@@ -672,7 +769,7 @@ function buildPrompt() {
   L.push(`**Mostrar la app en teléfono:** ${S.app ? "sí" : "no"} · **Mostrar lo que ve el negocio:** ${S.negocio ? "sí" : "no"}`);
   L.push(``, f.video ? `## Guion sugerido` : (S.formato === "post" ? `## Contenido sugerido` : `## Láminas sugeridas`), ``);
   const G = guion();
-  if (f.video) { L.push(`| # | Tiempo | Texto en pantalla | Narración | Visual | Fuente |`, `|---|---|---|---|---|---|`); G.forEach((b, i) => L.push(`| ${i + 1} | ${b.t} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`)); }
+  if (f.video) { L.push(`| # | Tiempo | Texto en pantalla | Narración | Visual | Fuente |`, `|---|---|---|---|---|---|`); G.forEach((b, i) => L.push(`| ${i + 1} | ${b.t || (S.formato === "historia" ? `historia ${i + 1}` : "")} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`)); }
   else { L.push(`| # | Texto principal | Texto de apoyo | Visual | Fuente |`, `|---|---|---|---|---|`); G.forEach((b, i) => L.push(`| ${i + 1} | ${cell(b.pantalla)} | ${cell(b.narracion)} | ${cell(b.visual)} | ${cell(b.fuente)} |`)); }
   L.push(``, `## Visuales`, ``);
   const fotos = S.usarFotos ? fotosDb.filter((x) => S.fotos.includes(x.id)) : [];
@@ -690,7 +787,7 @@ function buildPrompt() {
   L.push(``, `## Entregables y guardado`, ``);
   L.push(f.video ? `- MP4 ${f.ratio}${S.formato === "reel" && S.feed ? " y 4:5" : ""} + portada PNG + \`caption.txt\` en \`out/marketing/${id}/\`.` : `- PNG por lámina a ${f.size} + \`caption.txt\` en \`out/marketing/${id}/\`.`);
   L.push(`- Fuente en el repo: \`src/videos/marketing/${id}/\` con \`brief.md\` (este pedido completo) y su config. Id de composición en Remotion: \`${idRemotion(id)}\`.`);
-  L.push(`- Al terminar, sube los archivos finales (MP4/PNG) al estudio (${ARTIFACT_URL}) con \`asset: true\` y actualiza el documento \`pedidos/${id}\` con \`ArtifactData\`: \`estado: "lista"\`, \`archivos: [{id, nombre, tipo}]\` y \`caption\`. Mientras trabajas, ponlo en \`estado: "en-produccion"\`.`);
+  L.push(`- Al terminar, sube los archivos finales (MP4/PNG) al estudio (${ARTIFACT_URL}) con \`asset: true\` y actualiza el documento \`pedidos/${id}\` con \`ArtifactData\`: \`estado: "por-revisar"\`, \`archivos: [{id, nombre, tipo}]\` y \`caption\`. Mientras trabajas, ponlo en \`estado: "en-produccion"\`. **Revisión obligatoria:** nunca la marques aprobada ni la publiques; eso lo hace el usuario en el estudio.`);
   L.push(`- Agrega a *Aprendizajes* de la ficha lo que salga de esta pieza.`);
   return L.join("\n");
 }
@@ -729,7 +826,10 @@ function renderPieces() {
   if (!db) return;
   const list = pedidos.filter((p) => Object.entries(filt).every(([k, v]) => !v || p.data[k] === v || (k === "tema" && Array.isArray(p.data.argumentos) && p.data.argumentos.includes(v))));
   if (!list.length) { $("pieces").replaceChildren(h("p", { class: "empty", text: pedidos.length ? "Ninguna pieza con esos filtros." : "Aquí aparecen tus piezas en cuanto guardes el primer pedido." })); return; }
-  $("pieces").replaceChildren(...list.map(({ id, data: d }) => {
+  $("pieces").replaceChildren(...list.map(({ id, data: d }) => tarjeta(id, d)));
+}
+/* tarjeta de una pieza; `semana`: muestra el día y la hora de publicación arriba */
+function tarjeta(id, d, semana) {
     const files = Array.isArray(d.archivos) ? d.archivos.filter((a) => a && typeof a.id === "string" && /^[0-9a-f]{32}$/.test(a.id)) : [];
     const isVideo = (a) => /video|mp4/.test(String(a.tipo)) || /\.mp4$/i.test(String(a.nombre));
     // vista previa: el video de feed (4:5) si existe, con la portada como imagen inicial; si no, el primer archivo
@@ -746,14 +846,16 @@ function renderPieces() {
     const btns = files.map((a) => h("button", { type: "button", class: "btn btn-secondary btn-sm", title: "Descargar " + String(a.nombre || "archivo"), text: "↓ " + etiqueta(a), on: { click: () => descargar(a) } }));
     const copyCap = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Copiar caption", on: { click: async (e) => { try { await navigator.clipboard.writeText(String(d.caption || "")); e.target.textContent = "Caption copiado"; } catch { e.target.textContent = "No se pudo copiar"; } } } });
     const reuse = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Usar de base", on: { click: () => { try { S = migrar({ ...DEFAULT, ...JSON.parse(d.respuestas), look: null }); save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} } } });
+    const cuando = d.fecha ? h("span", { class: "when", text: `${fechaTxt(String(d.fecha), 0)} · ${d.hora || ""}${d.papel ? " · " + d.papel : ""}` }) : null;
     return h("article", { class: "piece" }, media, h("div", { class: "body" },
+      semana ? cuando : null,
       h("span", { class: "pill " + (ESTADOS[d.estado] ? d.estado : "pedido"), text: ESTADOS[d.estado] || "Pedido" }),
+      revision(id, d),
       h("b", { text: String(d.gancho || "") }),
       h("div", { class: "tags" }, h("span", { class: "tag f", text: FORMATOS[d.formato]?.name || "" }), h("span", { class: "tag g", text: GIROS[d.giro]?.name || "" }), ...(Array.isArray(d.argumentos) ? d.argumentos : [d.tema]).filter((k) => ARGUMENTOS[k]).map((k) => h("span", { class: "tag t", text: ARGUMENTOS[k].name }))),
       h("span", { class: "name", text: id }),
       h("div", { class: "row" }, estado, copyCap, reuse, ...btns)));
-  }));
-}
+  }
 async function descargar(a) {
   if (!dl) { $("db-status").textContent = "Descargar solo funciona dentro de claude.ai."; return; }
   try { const r = await fetch("/_blob/" + a.id); const blob = await r.blob(); await dl.save({ filename: String(a.nombre || a.id), data: blob }); }
@@ -762,9 +864,233 @@ async function descargar(a) {
 
 $("btn-look").addEventListener("click", () => set({ look: sortearLook() }));
 
+/* ================= Campaña de la semana ================= */
+/* Una narrativa → todas las piezas de la semana. Cada formato tiene papeles; cada pieza toma otro argumento como principal. */
+const PAPELES = {
+  reel: [{ papel: "Atraer", angulo: "El problema y la solución, con el flujo en la app", estilo: "gancho", largo: 25 },
+         { papel: "Cerrar", angulo: "Un solo mensaje y la llamada a la acción", estilo: "anuncio", largo: 15 },
+         { papel: "Mostrar", angulo: "Paso a paso en la app", estilo: "explicativo", largo: 25 }],
+  carrusel: [{ papel: "Explicar", angulo: "Paso a paso, para guardar", estilo: "explicativo", laminas: 5 },
+             { papel: "Convencer", angulo: "El problema y los argumentos, lámina por lámina", estilo: "gancho", laminas: 5 }],
+  post: [{ papel: "Convencer", angulo: "Un argumento fuerte, con foto", estilo: "anuncio" },
+         { papel: "Recordar", angulo: "El problema en una pregunta", estilo: "gancho" }],
+  historia: [{ papel: "Conversar", angulo: "Encuesta sobre el problema", historia: "encuesta" },
+             { papel: "Mostrar", angulo: "La app en corto + Responde DEMO", historia: "demo" },
+             { papel: "Recordar", angulo: "Un argumento y el enlace", historia: "demo" }],
+};
+const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const DIAS_FEED = [0, 2, 4, 6, 1, 3, 5], DIAS_HIST = [1, 3, 5, 0, 2, 4, 6];
+const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function proximoLunes() { const d = new Date(); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return iso(d); }
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fechaDe = (lunes, dia) => { const [y, m, d] = lunes.split("-").map(Number); return new Date(y, m - 1, d + dia); };
+const fechaTxt = (lunes, dia) => { const f = fechaDe(lunes, dia); return `${DIAS[(f.getDay() + 6) % 7]} ${f.getDate()} ${MESES[f.getMonth()]}`; };
+const C_DEFAULT = { nombre: "", narrativa: "", giros: ["b2b"], args: ["conciliacion", "cobranza", "erp"], mezcla: { reel: 2, carrusel: 1, post: 1, historia: 2 },
+  cta: "demo", lunes: "", acento: "", ajustes: {}, looks: {} };
+let C = (() => { try { const v = JSON.parse(localStorage.getItem("estudio-campana") || "null"); return v ? { ...C_DEFAULT, ...v } : { ...C_DEFAULT }; } catch { return { ...C_DEFAULT }; } })();
+C.giros = C.giros.filter((g) => GIROS[g]); if (!C.giros.length) C.giros = ["b2b"];
+C.args = C.args.filter((a) => ARGUMENTOS[a]); if (!C.args.length) C.args = ["conciliacion"];
+if (!C.lunes) C.lunes = proximoLunes();
+if (!C.acento) C.acento = LOOK_EJES.acento[Math.floor(Math.random() * 3)];
+function saveC() { try { localStorage.setItem("estudio-campana", JSON.stringify(C)); } catch {} }
+function setC(patch, reset) { Object.assign(C, patch); if (reset) { C.ajustes = {}; C.looks = {}; } saveC(); renderCampana(); }
+const conS = (s, fn) => { const prev = S; S = s; try { return fn(); } finally { S = prev; } };
+const campanaId = () => "c" + C.lunes.replaceAll("-", "") + "-" + (slug(C.nombre) || C.args[0]);
+const slug = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
+
+/* las piezas de la campaña, en orden de calendario, con su estado S listo para guion/caption/prompt */
+function piezasCampana() {
+  const feed = [], hist = [], cuenta = { reel: 0, carrusel: 0, post: 0, historia: 0 };
+  const orden = ["reel", "carrusel", "post"];
+  for (let r = 0; r < 3; r++) for (const f of orden) if (r < (C.mezcla[f] || 0)) feed.push(f);
+  for (let r = 0; r < (C.mezcla.historia || 0); r++) hist.push("historia");
+  // `o`: lugar entre las piezas de feed o entre las historias; cada una toma otro argumento como principal
+  const slots = [...feed.map((f, i) => ({ f, o: i, dia: DIAS_FEED[i % 7], hora: "19:00" })), ...hist.map((f, i) => ({ f, o: i, dia: DIAS_HIST[i % 7], hora: "12:00" }))];
+  const usados = new Set(), looks = [];
+  return slots.map((sl, i) => {
+    const k = cuenta[sl.f]++, pp = PAPELES[sl.f][k % PAPELES[sl.f].length];
+    const aj = C.ajustes[i] || {};
+    const n = C.args.length, rot = C.args.map((_, j) => C.args[(sl.o + j) % n]);
+    const giro = C.giros[i % C.giros.length];
+    if (!C.looks[i]) { C.looks[i] = { ...sortearDesde(looks.concat(pedidos.slice(0, 2).map((p) => lookDe(p.data)))), acento: C.acento }; }
+    const look = { ...C.looks[i], acento: C.acento }; looks.push(look);
+    const s = { ...DEFAULT, formato: sl.f, largo: pp.largo || 25, laminas: pp.laminas || 5, giro, args: rot, estilo: pp.estilo || "gancho", cta: C.cta, look,
+      historiaTipo: pp.historia || "", feed: sl.f === "reel", gemini: true, app: true, negocio: false, voz: sl.f !== "post" && sl.f !== "carrusel", ganchoPropio: "" };
+    const lista = conS(s, ganchos);
+    // la encuesta abre con una pregunta
+    let g = aj.gancho ?? (pp.historia === "encuesta" ? Math.max(lista.findIndex((x) => x.includes("?") && !usados.has(x)), lista.findIndex((x) => x.includes("?"))) : -1);
+    if (g < 0) g = lista.findIndex((x) => !usados.has(x)); if (g < 0) g = 0;
+    usados.add(lista[g]); s.gancho = g;
+    const dia = aj.dia ?? sl.dia, hora = aj.hora ?? sl.hora;
+    s.fecha = iso(fechaDe(C.lunes, dia)).replaceAll("-", "");
+    s.campana = { id: campanaId(), nombre: C.nombre.trim() || "Campaña", narrativa: C.narrativa.trim(), papel: pp.papel, angulo: pp.angulo, dia, hora, fechaIso: iso(fechaDe(C.lunes, dia)), n: i + 1, total: slots.length };
+    return { i, s, papel: pp.papel, angulo: pp.angulo, dia, hora, ganchos: lista };
+  }).sort((a, b) => a.dia - b.dia || a.hora.localeCompare(b.hora));
+}
+function sortearDesde(recientes) {
+  const dist = (a, b) => Object.keys(LOOK_EJES).reduce((n, k) => n + (a[k] !== b[k] ? 1 : 0), 0);
+  let mejor = null, score = -1;
+  for (let i = 0; i < 60; i++) {
+    const c = Object.fromEntries(Object.entries(LOOK_EJES).map(([k, vs]) => [k, vs[Math.floor(Math.random() * vs.length)]]));
+    const sc = recientes.length ? Math.min(...recientes.map((r) => dist(c, r))) : 6;
+    if (sc > score) { mejor = c; score = sc; }
+  }
+  return mejor;
+}
+/* nombres únicos dentro de la campaña y contra los pedidos guardados */
+function nombresCampana(ps) {
+  const ids = new Set(pedidos.map((p) => p.id));
+  return ps.map((p) => { const base = conS(p.s, nombreBase); let id = base, k = 2; while (ids.has(id)) id = `${base}-${k++}`; ids.add(id); return id; });
+}
+
+function renderCampana() {
+  $("c-nombre").value !== C.nombre && document.activeElement !== $("c-nombre") && ($("c-nombre").value = C.nombre);
+  document.activeElement !== $("c-narrativa") && ($("c-narrativa").value = C.narrativa);
+  $("c-lunes").value = C.lunes;
+  $("c-giros").replaceChildren(...Object.entries(GIROS).filter(([k]) => k !== "todos").map(([k, g]) => {
+    const on = C.giros.includes(k);
+    return optBtn(g.name, on, () => { if (on) { if (C.giros.length > 1) setC({ giros: C.giros.filter((x) => x !== k) }, true); } else setC({ giros: [...C.giros, k].slice(-2) }, true); });
+  }));
+  const fitC = (a) => (C.giros.some((g) => a.giros.includes(g)) ? 2 : a.giros.includes("todos") ? 1 : 0);
+  $("c-args").replaceChildren(...Object.entries(ARGUMENTOS).sort(([, a], [, b]) => fitC(b) - fitC(a)).map(([k, a]) => {
+    const i = C.args.indexOf(k), lleno = i < 0 && C.args.length >= 3;
+    const b = cardBtn(a.name, lleno ? "Ya elegiste 3: quita uno" : a.desc, i >= 0, () => {
+      if (i >= 0) { if (C.args.length > 1) setC({ args: C.args.filter((x) => x !== k) }, true); } else if (!lleno) setC({ args: [...C.args, k] }, true);
+    });
+    if (i >= 0) b.querySelector("b").prepend(h("span", { class: "ord", text: String(i + 1) }));
+    if (lleno) b.setAttribute("aria-disabled", "true");
+    return b;
+  }));
+  $("c-mezcla").replaceChildren(...Object.entries(FORMATOS).map(([k, f]) => h("div", { class: "yn-row" }, h("span", { text: { reel: "Reels", carrusel: "Carruseles", post: "Posts", historia: "Historias" }[k] }),
+    h("div", { class: "stepper" },
+      h("button", { type: "button", class: "btn btn-secondary btn-sm", "aria-label": `Menos ${f.name}`, text: "−", disabled: !C.mezcla[k], on: { click: () => setC({ mezcla: { ...C.mezcla, [k]: Math.max(0, (C.mezcla[k] || 0) - 1) } }, true) } }),
+      h("b", { text: String(C.mezcla[k] || 0) }),
+      h("button", { type: "button", class: "btn btn-secondary btn-sm", "aria-label": `Más ${f.name}`, text: "+", disabled: (C.mezcla[k] || 0) >= 3, on: { click: () => setC({ mezcla: { ...C.mezcla, [k]: Math.min(3, (C.mezcla[k] || 0) + 1) } }, true) } })))));
+  $("c-cta").replaceChildren(...Object.entries(CTAS).map(([k, c]) => optBtn(c.name, C.cta === k, () => setC({ cta: k }))));
+
+  const ps = piezasCampana(); saveC();
+  const ids = nombresCampana(ps);
+  $("c-tags").replaceChildren(h("span", { class: "tag", text: `${ps.length} piezas` }), ...C.giros.map((g) => h("span", { class: "tag g", text: GIROS[g].name })), h("span", { class: "tag", text: LOOK_TXT.acento[C.acento] }));
+  $("c-cal").replaceChildren(...(ps.length ? ps.map((p, j) => {
+    const diaSel = h("select", { "aria-label": "Día", on: { change: (e) => { C.ajustes[p.i] = { ...(C.ajustes[p.i] || {}), dia: Number(e.target.value) }; saveC(); renderCampana(); } } },
+      DIAS.map((d, n) => h("option", { value: n, text: fechaTxt(C.lunes, n), selected: n === p.dia })));
+    const hora = h("input", { type: "time", value: p.hora, "aria-label": "Hora", on: { change: (e) => { C.ajustes[p.i] = { ...(C.ajustes[p.i] || {}), hora: e.target.value }; saveC(); renderCampana(); } } });
+    const gan = h("select", { "aria-label": "Gancho", on: { change: (e) => { C.ajustes[p.i] = { ...(C.ajustes[p.i] || {}), gancho: Number(e.target.value) }; saveC(); renderCampana(); } } },
+      p.ganchos.map((g, n) => h("option", { value: n, text: g, selected: n === p.s.gancho })));
+    const f = FORMATOS[p.s.formato];
+    return h("div", { class: "cal-row" },
+      h("div", { class: "cal-when" }, diaSel, hora),
+      h("div", { class: "cal-body" },
+        h("div", { class: "tags" }, h("span", { class: "tag f", text: f.name + (p.s.formato === "reel" ? ` ${p.s.largo} s` : p.s.formato === "carrusel" ? ` ${p.s.laminas}` : "") }), h("span", { class: "tag g", text: GIROS[p.s.giro].name }), h("span", { class: "tag t", text: ARGUMENTOS[p.s.args[0]].name })),
+        h("b", { text: `${p.papel}: ${p.angulo}` }), gan,
+        h("span", { class: "subtle", text: conS(p.s, () => lookTexto(p.s.look)) + " · " + ids[j] })));
+  }) : [h("p", { class: "empty", text: "Elige al menos una pieza." })]));
+  $("c-prompt").textContent = promptCampana(ps, ids);
+  $("c-go").disabled = !ps.length || !C.narrativa.trim();
+  $("c-falta").textContent = C.narrativa.trim() ? "" : "Escribe la narrativa para guardar.";
+}
+function promptCampana(ps, ids) {
+  const id = campanaId(), L = [];
+  L.push(`# Campaña de Instagram · Aelika · ${C.nombre.trim() || "Campaña"} (semana del ${fechaTxt(C.lunes, 0)})`, ``);
+  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía Aelika Redes. Produce las piezas de la campaña \`campanas/${id}\` del estudio (${ARTIFACT_URL}).`);
+  L.push(`Cada pedido tiene su prompt completo en \`pedidos/<id>\` (campo \`prompt\`; léelo con \`ArtifactData\`). Produce los que estén en \`estado: "pedido"\` o \`"cambios"\` (en ese caso aplica la nota del campo \`cambios\`).`, ``);
+  L.push(`**Narrativa de la semana:** ${C.narrativa.trim()}`);
+  L.push(`**Negocios:** ${C.giros.map((g) => GIROS[g].name).join(" y ")} · **Argumentos:** ${C.args.map((a, i) => `${i + 1}. ${ARGUMENTOS[a].name}`).join(" · ")} · **CTA:** ${CTAS[C.cta].texto} · **Acento de la serie:** ${C.acento}`, ``);
+  L.push(`| Día | Hora | Pieza | Papel | Pedido |`, `|---|---|---|---|---|`);
+  ps.forEach((p, j) => L.push(`| ${fechaTxt(C.lunes, p.dia)} | ${p.hora} | ${FORMATOS[p.s.formato].name} | ${p.papel}: ${p.angulo} | \`${ids[j]}\` |`));
+  L.push(``, `## Reglas de la campaña`, ``);
+  L.push(`- Todas cuentan la misma narrativa, cada una desde su papel y su ángulo: que se reconozcan como serie (mismo acento) sin repetir gancho ni toma.`);
+  L.push(`- Reutiliza entre piezas lo que se pueda (fotos de Gemini, narraciones, música) para ahorrar, sin que se vean iguales.`);
+  L.push(`- **Revisión obligatoria:** al terminar cada pieza, súbela y pon el pedido en \`estado: "por-revisar"\`. Nunca la marques aprobada ni la publiques. Al terminar todas, pon \`campanas/${id}\` en \`estado: "por-revisar"\`.`);
+  L.push(`- Commit y push a \`main\` al final; agrega a *Aprendizajes* lo que salga de la campaña.`);
+  return L.join("\n");
+}
+async function guardarCampana() {
+  const ps = piezasCampana(), ids = nombresCampana(ps), id = campanaId(), prompt = promptCampana(ps, ids);
+  let copied = false; try { await navigator.clipboard.writeText(prompt); copied = true; } catch {}
+  if (!db) { $("c-status").textContent = (copied ? "Prompt copiado" : "No se pudo copiar") + ". Guardar solo funciona dentro de claude.ai."; return; }
+  $("c-go").disabled = true; $("c-status").textContent = "Guardando…";
+  try {
+    for (let j = 0; j < ps.length; j++) {
+      const p = ps[j], pid = ids[j];
+      const doc = conS(p.s, () => ({ nombre: pid, formato: S.formato, giro: S.giro, tema: S.args[0], argumentos: [...S.args], estilo: S.estilo, temporada: "",
+        gancho: ganchoFinal(), cta: CTAS[S.cta].texto, caption: caption(), prompt: buildPrompt(pid), estado: "pedido", archivos: [], creado: new Date().toISOString(),
+        look: { ...S.look }, campana: id, fecha: S.campana.fechaIso, hora: p.hora, papel: p.papel, orden: j + 1, respuestas: JSON.stringify({ ...S, campana: undefined }) }));
+      await db.collection("pedidos").doc(pid).set(doc);
+    }
+    await db.collection("campanas").doc(id).set({ nombre: C.nombre.trim() || "Campaña", narrativa: C.narrativa.trim(), giros: [...C.giros], argumentos: [...C.args], mezcla: { ...C.mezcla },
+      cta: CTAS[C.cta].texto, lunes: C.lunes, acento: C.acento, piezas: ids, estado: "pedida", prompt, creada: new Date().toISOString() });
+    semanaSel = id;
+    $("c-status").textContent = `Guardada: ${ps.length} pedidos. ${copied ? "Prompt copiado: pégalo en una sesión de aelika-videos (o espera la producción programada)." : "Copia el prompt de abajo."}`;
+  } catch (e) { $("c-status").textContent = "No se pudo guardar la campaña."; }
+  $("c-go").disabled = false;
+}
+$("c-nombre").addEventListener("input", (e) => { C.nombre = e.target.value; saveC(); renderCampana(); });
+$("c-narrativa").addEventListener("input", (e) => { C.narrativa = e.target.value; saveC(); renderCampana(); });
+$("c-lunes").addEventListener("change", (e) => { if (e.target.value) setC({ lunes: e.target.value }); });
+$("c-acento").addEventListener("click", () => setC({ acento: LOOK_EJES.acento.filter((a) => a !== C.acento)[Math.floor(Math.random() * 2)] }));
+$("c-otros").addEventListener("click", () => setC({ looks: {} }));
+$("c-go").addEventListener("click", guardarCampana);
+
+/* pestañas: campaña o pieza suelta */
+let modo = (() => { try { return localStorage.getItem("estudio-modo") || "camp"; } catch { return "camp"; } })();
+function renderModo() {
+  $("tab-camp").setAttribute("aria-selected", String(modo === "camp")); $("tab-suelta").setAttribute("aria-selected", String(modo !== "camp"));
+  $("camp").hidden = modo !== "camp"; $("suelta").hidden = modo === "camp";
+}
+$("tab-camp").addEventListener("click", () => { modo = "camp"; try { localStorage.setItem("estudio-modo", modo); } catch {} renderModo(); });
+$("tab-suelta").addEventListener("click", () => { modo = "suelta"; try { localStorage.setItem("estudio-modo", modo); } catch {} renderModo(); });
+
+/* ================= Semana: revisión y programación ================= */
+let campanas = [], semanaSel = "";
+const ESTADOS_CAMP = { pedida: "Pedida", "en-produccion": "En producción", "por-revisar": "Por revisar", aprobada: "Aprobada", programada: "Programada", publicada: "Publicada" };
+function renderSemana() {
+  if (!db) return;
+  const sel = $("s-camp");
+  if (!campanas.length) { $("semana").hidden = true; return; }
+  $("semana").hidden = false;
+  if (!campanas.some((c) => c.id === semanaSel)) semanaSel = campanas[0].id;
+  sel.replaceChildren(...campanas.map((c) => h("option", { value: c.id, text: `${c.data.nombre} · semana del ${fechaTxt(c.data.lunes, 0)}`, selected: c.id === semanaSel })));
+  const c = campanas.find((x) => x.id === semanaSel).data;
+  const ps = pedidos.filter((p) => p.data.campana === semanaSel).sort((a, b) => String(a.data.fecha + a.data.hora).localeCompare(String(b.data.fecha + b.data.hora)));
+  const cuenta = (e) => ps.filter((p) => p.data.estado === e).length;
+  $("s-resumen").textContent = `${c.narrativa} — ${ps.length} piezas: ${cuenta("por-revisar")} por revisar, ${cuenta("aprobada")} aprobadas, ${cuenta("programada")} programadas, ${cuenta("publicada")} publicadas.`;
+  $("s-estado").textContent = ESTADOS_CAMP[c.estado] || c.estado || "";
+  $("s-estado").className = "pill " + (c.estado === "pedida" ? "pedido" : c.estado || "pedido");
+  $("s-piezas").replaceChildren(...ps.map(({ id, data }) => tarjeta(id, data, true)));
+  // la campaña avanza sola cuando todas sus piezas avanzan
+  const todas = (es) => ps.length && ps.every((p) => es.includes(p.data.estado));
+  const nuevo = todas(["publicada"]) ? "publicada" : todas(["programada", "publicada"]) ? "programada" : todas(["aprobada", "programada", "publicada"]) ? "aprobada" : null;
+  if (nuevo && c.estado !== nuevo) db.collection("campanas").doc(semanaSel).update({ estado: nuevo }).catch(() => {});
+}
+$("s-camp").addEventListener("change", (e) => { semanaSel = e.target.value; renderSemana(); });
+$("s-copiar").addEventListener("click", async () => {
+  const c = campanas.find((x) => x.id === semanaSel); if (!c) return;
+  const pend = pedidos.filter((p) => p.data.campana === semanaSel && ["pedido", "cambios"].includes(p.data.estado)).length;
+  try { await navigator.clipboard.writeText(String(c.data.prompt || "")); $("s-status").textContent = pend ? `Copiado: ${pend} pieza(s) por producir o con cambios.` : "Copiado. Ninguna pieza pendiente de producir."; }
+  catch { $("s-status").textContent = "No se pudo copiar."; }
+});
+
+/* acciones de revisión: aprobar o pedir cambios (revisión obligatoria); luego programada y publicada */
+function revision(id, d) {
+  const upd = (patch) => db && db.collection("pedidos").doc(id).update(patch).catch(() => {});
+  const box = h("div", { class: "review" });
+  if (d.estado === "cambios" && d.cambios) box.append(h("span", { class: "subtle", text: "Cambios pedidos: " + String(d.cambios) }));
+  if (d.estado === "por-revisar" || d.estado === "lista") {
+    const nota = h("textarea", { rows: 2, placeholder: "¿Qué cambiamos?", "aria-label": "Cambios para esta pieza", hidden: true });
+    const enviar = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Enviar cambios", hidden: true, on: { click: () => { if (nota.value.trim()) upd({ estado: "cambios", cambios: nota.value.trim() }); } } });
+    box.append(h("div", { class: "row" },
+      h("button", { type: "button", class: "btn btn-primary btn-sm", text: "✓ Aprobar", on: { click: () => upd({ estado: "aprobada", aprobada: new Date().toISOString() }) } }),
+      h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Pedir cambios", on: { click: () => { nota.hidden = false; enviar.hidden = false; nota.focus(); } } })), nota, enviar);
+  }
+  if (d.estado === "aprobada") box.append(h("button", { type: "button", class: "btn btn-primary btn-sm", text: "Ya la programé en Meta", on: { click: () => upd({ estado: "programada" }) } }));
+  if (d.estado === "programada") box.append(h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Ya se publicó", on: { click: () => upd({ estado: "publicada" }) } }));
+  return box.childElementCount ? box : null;
+}
+
 /* ================= Arranque ================= */
 function render() { renderQuestions(); renderPhotos(); renderSummary(); }
-render();
+render(); renderModo(); renderCampana();
 (async () => {
   if (!window.claude?.use) return;
   const [a, d, dlc] = await Promise.all(["assets", "db", "downloads"].map((n) => window.claude.use(n).catch(() => null)));
@@ -775,12 +1101,16 @@ render();
     fotosDb = snap.docs.map((x) => ({ id: x.id, ...x.data() })).sort((p, q) => String(p.creada).localeCompare(String(q.creada)));
     renderPhotos(); renderSummary();
   }, () => {});
+  db.collection("campanas").onSnapshot((snap) => {
+    campanas = snap.docs.map((x) => ({ id: x.id, data: x.data() })).sort((p, q) => String(q.data.lunes).localeCompare(String(p.data.lunes)) || String(q.data.creada).localeCompare(String(p.data.creada)));
+    renderSemana();
+  }, () => {});
   db.collection("pedidos").onSnapshot((snap) => {
     if (!snap.metadata?.fromCache) { clearTimeout(timer); $("db-status").textContent = ""; }
     pedidos = snap.docs.map((x) => ({ id: x.id, data: x.data() })).sort((p, q) => String(q.data.creado).localeCompare(String(p.data.creado)));
     // primera carga: sortea el diseño ya sabiendo cuáles son las piezas recientes
     if (!lookConPedidos) { lookConPedidos = true; S.look = sortearLook(); save(); }
-    renderPieces(); renderSummary();
+    renderPieces(); renderSummary(); renderSemana();
   }, () => { clearTimeout(timer); $("db-status").textContent = "No se pudieron cargar las piezas."; });
 })();
 })();

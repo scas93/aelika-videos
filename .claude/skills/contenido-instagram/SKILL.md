@@ -18,7 +18,13 @@ description: Produce contenido de Instagram para la cuenta de Aelika — reels, 
   usa lo que trae, completa lo vacío con la ficha y di en una lista corta qué decidiste.
 - Pregunta solo si algo contradice la ficha (p. ej. una función que Aelika no tiene) o falta un asset imprescindible.
 - Si el prompt menciona `pedidos/<id>`, ese pedido está guardado en el estudio: puedes leerlo con `ArtifactData`
-  (`action: "get"`, `collection: "pedidos"`) y, al entregar, cambiar su `estado` a `enviado` o `publicado` si el usuario lo pide.
+  (`action: "get"`, `collection: "pedidos"`). **Revisión obligatoria:** al entregar, el estado es `por-revisar`; nunca
+  `aprobada`, `programada` ni `publicada` (eso lo marca el usuario en el estudio).
+- **Campañas** (prompt "Campaña de Instagram"): la campaña está en `campanas/<id>` y sus piezas son los `pedidos` con
+  `campana: <id>`; cada pedido trae su prompt completo en el campo `prompt`. Produce los que estén en `pedido` o `cambios`
+  (en `cambios`, aplica la nota del campo `cambios` sobre la pieza ya hecha). Mantén la narrativa y el acento de la serie,
+  reutiliza fotos, música y voces entre piezas cuando se pueda, y cuida que cada pieza tenga su propio ángulo. Al terminar
+  todas, `campanas/<id>` → `estado: "por-revisar"`.
 - Usa el **nombre que trae el prompt** (`AAAAMMDD-formato-negocio-argumento`); no inventes otro. Marca el pedido como
   `en-produccion` en el estudio (`ArtifactData` `update` de `pedidos/<nombre>`, campo `estado`).
 - Crea `src/videos/marketing/<pieza>/brief.md` y **pega ahí el prompt original completo**, más tus decisiones.
@@ -61,8 +67,8 @@ Antes de gastar créditos (ElevenLabs Music o muchas frases de voz), di cuánto 
 2. `npm run render -- <Id>` (reels: 9:16, 4:5 si `feed` y portada; piezas fijas: un PNG por lámina).
 3. Sube los archivos finales al estudio (https://claude.ai/artifact/UmUiggz1iawgkbN2utNkiy): `Artifact` publish con
    `url` del estudio, `asset: true` y `file_path` (o `file_paths`). Luego `ArtifactData` `update` de `pedidos/<nombre>`:
-   `estado: "lista"`, `archivos: [{id, nombre, tipo}]` (id = los 32 caracteres del `/_blob/<id>` que devuelve la subida)
-   y `caption`. El usuario los descarga desde la sección Piezas.
+   `estado: "por-revisar"`, `archivos: [{id, nombre, tipo}]` (id = los 32 caracteres del `/_blob/<id>` que devuelve la
+   subida), `caption` y, si había, `cambios: ""`. El usuario la revisa en Semana o Piezas (aprueba o pide cambios).
 4. Entrega también con `SendUserFile` el MP4/PNG y el caption.
 
 ## 5. Al terminar (no lo saltes)
