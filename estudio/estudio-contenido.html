@@ -211,6 +211,7 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
             <dt>Mensaje</dt><dd id="res-mensaje"></dd>
             <dt>Llamada</dt><dd id="res-cta"></dd>
             <dt id="res-voz-dt">Audio</dt><dd id="res-audio"></dd>
+            <dt>Diseño</dt><dd><span id="res-look"></span> <button type="button" class="btn btn-secondary btn-sm" id="btn-look" style="margin-left:6px" title="Sortear otro diseño">🎲 Otro</button></dd>
           </dl>
           <div><h3 style="font-size:13px;color:var(--ink-subtle);margin-bottom:6px" id="res-guion-t">Guion sugerido</h3><ul class="beats" id="res-guion"></ul></div>
         </div>
@@ -398,6 +399,12 @@ const VOCES = {
 const MUSICAS = { medida: "A la medida (ElevenLabs)", biblioteca: "Sunset Groove", tendencia: "Audio en tendencia (al publicar)", ninguna: "Sin música" };
 const TEMPORADAS = ["Buen Fin", "Navidad", "Día de Reyes", "San Valentín", "Día de las Madres", "Regreso a clases", "Fin de año"];
 const MUSIC_PROMPT = "Instrumental lo-fi house, 110 BPM, clean guitar, soft percussion, warm keys, upbeat but relaxed, warm and friendly mood, no vocals, steady groove from the first second, clean ending.";
+/* Diseño (src/marketing/look.ts): se sortea uno por pedido, lo más distinto posible a las piezas recientes */
+const LOOK_EJES = { acento: ["azul", "violeta", "rosa"], fondo: ["claro", "tinte", "tinta"], gancho: ["arriba", "centro", "tarjeta"], paso: ["circulo", "pildora", "numero"], subtitulos: ["oscuro", "claro"], cierre: ["degradado", "tinta", "color"] };
+const LOOK_BASE = { acento: "violeta", fondo: "claro", gancho: "arriba", paso: "circulo", subtitulos: "oscuro", cierre: "degradado" };
+const LOOK_TXT = { acento: { azul: "acento azul", violeta: "acento violeta", rosa: "acento rosa" }, fondo: { claro: "fondo claro", tinte: "fondo de color", tinta: "fondo oscuro" },
+  gancho: { arriba: "gancho arriba", centro: "gancho al centro", tarjeta: "gancho en tarjeta" }, paso: { circulo: "pasos en círculo", pildora: "pasos en píldora", numero: "pasos con número grande" },
+  subtitulos: { oscuro: "subtítulos oscuros", claro: "subtítulos claros" }, cierre: { degradado: "cierre con degradado", tinta: "cierre oscuro", color: "cierre de color" } };
 const ESTADOS = { pedido: "Pedido", "en-produccion": "En producción", lista: "Lista para publicar", publicada: "Publicada" };
 
 /* ================= Estado ================= */
@@ -414,7 +421,7 @@ const h = (tag, attrs = {}, ...kids) => {
   return el;
 };
 const DEFAULT = { formato: "reel", largo: 25, laminas: 5, args: ["sin-fila"], giro: "cafeterias", estilo: "gancho", gancho: 0, ganchoPropio: "",
-  cta: "whatsapp", app: true, negocio: false, voz: true, vozId: "", musica: "medida", gemini: true, usarFotos: false, temporada: "", promo: "", feed: false, fotos: [] };
+  look: null, cta: "whatsapp", app: true, negocio: false, voz: true, vozId: "", musica: "medida", gemini: true, usarFotos: false, temporada: "", promo: "", feed: false, fotos: [] };
 let S = load() || { ...DEFAULT };
 function load() { try { const v = JSON.parse(localStorage.getItem("estudio-v2") || "null"); return v ? migrar({ ...DEFAULT, ...v }) : null; } catch { return null; } }
 /* respuestas guardadas con el antiguo "tema" (una sola opción) pasan a ser el primer argumento */
@@ -427,7 +434,7 @@ function migrar(v) {
 }
 function save() { try { localStorage.setItem("estudio-v2", JSON.stringify(S)); } catch {} }
 let db = null, assets = null, dl = null;
-let fotosDb = [], pedidos = [];
+let fotosDb = [], pedidos = [], lookConPedidos = false;
 const localFiles = new Map();
 
 const fill = (s) => s.replaceAll("{n}", GIROS[S.giro].negocio).replaceAll("{c}", GIROS[S.giro].clientes);
@@ -439,6 +446,24 @@ const flujo = () => FLUJOS[flujoKey()];
 const ganchos = () => [...new Set([...arg0().ganchos, ...flujo().ganchos].map((g) => cap(fill(g))))].slice(0, 4);
 const ganchoFinal = () => (S.ganchoPropio.trim() || ganchos()[S.gancho] || ganchos()[0]);
 const vozFinal = () => S.vozId || (S.formato === "historia" ? "htFfPSZGJwjBv1CL0aMD" : ESTILOS[S.estilo].voz);
+
+function lookDe(d) { try { const l = typeof d.look === "string" ? JSON.parse(d.look) : d.look; return l && typeof l === "object" ? { ...LOOK_BASE, ...l } : { ...LOOK_BASE }; } catch { return { ...LOOK_BASE }; } }
+function sortearLook() {
+  const recientes = pedidos.slice(0, 4).map((p) => lookDe(p.data));
+  if (S.look) recientes.push(S.look);
+  const dist = (a, b) => Object.keys(LOOK_EJES).reduce((n, k) => n + (a[k] !== b[k] ? 1 : 0), 0);
+  let mejor = null, score = -1;
+  for (let i = 0; i < 60; i++) {
+    const c = Object.fromEntries(Object.entries(LOOK_EJES).map(([k, vs]) => [k, vs[Math.floor(Math.random() * vs.length)]]));
+    // lo más distinto a la pieza más parecida, y nunca el mismo acento ni el mismo fondo que la última
+    const ult = recientes[recientes.length - 1];
+    const sc = (recientes.length ? Math.min(...recientes.map((r) => dist(c, r))) : 6) - (ult && (c.acento === ult.acento || c.fondo === ult.fondo) ? 3 : 0);
+    if (sc > score) { mejor = c; score = sc; }
+  }
+  return mejor;
+}
+const lookTexto = (l) => Object.keys(LOOK_EJES).filter((k) => S.formato === "reel" || S.formato === "historia" || ["acento", "gancho"].includes(k)).map((k) => (k === "gancho" && l[k] === "centro" && !FORMATOS[S.formato].video ? LOOK_TXT.gancho.arriba : LOOK_TXT[k][l[k]])).join(" · ");
+const lookCodigo = (l) => "{" + Object.entries(l).map(([k, v]) => `${k}: '${v}'`).join(", ") + "}";
 
 /* Nombre automático: fecha-formato-negocio-argumento principal (+ -2, -3 si ya existe) */
 function hoy() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; }
@@ -613,6 +638,8 @@ function renderSummary() {
   $("res-gancho").textContent = ganchoFinal();
   $("res-mensaje").textContent = fill(t.mensaje);
   $("res-cta").textContent = CTAS[S.cta].texto;
+  if (!S.look) { S.look = sortearLook(); save(); }
+  $("res-look").textContent = lookTexto(S.look);
   $("res-voz-dt").hidden = $("res-audio").hidden = !f.video;
   $("res-audio").textContent = `${S.voz ? "Voz de " + VOCES[vozFinal()] : "Sin voz"} · ${MUSICAS[S.musica]}`;
   $("res-guion-t").textContent = f.video ? "Guion sugerido" : (S.formato === "post" ? "Contenido" : "Láminas");
@@ -633,6 +660,7 @@ function buildPrompt() {
   L.push(`**Mensaje principal:** ${fill(t.mensaje)}`, `**Gancho:** ${ganchoFinal()}`, `**CTA:** ${CTAS[S.cta].texto}`);
   if (S.temporada) L.push(`**Temporada:** ${S.temporada}. Adapta el gancho, los visuales y el caption a la fecha sin perder el mensaje.`);
   if (S.promo.trim()) L.push(`**Promoción a mencionar:** ${S.promo.trim()}`);
+  L.push(`**Diseño (look):** ${lookTexto(S.look)}. En la config: \`look: ${lookCodigo(S.look)}\` (\`src/marketing/look.ts\`; en posts cuentan el acento y el gancho, y en carruseles e historias aplica lo que se pueda).`);
   L.push(`**Mostrar la app en teléfono:** ${S.app ? "sí" : "no"} · **Mostrar lo que ve el negocio:** ${S.negocio ? "sí" : "no"}`);
   L.push(``, f.video ? `## Guion sugerido` : (S.formato === "post" ? `## Contenido sugerido` : `## Láminas sugeridas`), ``);
   const G = guion();
@@ -672,7 +700,9 @@ $("btn-go").addEventListener("click", async () => {
   if (!db) { $("copy-status").textContent = (copied ? "Copiado" : "Prompt seleccionado") + ". Guardar solo funciona dentro de claude.ai."; return; }
   try {
     await db.collection("pedidos").doc(id).set({ nombre: id, formato: S.formato, giro: S.giro, tema: S.args[0], argumentos: [...S.args], estilo: S.estilo, temporada: S.temporada || "",
-      gancho: ganchoFinal(), cta: CTAS[S.cta].texto, caption: caption(), prompt, estado: "pedido", archivos: [], creado: new Date().toISOString(), respuestas: JSON.stringify(S) });
+      gancho: ganchoFinal(), cta: CTAS[S.cta].texto, caption: caption(), prompt, estado: "pedido", archivos: [], creado: new Date().toISOString(), look: { ...S.look }, respuestas: JSON.stringify(S) });
+    // el siguiente pedido sortea otro diseño
+    S.look = null; save();
     $("copy-status").textContent = `Guardado como ${id}. ${copied ? "Prompt copiado: pégalo en una sesión de aelika-videos." : "Copia el prompt seleccionado."}`;
   } catch (e) { $("copy-status").textContent = "No se pudo guardar. " + (copied ? "El prompt sí se copió." : ""); }
 });
@@ -707,7 +737,7 @@ function renderPieces() {
     const etiqueta = (a) => { const n = String(a.nombre || ""); return isVideo(a) ? (/4x5/.test(n) ? "Video 4:5" : "Video 9:16") : /portada/.test(n) ? "Portada" : (/-(\d+)\.png$/i.exec(n) ? "Lámina " + /-(\d+)\.png$/i.exec(n)[1] : "Imagen"); };
     const btns = files.map((a) => h("button", { type: "button", class: "btn btn-secondary btn-sm", title: "Descargar " + String(a.nombre || "archivo"), text: "↓ " + etiqueta(a), on: { click: () => descargar(a) } }));
     const copyCap = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Copiar caption", on: { click: async (e) => { try { await navigator.clipboard.writeText(String(d.caption || "")); e.target.textContent = "Caption copiado"; } catch { e.target.textContent = "No se pudo copiar"; } } } });
-    const reuse = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Usar de base", on: { click: () => { try { S = migrar({ ...DEFAULT, ...JSON.parse(d.respuestas) }); save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} } } });
+    const reuse = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Usar de base", on: { click: () => { try { S = migrar({ ...DEFAULT, ...JSON.parse(d.respuestas), look: null }); save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} } } });
     return h("article", { class: "piece" }, media, h("div", { class: "body" },
       h("span", { class: "pill " + (ESTADOS[d.estado] ? d.estado : "pedido"), text: ESTADOS[d.estado] || "Pedido" }),
       h("b", { text: String(d.gancho || "") }),
@@ -721,6 +751,8 @@ async function descargar(a) {
   try { const r = await fetch("/_blob/" + a.id); const blob = await r.blob(); await dl.save({ filename: String(a.nombre || a.id), data: blob }); }
   catch (e) { $("db-status").textContent = "No se pudo descargar " + String(a.nombre || "el archivo") + "."; }
 }
+
+$("btn-look").addEventListener("click", () => set({ look: sortearLook() }));
 
 /* ================= Arranque ================= */
 function render() { renderQuestions(); renderPhotos(); renderSummary(); }
@@ -738,6 +770,8 @@ render();
   db.collection("pedidos").onSnapshot((snap) => {
     if (!snap.metadata?.fromCache) { clearTimeout(timer); $("db-status").textContent = ""; }
     pedidos = snap.docs.map((x) => ({ id: x.id, data: x.data() })).sort((p, q) => String(q.data.creado).localeCompare(String(p.data.creado)));
+    // primera carga: sortea el diseño ya sabiendo cuáles son las piezas recientes
+    if (!lookConPedidos) { lookConPedidos = true; S.look = sortearLook(); save(); }
     renderPieces(); renderSummary();
   }, () => { clearTimeout(timer); $("db-status").textContent = "No se pudieron cargar las piezas."; });
 })();

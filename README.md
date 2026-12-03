@@ -65,7 +65,10 @@ primer cuadro sobre una foto con velo y Ken Burns), `telefono` (paso numerado ar
 de las demos, con su dedo; dos bloques de teléfono seguidos no repiten la entrada) y `cierre` (logo de Aelika, frase y píldora de CTA
 sobre degradados suaves del trío). Cada corte acepta `zoom: {k, y}` (escala y punto a centrar, 0–1 del alto del teléfono): úsalo casi
 siempre, sin zoom la app no se lee en un celular. Un bloque `foto` con `asoma: <s>` hace que el teléfono se asome desde abajo con la escena
-del bloque siguiente ya andando. Los subtítulos con `voz: <s>` (duración de la frase, la da `check`) resaltan la palabra que se dice.
+del bloque siguiente ya andando. `look: {acento, fondo, gancho, paso, subtitulos, cierre}` (`src/marketing/look.ts`) cambia el diseño
+sin salirse de la marca (acento azul/violeta/rosa, fondo claro/de color/oscuro, gancho arriba/al centro/en tarjeta, paso en círculo/píldora/
+número grande, subtítulos oscuros/claros, cierre con degradado/oscuro/de color); el estudio sortea uno por pedido. `PostFoto` acepta
+`look` (acento y gancho en tarjeta). Los subtítulos con `voz: <s>` (duración de la frase, la da `check`) resaltan la palabra que se dice.
 La voz, los subtítulos y los efectos se anclan a un bloque: `{bloque: 2, at: 0.1}` (segundos). Con `feed: true` se registra también
 `<Id>-4x5`, el mismo reel acomodado al lienzo de feed. `npm run render -- <Id>` saca `<nombre>.mp4` (9:16), `<nombre>-4x5.mp4` y
 `<nombre>-portada.png` en `out/marketing/<nombre>/`, con el audio a -14 LUFS; `npm run check -- <Id> --sheet` revisa archivos, voz

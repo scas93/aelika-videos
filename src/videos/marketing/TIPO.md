@@ -210,5 +210,11 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   flujo y el argumento; ahora el giro pone el flujo y los argumentos ponen lo que se dice (como "Tú no contestas ni un
   mensaje"). Los pedidos guardan `argumentos: [...]` y `tema` = el primero (los pedidos viejos siguen filtrando).
 
+- **2026-12-03 · Diseños que rotan** (pedido del usuario: "que no sean todos iguales"): `src/marketing/look.ts` define el
+  `look` de una pieza (acento, fondo, gancho, paso, subtítulos y cierre, todo con tokens de la marca). El estudio sortea uno
+  por pedido, lo más distinto posible a las 4 piezas recientes y nunca con el mismo acento ni fondo que la última; se
+  guarda en el pedido (`look`) y va en el prompt. Sin `look`, la pieza usa el diseño base (violeta, claro, gancho arriba).
+  Probado con el reel de gimnasios en dos looks (rosa oscuro con tarjeta y píldora; azul de color con número grande).
+
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

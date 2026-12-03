@@ -85,6 +85,8 @@ export type ReelConfig = {
   /** música (vacío si se publica con audio en tendencia de Instagram) */
   musica?: {src: string; volume?: number};
   feed?: boolean;
+  /** variantes de diseño (src/marketing/look.ts); el estudio sortea una por pedido. Sin `look`, el diseño base. */
+  look?: Partial<import('../marketing/look').Look>;
 };
 
 export const bloqueDur = (b: ReelBloque) => (b.tipo === 'telefono' ? b.dur ?? b.cortes.reduce((s, c) => s + c.hasta - c.desde, 0) : b.dur);

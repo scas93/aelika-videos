@@ -1,6 +1,7 @@
 import React from 'react';
 import {LogoAelika} from '../marketing/marca';
 import {FotoSangre, IconoWhatsApp, Lienzo, P, PildoraCta, T, Velo} from '../marketing/lienzo';
+import {ACENTO, Look, conLook} from '../marketing/look';
 
 /**
  * Post de Instagram (1080×1350) con FOTO PROTAGONISTA a sangre:
@@ -26,22 +27,28 @@ export type PostFotoProps = {
   cta?: string;
   /** alto del velo de arriba en px (por defecto 820) */
   veloAlto?: number;
+  /** variantes de diseño (src/marketing/look.ts): aquí cuentan `acento` y `gancho` ('tarjeta' = titular en tarjeta blanca) */
+  look?: Partial<Look>;
 };
 
 const TRIO = [P.azul, P.violeta, P.rosa];
 
-export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, bajada, pasos, cta, logo = true, veloAlto = 820}) => {
+export const PostFoto: React.FC<PostFotoProps> = ({foto, pos, eyebrow, titular, bajada, pasos, cta, logo = true, veloAlto = 820, look}) => {
   const top = P.margen + P.recortePerfil;
+  const lk = conLook(look);
+  const ac = ACENTO[lk.acento];
+  const tarjeta = lk.gancho === 'tarjeta';
+  const resalte = tarjeta ? ac.texto : ac.claro;
   return (
     <Lienzo fondo={P.fondoTinta} color={P.sobreTinta}>
       <FotoSangre src={foto} pos={pos} />
-      <Velo desde="arriba" alto={veloAlto} fuerza={0.8} />
+      <Velo desde="arriba" alto={tarjeta ? 360 : veloAlto} fuerza={tarjeta ? 0.35 : 0.8} />
       {cta && <Velo desde="abajo" alto={360} fuerza={0.6} />}
 
-      <div style={{position: 'absolute', left: P.margen, right: P.margen, top}}>
-        {eyebrow && <div style={{...T.eyebrow, color: P.resaltadoOscuro}}>{eyebrow}</div>}
+      <div style={tarjeta ? {position: 'absolute', left: P.margen - 8, right: P.margen - 8, top: top - 8, background: P.fondoBlanco, color: P.tinta, borderRadius: P.radio + 8, padding: '40px 44px 44px', boxShadow: '0 24px 60px rgba(11,11,20,.25)'} : {position: 'absolute', left: P.margen, right: P.margen, top}}>
+        {eyebrow && <div style={{...T.eyebrow, color: resalte}}>{eyebrow}</div>}
         <div style={{...T.titular, marginTop: eyebrow ? 28 : 0}}>
-          {titular[0]} <span style={{color: P.resaltadoOscuro}}>{titular[1]}</span>
+          {titular[0]} <span style={{color: resalte}}>{titular[1]}</span>
           {titular[2] ? (/^[?!.,:;]/.test(titular[2]) ? titular[2] : ` ${titular[2]}`) : ''}
         </div>
         {bajada && <div style={{...T.cuerpo, fontWeight: 600, marginTop: 24, opacity: 0.92}}>{bajada}</div>}
