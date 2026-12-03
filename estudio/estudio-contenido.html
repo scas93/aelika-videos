@@ -285,7 +285,7 @@ const TEMAS = {
     titular: "Tus {c} agendan solos",
     ganchos: ["¿Sigues agendando citas por llamada?", "Tus {c} agendan mientras duermes.", "“¿Tienes lugar el sábado a las 11?”"],
     problema: ["Llamadas y mensajes para cada cita", "Agendar por teléfono te interrumpe todo el día."],
-    pasos: [["Eligen servicio", "Tu clienta elige el servicio.", "Storefront de citas"], ["Eligen día y hora", "Escoge el día y la hora libres.", "Storefront de citas"], ["Cita confirmada", "Y la cita queda confirmada, con recordatorio.", "Panel del negocio en teléfono"]],
+    pasos: [["Te escribe por WhatsApp", "Tu clienta te escribe por WhatsApp para agendar, ver sus citas o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (agendar, mis citas, preguntas frecuentes) y manda el enlace"], ["Eligen servicio", "Tu clienta elige el servicio.", "Storefront de citas"], ["Eligen día y hora", "Escoge el día y la hora libres.", "Storefront de citas"], ["Cita confirmada", "Y la cita queda confirmada, con recordatorio.", "Panel del negocio en teléfono"]],
     caption: "Con Aelika tus {c} eligen servicio, día y hora desde tu enlace, y la cita queda confirmada sin una sola llamada.", tag: "#citasenlinea" },
   "clases": {
     name: "Clases y cupos", desc: "Reservan su lugar y pagan", giros: ["gimnasios"],
@@ -293,7 +293,7 @@ const TEMAS = {
     titular: "Clase llena, sin mandar mensajes",
     ganchos: ["¿Llevas los cupos en una libreta?", "Clase llena, sin mandar un solo mensaje.", "Así se reserva una clase en 20 segundos."],
     problema: ["Cupos en la libreta", "Llevar los lugares a mano termina en clases dobles o vacías."],
-    pasos: [["Ven el horario", "Tus alumnos ven el horario de la semana.", "Storefront de clases"], ["Reservan y pagan", "Reservan su lugar y pagan ahí mismo.", "Pago con Apple Pay o tarjeta"], ["Tú ves la lista", "Y tú ves quién viene a cada clase.", "Panel del negocio en teléfono"]],
+    pasos: [["Te escriben por WhatsApp", "Tus alumnos te escriben por WhatsApp para agendar, ver sus reservas o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (agendar, mis reservas, preguntas frecuentes) y manda el enlace"], ["Eligen su clase", "Ven el horario y eligen su clase.", "Storefront de clases"], ["Reservan y pagan", "Apartan su lugar y pagan ahí mismo.", "Pago con Apple Pay o tarjeta"], ["Les llega su confirmación", "Y les llega su confirmación por WhatsApp. Tú no contestas ni un mensaje.", "Confirmación en el teléfono del cliente"]],
     caption: "Con Aelika tus {c} ven el horario, reservan su lugar y pagan desde el teléfono. Tú solo das la clase.", tag: "#reservas" },
   "cobros": {
     name: "Cobrar con tarjeta y Apple Pay", desc: "Desde un enlace, sin transferencias", giros: ["todos"],
@@ -370,7 +370,7 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null) el.append(kid);
   return el;
 };
-const DEFAULT = { formato: "reel", largo: 20, laminas: 5, tema: "sin-fila", giro: "cafeterias", estilo: "gancho", gancho: 0, ganchoPropio: "",
+const DEFAULT = { formato: "reel", largo: 25, laminas: 5, tema: "sin-fila", giro: "cafeterias", estilo: "gancho", gancho: 0, ganchoPropio: "",
   cta: "whatsapp", app: true, negocio: false, voz: true, vozId: "", musica: "medida", gemini: true, usarFotos: false, temporada: "", promo: "", feed: false, fotos: [] };
 let S = load() || { ...DEFAULT };
 function load() { try { const v = JSON.parse(localStorage.getItem("estudio-v2") || "null"); return v ? { ...DEFAULT, ...v } : null; } catch { return null; } }
@@ -417,9 +417,10 @@ function guion() {
     return out;
   }
   // reel
-  const L = S.largo, beats = [{ pantalla: g, narracion: g, visual: "Foto del negocio", fuente: fotoVisual, d: 3 }];
+  const L = S.largo === 20 ? 25 : S.largo, beats = [{ pantalla: g, narracion: g, visual: "Foto del negocio", fuente: fotoVisual, d: 3 }];
   if (S.estilo === "gancho" && L >= 20) beats.push({ pantalla: fill(t.problema[0]), narracion: fill(t.problema[1]), visual: "El problema en escena", fuente: fotoVisual, d: 4 });
-  const nPasos = S.estilo === "anuncio" ? 1 : (L >= 20 ? 3 : 2);
+  // reels paso a paso de 20 s o más: todos los pasos del tema (hasta 4); en 15 s, solo 2
+  const nPasos = S.estilo === "anuncio" ? 1 : (L >= 20 ? Math.min(4, pasos.length) : 2);
   // cierre de 4 s: la voz dice la frase de marca y el CTA, y queda medio segundo de aire (con 2.5 s se sentía abrupto)
   const resto = L - 4 - beats.reduce((a, b) => a + b.d, 0);
   if (S.estilo === "anuncio") beats.push({ pantalla: fill(t.titular), narracion: fill(t.mensaje), visual: pasos[0].visual, fuente: pasos[0].fuente, d: resto });
@@ -447,7 +448,7 @@ function renderQuestions() {
     h("button", { type: "button", class: "fmt", "aria-pressed": String(S.formato === k), on: { click: () => set({ formato: k }) } },
       h("div", { class: "shape", style: `width:${f.w}px;height:${f.h}px` }), h("b", { text: f.name }), h("span", { text: `${f.ratio} · ${f.size}` }))));
   const f = FORMATOS[S.formato];
-  if (S.formato === "reel") $("q-largo").replaceChildren(...[15, 20, 30].map((n) => optBtn(n === 15 ? "15 s (solo un mensaje)" : n === 20 ? "20–25 s (paso a paso)" : "30 s", S.largo === n, () => set({ largo: n }))));
+  if (S.formato === "reel") $("q-largo").replaceChildren(...[15, 25, 30].map((n) => optBtn(n === 15 ? "15 s (solo un mensaje)" : n === 25 ? "25 s (paso a paso)" : "30 s (con el problema)", S.largo === n || (n === 25 && S.largo === 20), () => set({ largo: n }))));
   else if (S.formato === "carrusel") $("q-largo").replaceChildren(...[4, 5, 6, 7].map((n) => optBtn(`${n} láminas`, S.laminas === n, () => set({ laminas: n }))));
   else $("q-largo").replaceChildren();
   $("q-largo").hidden = !$("q-largo").childElementCount;
@@ -555,7 +556,7 @@ function buildPrompt() {
   L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía de diseño Aelika Redes (\`guia-redes/project/\`, ${GUIA_URL}). El guion es un punto de partida: mejóralo siguiendo la guía, sin cambiar el tema, el gancho elegido ni la llamada a la acción, y dime qué decidiste.`, ``);
   L.push(`**Pieza:** \`${id}\` (pedido guardado en el estudio: \`pedidos/${id}\`)`);
   L.push(`**Categorías:** formato \`${S.formato}\` · negocio \`${S.giro}\` · tema \`${S.tema}\`${S.temporada ? ` · temporada ${S.temporada}` : ""}`);
-  L.push(`**Formato:** ${f.name.toLowerCase()} ${f.ratio} ${f.size}${S.formato === "reel" ? `, ${S.largo} s${S.feed ? " + versión 4:5 para el feed" : ""}` : ""}${S.formato === "carrusel" ? `, ${S.laminas} láminas` : ""}`);
+  L.push(`**Formato:** ${f.name.toLowerCase()} ${f.ratio} ${f.size}${S.formato === "reel" ? `, ${S.largo === 20 ? 25 : S.largo} s${S.feed ? " + versión 4:5 para el feed" : ""}` : ""}${S.formato === "carrusel" ? `, ${S.laminas} láminas` : ""}`);
   L.push(`**Para:** ${g.name} · **Cómo lo contamos:** ${ESTILOS[S.estilo].name}`);
   L.push(`**Tema:** ${t.name}`, `**Mensaje principal:** ${fill(t.mensaje)}`, `**Gancho:** ${ganchoFinal()}`, `**CTA:** ${CTAS[S.cta].texto}`);
   if (S.temporada) L.push(`**Temporada:** ${S.temporada}. Adapta el gancho, los visuales y el caption a la fecha sin perder el mensaje.`);

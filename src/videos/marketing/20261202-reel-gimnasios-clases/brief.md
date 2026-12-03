@@ -12,6 +12,12 @@ Primer reel de marketing de Aelika (25 s, 9:16 + 4:5 nativo para el feed). Compo
   mostrador digital de tu negocio. Pide una demo." Gancho + cierre = 30 % del video (antes 42 %). La reserva en pantalla dura
   ~17.5 s: cumple el "en 20 segundos" del gancho. Subtítulos en bloques de ≤ 6 palabras. Música nueva de 26 s (mismo prompt),
   efecto de notificación al llegar la confirmación. Subido al estudio: `9344ff99…` 9:16, `705c6eaa…` 4:5.
+- **Versión 4** (2026-12-03, feedback: "le falta la parte de WhatsApp donde saluda al chatbot"): nuevo **paso 1 "Te escriben
+  por WhatsApp"** con la escena `whatsappChat`: el alumno escribe "Hola", el asistente de Fuerza Gym contesta con el menú
+  (Agendar una clase · Ver mis reservas · Preguntas frecuentes), toca "Agendar una clase" y llega la tarjeta con el enlace
+  "Reservar mi clase". Luego los 4 pasos de antes (horario, apartar, pagar, confirmación). 29.8 s (tope de 30), 5 pasos,
+  narración nueva (7 frases) y música de 31 s. El flujo completo en pantalla dura ~22.5 s: un poco más que el "20 segundos" del
+  gancho (solo la reserva en la app son ~17 s). Subido al estudio: `6eec6b7d…` 9:16, `8937cda8…` 4:5; portada `8cdd98c8…` igual.
 - **Versión 2** (2026-12-02, tras la revisión con el usuario): subida al estudio (`b2ebc0d6…` 9:16, `2e17ccfe…` 4:5, con el logo actual en el cierre,
   `8cdd98c8…` portada) y pedido en `estado: "lista"`.
 - **Cambios de la v2** (feedback aprobado por el usuario):

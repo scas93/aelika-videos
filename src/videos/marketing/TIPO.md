@@ -121,8 +121,9 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   Con `feed: true` se registra también `<Id>-4x5`, el mismo contenido acomodado al lienzo de feed.
   `npm run render -- <Id>` saca MP4 9:16, MP4 4:5 y portada en `out/marketing/<nombre>/`; `check --sheet` revisa voz,
   archivos y largo, y arma hojas con las zonas seguras en rojo.
-  - Base: `20261202-reel-gimnasios-clases` (25 s: gancho 3 s con el teléfono asomándose · 4 pasos de 3.4–5 s con zoom ·
-    argumento en el último paso · cierre de 4.5 s con la frase de marca dicha · base musical suave).
+  - Base: `20261202-reel-gimnasios-clases` (30 s: gancho 3 s con el teléfono asomándose · paso de WhatsApp con el menú del
+    asistente · 4 pasos de 3.4–5 s con zoom · argumento en el último paso · cierre de 4.5 s con la frase de marca dicha ·
+    base musical suave).
 
 ## Aprendizajes
 
@@ -190,6 +191,16 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   - Pantallas útiles de `classesStorefront` además del horario y el pago: `identify` 508–643 (nombre, WhatsApp y código) y
     `done` 900–1050 ("¡Lugar apartado!" con la notificación de WhatsApp arriba).
   - El estudio ya arma el guion así (cierre de 4 s con la frase de marca; 15 s marcado como "solo un mensaje").
+
+- **2026-12-03 · reel gimnasios-clases v4 (WhatsApp):**
+  - **El flujo de Aelika empieza en WhatsApp:** el cliente saluda, el asistente contesta con un menú (agendar / ver mis
+    reservas o citas / preguntas frecuentes) y de ahí sale el enlace. Si el reel enseña cómo se reserva o se pide, ese paso va
+    primero; sin él el usuario siente que falta lo principal.
+  - En reels se usa `whatsappChat` (`src/scenes/whatsapp.tsx`) como escena de un bloque `telefono`: turnos con `menu` +
+    `tapMenu`, luego `card` con `tap`; corte desde el frame ~36 (con `asoma`, para que no se vea la pantalla vacía) y zoom
+    {1.45, 0.66} sobre la burbuja del menú. Narración ≤ 6 s para ese paso.
+  - Con WhatsApp + 4 pasos el reel llega a 30 s: es el tope. Si hace falta aire, se juntan "Apartan" y "Pagan" en un paso.
+  - El estudio ya pone el paso de WhatsApp primero en los temas `clases` y `citas`, y el largo por omisión es 25 s.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)
