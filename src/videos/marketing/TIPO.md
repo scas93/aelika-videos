@@ -219,5 +219,11 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   - **Foto B2B:** pedir "una tabla con hojas en la mano" da el problema (papeles, conciliar a mano) sin texto legible; pedir
     "sin etiquetas legibles en las cajas" funcionó.
 
+- **2026-12-03 · 20261203-post-b2b-conciliacion-2 (variante con gancho en pregunta):**
+  - **Gancho en pregunta = el problema:** va de titular sin eyebrow; la bajada da la solución ("Con Aelika, …") y, como no hay
+    eyebrow, caben los **tres** argumentos como palomitas sin que el texto baje a la persona de la foto.
+  - **Una variante pide otra foto:** sacada del gancho ("cierras el día" → tarde, escritorio con pilas de notas y
+    calculadora). Pilas de papeles = el problema de un vistazo, sin texto legible.
+
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)
