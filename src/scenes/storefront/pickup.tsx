@@ -84,6 +84,10 @@ export type PickupData = {
       pickSlot: number;
       /** texto corto de la recogida, p. ej. "Mié 25 de nov · 10:00 a. m." */
       pickupLabel: string;
+      /** etiqueta del primer día (por defecto "MAÑANA"; "HOY" para recoger el mismo día) */
+      firstLabel?: string;
+      /** horarios no disponibles (p. ej. los que ya pasaron hoy): se ven tachados */
+      slotsOff?: number[];
     };
   };
   subtitles?: Partial<Record<'menu' | 'cart' | 'data' | 'schedule' | 'pickup' | 'summary' | 'sent' | 'checkout' | 'pay' | 'applePay' | 'done', string>>;
@@ -721,7 +725,7 @@ const StepPickup: React.FC<{f: number; d: PickupData}> = ({f, d}) => {
         const on = dayOn && i === st.pickDay;
         return (
           <div key={w + n} style={{position: 'absolute', top: 204, left: 16 + i * 70, width: 62, height: 74, borderRadius: 16, background: on ? colors.dark : closed ? 'transparent' : '#fff', color: on ? '#fff' : closed ? '#b9b9be' : colors.dark, border: `1px solid ${on ? colors.dark : closed ? '#e2e2e6' : colors.line}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box'}}>
-            <div style={{fontSize: 11, fontWeight: 600, opacity: 0.75}}>{i === 0 ? 'MAÑANA' : w}</div>
+            <div style={{fontSize: 11, fontWeight: 600, opacity: 0.75}}>{i === 0 ? st.firstLabel ?? 'MAÑANA' : w}</div>
             <div style={{fontSize: 22, fontWeight: 700, marginTop: 1, textDecoration: closed ? 'line-through' : 'none'}}>{n}</div>
             {closed && <div style={{fontSize: 9.5, fontWeight: 600}}>Cerrado</div>}
           </div>
@@ -730,9 +734,10 @@ const StepPickup: React.FC<{f: number; d: PickupData}> = ({f, d}) => {
       <div style={{position: 'absolute', top: 298, left: 18, fontSize: 14, fontWeight: 700, opacity: dayOn ? 1 : 0.4}}>Horarios disponibles</div>
       {st.slots.map((t, i) => {
         const on = slotOn && i === st.pickSlot;
+        const off = st.slotsOff?.includes(i);
         const xy = stepSlotXY(i);
         return (
-          <div key={t} style={{position: 'absolute', top: xy.y - 23, left: xy.x - SLOT_W / 2, width: SLOT_W, height: 46, borderRadius: 12, background: on ? colors.dark : '#fff', color: on ? '#fff' : colors.dark, border: `1px solid ${on ? colors.dark : colors.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14.5, fontWeight: 600, boxSizing: 'border-box', opacity: dayOn ? 0.25 + 0.75 * slotsIn : 0.25}}>
+          <div key={t} style={{position: 'absolute', top: xy.y - 23, left: xy.x - SLOT_W / 2, width: SLOT_W, height: 46, borderRadius: 12, background: on ? colors.dark : off ? 'transparent' : '#fff', color: on ? '#fff' : off ? '#b9b9be' : colors.dark, border: `1px solid ${on ? colors.dark : off ? '#e2e2e6' : colors.line}`, textDecoration: off ? 'line-through' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14.5, fontWeight: 600, boxSizing: 'border-box', opacity: dayOn ? 0.25 + 0.75 * slotsIn : 0.25}}>
             {t}
           </div>
         );
@@ -853,7 +858,7 @@ const NowDone: React.FC<{f: number; d: PickupData}> = ({f, d}) => {
         <div style={{marginTop: 18, padding: '0 34px', textAlign: 'center', fontSize: 15, lineHeight: 1.5, color: '#555', opacity: prog(f, s + 18, s + 28)}}>
           {d.now!.readyAt ? (
             <>
-              Pasa por él {d.now!.custom ? 'el' : 'a las'} <b style={{color: colors.dark}}>{d.now!.readyAt}</b> en {d.now!.address}: te estará esperando, sin hacer fila.
+              Pasa por él {d.now!.custom || d.now!.steps ? (/^hoy/i.test(d.now!.readyAt) ? '' : 'el') : 'a las'} <b style={{color: colors.dark}}>{d.now!.readyAt}</b> en {d.now!.address}: te estará esperando, sin hacer fila.
             </>
           ) : (
             <>
