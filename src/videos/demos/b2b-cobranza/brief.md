@@ -2,7 +2,7 @@
 
 - **Tipo:** demo comercial · **variante:** genérica (cobranza B2B conectada al ERP) · **Id:** `B2bCobranza` · **fecha:** 2026-12-03
 - **Base:** estructura de beneficios de `super-generico` + escenas nuevas de `src/scenes/cobranza.tsx`.
-- **Duración:** ~82 s. Voz **Eric**, música *Sunset Groove*. **Estado:** versión ligera enviada, en revisión.
+- **Duración:** ~82 s. Voz **Eric**, música *Sunset Groove*. **Estado: APROBADO (2026-12-03) — es EL video genérico de cobranza B2B**; versión final entregada.
 
 ## Decisiones del usuario
 - Genérico; giro de ejemplo: **distribuidora mayorista**.
@@ -34,4 +34,4 @@
 - Se cobra el **pedido** P-1042; el pago regresa al ERP y **el ERP timbra la factura**.
 
 ## Pendiente
-- Comentarios del usuario sobre la versión ligera; render `--completo` cuando lo apruebe.
+- Nada.
