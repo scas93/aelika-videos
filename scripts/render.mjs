@@ -73,12 +73,12 @@ if (reel) {
 const out = path.join('out', `${id}.mp4`);
 renderNorm(id, out);
 
-/** 1. Renderiza con Remotion y 2. normaliza el audio a -14 LUFS (dos pasadas de loudnorm; el video se copia). */
+/** 1. Renderiza con Remotion y 2. normaliza el audio a -14 LUFS (dos pasadas de loudnorm; el video se recodifica a yuv420p para que se vea en cualquier reproductor). */
 function renderNorm(comp, out) {
   const raw = out.replace(/\.mp4$/, '.raw.mp4');
   execFileSync('npx', ['remotion', 'render', 'src/index.ts', comp, norm ? raw : out, '--codec=h264', '--crf=18'], {stdio: 'inherit'});
 
-  // 2. audio a -14 LUFS (dos pasadas de loudnorm; el video se copia sin recodificar)
+  // 2. audio a -14 LUFS (dos pasadas de loudnorm; el video pasa a yuv420p estándar: Remotion lo deja en yuvj420p y algunos reproductores no lo abren)
   const hasAudio = norm && execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', raw]).toString().trim() !== '';
   if (norm && !hasAudio) {
     fs.renameSync(raw, out);
@@ -89,7 +89,7 @@ function renderNorm(comp, out) {
     const probe = spawnSync('ffmpeg', ['-hide_banner', '-i', raw, '-af', `loudnorm=${target}:print_format=json`, '-vn', '-f', 'null', '-'], {encoding: 'utf8'});
     const m = JSON.parse(probe.stderr.slice(probe.stderr.lastIndexOf('{')));
     const af = `loudnorm=${target}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
-    ff('-i', raw, '-c:v', 'copy', '-af', af, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out);
+    ff('-i', raw, '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-color_range', 'tv', '-af', af, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out);
     fs.rmSync(raw);
     console.log(`audio: ${Number(m.input_i).toFixed(1)} LUFS → -14 LUFS`);
   }
