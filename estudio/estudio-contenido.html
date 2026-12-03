@@ -263,7 +263,7 @@ const GIROS = {
   tiendas:     { name: "Tiendas", flujo: "pedir", negocio: "tienda", clientes: "clientes", tags: ["#tiendalocal", "#compralocal"], foto: "Dueña de una tienda de barrio empacando un pedido en bolsa de papel sobre el mostrador" },
   gimnasios:   { name: "Gimnasios y estudios", flujo: "clases", negocio: "estudio", clientes: "alumnos", tags: ["#gimnasio", "#fitnessmexico"], foto: "Instructora ajustando la postura de una alumna en un estudio pequeño con piso de madera" },
   salones:     { name: "Salones de belleza", flujo: "citas", negocio: "salón", clientes: "clientas", tags: ["#salondebelleza", "#estilista"], foto: "Estilista cortando el cabello de una clienta frente al espejo, sin reflejos de texto" },
-  b2b:         { name: "Mayoreo / B2B", flujo: "pedir", negocio: "negocio", clientes: "clientes", tags: ["#mayoreo", "#distribuidores"], foto: "Encargado revisando cajas apiladas en una bodega pequeña" },
+  b2b:         { name: "Mayoreo / B2B", flujo: "mayoreo", negocio: "negocio", clientes: "clientes", tags: ["#mayoreo", "#distribuidores"], foto: "Encargado revisando cajas apiladas en una bodega pequeña" },
 };
 /* Flujo: lo que hace el cliente en la app. Lo decide el giro (GIROS[].flujo), salvo un argumento con su propio flujo. {n} = negocio, {c} = clientes */
 const FLUJOS = {
@@ -282,6 +282,11 @@ const FLUJOS = {
     ganchos: ["Así agenda una cita tu clienta, sin llamarte."],
     pasos: [["Te escriben por WhatsApp", "Tus {c} te escriben por WhatsApp para agendar, ver sus citas o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (agendar, mis citas, preguntas frecuentes) y manda el enlace"], ["Eligen servicio", "Eligen el servicio.", "Storefront de citas"], ["Eligen día y hora", "Escogen el día y la hora libres.", "Storefront de citas"], ["Cita confirmada", "Y la cita queda confirmada, con recordatorio.", "Confirmación en el teléfono del cliente"]],
     caption: "Con Aelika tus {c} eligen servicio, día y hora desde tu enlace, y la cita queda confirmada." },
+  mayoreo: {
+    name: "Pedir del catálogo con su cuenta",
+    ganchos: ["Así te pide un cliente de mayoreo, sin llamarte."],
+    pasos: [["Te escriben por WhatsApp", "Tus {c} te escriben por WhatsApp para pedir, ver sus pedidos o su estado de cuenta.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (hacer un pedido, mis pedidos, estado de cuenta) y manda el enlace"], ["Entran con un código", "Entran con su número y un código que les llega por WhatsApp, sin contraseñas.", "Inicio de sesión: escribe su número de WhatsApp y el código de 4 dígitos que le llega por WhatsApp"], ["Piden de tu catálogo", "Piden de tu catálogo, con sus precios.", "Storefront de pedidos con el catálogo del negocio y precios del cliente"], ["Pagan o usan su crédito", "Pagan con tarjeta o lo cargan a su crédito.", "Pago con tarjeta o a crédito (muestra el crédito disponible)"]],
+    caption: "Con Aelika tus {c} entran con su WhatsApp, piden de tu catálogo con sus precios y pagan o lo cargan a su crédito." },
   encargos: {
     name: "Encargar para otro día",
     ganchos: ["Así llegan los encargos de la semana."],
@@ -348,13 +353,13 @@ const ARGUMENTOS = {
     mensaje: "Aelika se conecta con tu ERP: pedidos y pagos entran solos a tu sistema, sin capturarlos dos veces.", titular: "Directo a tu ERP",
     ganchos: ["¿Capturas cada pedido dos veces?", "Del WhatsApp a tu ERP, sin capturar nada.", "Tu ERP ya recibe los pedidos solo."],
     problema: ["Capturar todo dos veces", "Pasar cada pedido a mano a tu sistema es lento y se presta a errores."],
-    frase: "Y todo entra directo a tu ERP, sin capturar nada.", tag: "#erp" },
+    frase: "Y el pedido entra directo a tu ERP.", tag: "#erp" },
   "cobranza": {
     name: "Reglas de cobranza a tu medida", desc: "Crédito, recordatorios y pronto pago", giros: ["b2b", "tiendas"], en: "Pago",
     mensaje: "Tú pones las reglas de cobranza: crédito por cliente, recordatorios de pago y descuento por pronto pago.", titular: "La cobranza, con tus reglas",
     ganchos: ["¿Sigues persiguiendo pagos por WhatsApp?", "La cobranza, con tus reglas.", "Crédito, recordatorios y pronto pago, en automático."],
     problema: ["Perseguir pagos vencidos", "Recordarle a cada cliente que te debe se come tu semana."],
-    frase: "Con tus reglas de cobranza: crédito, recordatorios de pago y descuento por pronto pago.", tag: "#cobranza" },
+    frase: "Con tus reglas: crédito, recordatorios y descuento por pronto pago.", tag: "#cobranza" },
   "sin-app": {
     name: "Sin descargar nada", desc: "Tu enlace o tu QR y listo", giros: ["todos"],
     mensaje: "Tus {c} compran desde tu enlace o tu QR, sin descargar nada.", titular: "0 apps que descargar",
@@ -502,9 +507,12 @@ function guion() {
   if (S.estilo === "gancho" && L >= 20) beats.push({ pantalla: fill(t.problema[0]), narracion: fill(t.problema[1]), visual: "El problema en escena", fuente: fotoVisual, d: 4 });
   // reels paso a paso de 20 s o más: todos los pasos del tema (hasta 4); en 15 s, solo 2
   const nPasos = S.estilo === "anuncio" ? 1 : (L >= 20 ? Math.min(4, pasos.length) : 2);
-  // los argumentos se dicen en los pasos: en el que pide su `en` (p. ej. el pago) o, si no, del último hacia atrás
-  const libres = pasos.slice(0, nPasos);
-  [...argsSel().filter((a) => a.en), ...argsSel().filter((a) => !a.en)].forEach((a) => {
+  // los argumentos se dicen en los pasos, uno por paso. El principal va primero: en su `en` (p. ej. el pago) o en el
+  // último paso; luego los demás en su `en` o del último hacia atrás. No van en los pasos con narración larga
+  // (WhatsApp, login). Si no queda paso, el argumento va solo en el caption.
+  const libres = pasos.slice(0, nPasos).filter((p) => !/^Chat de WhatsApp|^Inicio de sesión/.test(p.visual));
+  const [a0, ...otros] = argsSel();
+  [a0, ...otros.filter((a) => a.en), ...otros.filter((a) => !a.en)].forEach((a) => {
     let j = a.en ? libres.findIndex((p) => p.visual.includes(a.en)) : -1;
     if (j < 0) j = libres.length - 1;
     if (j >= 0) { libres[j].narracion += " " + fill(a.frase); libres.splice(j, 1); }

@@ -23,7 +23,7 @@ que manda en lo que la guía no cambie. Cuando un aprendizaje de aquí se confir
 - **Categorías:** formato (`reel`, `carrusel`, `post`, `historia`), negocio (`todos`, `cafeterias`, `panaderias`,
   `restaurantes`, `tiendas`, `gimnasios`, `salones`, `b2b`), argumentos de venta (1 a 3, en orden: `sin-fila`, `whatsapp`,
   `citas`, `clases`, `adelantado`, `cobros`, `conciliacion`, `erp`, `cobranza`, `sin-app`, `encargos`, `domicilio`, `panel`) y temporada opcional. El giro decide el
-  **flujo** que se ve en la app (`pedir`, `clases`, `citas`; `encargos`, `domicilio` y `panel` los trae su argumento); el primer
+  **flujo** que se ve en la app (`pedir`, `clases`, `citas`, `mayoreo`; `encargos`, `domicilio` y `panel` los trae su argumento); el primer
   argumento da el gancho, el problema y el titular, y cada argumento tiene una `frase` que se dice en un paso del video y va en el
   caption. Viven en el estudio (`estudio/estudio-contenido.html`, constantes `GIROS`, `FLUJOS` y `ARGUMENTOS`): uno nuevo se
   agrega ahí. El nombre usa el primer argumento.
@@ -229,6 +229,12 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     eyebrow, caben los **tres** argumentos como palomitas sin que el texto baje a la persona de la foto.
   - **Una variante pide otra foto:** sacada del gancho ("cierras el día" → tarde, escritorio con pilas de notas y
     calculadora). Pilas de papeles = el problema de un vistazo, sin texto legible.
+
+- **2026-12-03 · Flujo de mayoreo** (pedido del usuario): B2B ya no usa el flujo de cafetería. Pasos: WhatsApp con menú
+  (hacer un pedido, mis pedidos, estado de cuenta) → **entran con su número y un código que les llega por WhatsApp** (sin
+  contraseñas; la escena `identify` de las demos sirve de base) → piden de tu **catálogo con sus precios** → pagan con tarjeta
+  o **lo cargan a su crédito**. Se dice "catálogo", nunca "menú". Los argumentos se reparten uno por paso, el principal primero
+  y nunca en los pasos de WhatsApp o login (ya son largos); si no cabe, va solo en el caption.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)
