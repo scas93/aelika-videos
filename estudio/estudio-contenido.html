@@ -61,6 +61,8 @@ a { color: var(--accent-text); font-weight: 600; }
 .card-opt span { font-size: 13px; color: var(--ink-muted); }
 .card-opt[aria-pressed="true"] { border-color: var(--violet); background: var(--violet-tint); box-shadow: inset 0 0 0 1px var(--violet); }
 .card-opt[aria-pressed="true"] span { color: var(--violet-text); }
+.card-opt[aria-disabled="true"] { opacity: .55; cursor: default; }
+.card-opt .ord { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 12px; font-weight: 700; margin-right: 6px; vertical-align: 1px; }
 
 .formats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 @media (max-width: 560px) { .formats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -161,13 +163,14 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
         <div class="opts" id="q-largo"></div>
       </div>
       <div class="q">
-        <div class="q-head"><span class="num">2</span><h3>¿De qué trata?</h3></div>
-        <p class="hint">Elige lo que Aelika le resuelve al negocio. De aquí salen el mensaje, el gancho y el guion.</p>
-        <div class="cards" id="q-tema"></div>
+        <div class="q-head"><span class="num">2</span><h3>¿Para qué tipo de negocio?</h3></div>
+        <p class="hint">El giro decide qué hace el cliente en la app: pedir, reservar una clase o agendar una cita.</p>
+        <div class="opts" id="q-giro"></div>
       </div>
       <div class="q">
-        <div class="q-head"><span class="num">3</span><h3>¿Para qué tipo de negocio?</h3></div>
-        <div class="opts" id="q-giro"></div>
+        <div class="q-head"><span class="num">3</span><h3>Argumentos de venta</h3></div>
+        <p class="hint">Elige de 1 a 3, en orden de importancia. El primero da el gancho; todos se dicen en el video y van en el caption.</p>
+        <div class="cards" id="q-args"></div>
       </div>
       <div class="q">
         <div class="q-head"><span class="num">4</span><h3>¿Cómo lo contamos?</h3></div>
@@ -175,7 +178,7 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
       </div>
       <div class="q">
         <div class="q-head"><span class="num">5</span><h3>¿Con cuál gancho abrimos?</h3></div>
-        <p class="hint">Sugerencias según el tema y el negocio. Es lo primero que se lee.</p>
+        <p class="hint">Sugerencias según el primer argumento y el negocio. Es lo primero que se lee.</p>
         <div class="cards" id="q-gancho"></div>
         <input type="text" id="gancho-propio" placeholder="O escribe el tuyo" aria-label="Gancho propio">
       </div>
@@ -229,7 +232,7 @@ details > summary { cursor: pointer; font-weight: 700; font-size: 13px; color: v
       <div class="filters">
         <select id="f-formato" aria-label="Filtrar por formato"></select>
         <select id="f-giro" aria-label="Filtrar por negocio"></select>
-        <select id="f-tema" aria-label="Filtrar por tema"></select>
+        <select id="f-tema" aria-label="Filtrar por argumento"></select>
         <select id="f-estado" aria-label="Filtrar por estado"></select>
       </div>
     </div>
@@ -252,89 +255,111 @@ const FORMATOS = {
   historia: { name: "Historia", ratio: "9:16", size: "1080×1920", w: 18, h: 32, video: true,  abbr: "historia" },
 };
 const GIROS = {
-  todos:       { name: "Todos los negocios", negocio: "negocio", clientes: "clientes", tags: ["#emprendedoresmx", "#negociolocal"], foto: "Dueño de un negocio pequeño atendiendo a un cliente en el mostrador" },
-  cafeterias:  { name: "Cafeterías", negocio: "cafetería", clientes: "clientes", tags: ["#cafeteria", "#cafemexicano"], foto: "Barista entregando un café en vaso de papel sobre la barra, cliente con el teléfono en la mano de espaldas" },
-  panaderias:  { name: "Panaderías", negocio: "panadería", clientes: "clientes", tags: ["#panaderia", "#panmexicano"], foto: "Panadera acomodando conchas y cuernitos en charolas de una vitrina de madera" },
-  restaurantes:{ name: "Restaurantes", negocio: "restaurante", clientes: "comensales", tags: ["#restaurante", "#comidamexicana"], foto: "Cocinero entregando un plato por la ventanilla de una cocina pequeña" },
-  tiendas:     { name: "Tiendas", negocio: "tienda", clientes: "clientes", tags: ["#tiendalocal", "#compralocal"], foto: "Dueña de una tienda de barrio empacando un pedido en bolsa de papel sobre el mostrador" },
-  gimnasios:   { name: "Gimnasios y estudios", negocio: "estudio", clientes: "alumnos", tags: ["#gimnasio", "#fitnessmexico"], foto: "Instructora ajustando la postura de una alumna en un estudio pequeño con piso de madera" },
-  salones:     { name: "Salones de belleza", negocio: "salón", clientes: "clientas", tags: ["#salondebelleza", "#estilista"], foto: "Estilista cortando el cabello de una clienta frente al espejo, sin reflejos de texto" },
-  b2b:         { name: "Mayoreo / B2B", negocio: "negocio", clientes: "clientes", tags: ["#mayoreo", "#distribuidores"], foto: "Encargado revisando cajas apiladas en una bodega pequeña" },
+  todos:       { name: "Todos los negocios", flujo: "pedir", negocio: "negocio", clientes: "clientes", tags: ["#emprendedoresmx", "#negociolocal"], foto: "Dueño de un negocio pequeño atendiendo a un cliente en el mostrador" },
+  cafeterias:  { name: "Cafeterías", flujo: "pedir", negocio: "cafetería", clientes: "clientes", tags: ["#cafeteria", "#cafemexicano"], foto: "Barista entregando un café en vaso de papel sobre la barra, cliente con el teléfono en la mano de espaldas" },
+  panaderias:  { name: "Panaderías", flujo: "pedir", negocio: "panadería", clientes: "clientes", tags: ["#panaderia", "#panmexicano"], foto: "Panadera acomodando conchas y cuernitos en charolas de una vitrina de madera" },
+  restaurantes:{ name: "Restaurantes", flujo: "pedir", negocio: "restaurante", clientes: "comensales", tags: ["#restaurante", "#comidamexicana"], foto: "Cocinero entregando un plato por la ventanilla de una cocina pequeña" },
+  tiendas:     { name: "Tiendas", flujo: "pedir", negocio: "tienda", clientes: "clientes", tags: ["#tiendalocal", "#compralocal"], foto: "Dueña de una tienda de barrio empacando un pedido en bolsa de papel sobre el mostrador" },
+  gimnasios:   { name: "Gimnasios y estudios", flujo: "clases", negocio: "estudio", clientes: "alumnos", tags: ["#gimnasio", "#fitnessmexico"], foto: "Instructora ajustando la postura de una alumna en un estudio pequeño con piso de madera" },
+  salones:     { name: "Salones de belleza", flujo: "citas", negocio: "salón", clientes: "clientas", tags: ["#salondebelleza", "#estilista"], foto: "Estilista cortando el cabello de una clienta frente al espejo, sin reflejos de texto" },
+  b2b:         { name: "Mayoreo / B2B", flujo: "pedir", negocio: "negocio", clientes: "clientes", tags: ["#mayoreo", "#distribuidores"], foto: "Encargado revisando cajas apiladas en una bodega pequeña" },
 };
-/* Cada tema: lo que Aelika resuelve. {n} = negocio, {c} = clientes */
-const TEMAS = {
+/* Flujo: lo que hace el cliente en la app. Lo decide el giro (GIROS[].flujo), salvo un argumento con su propio flujo. {n} = negocio, {c} = clientes */
+const FLUJOS = {
+  pedir: {
+    name: "Pedir y pagar desde WhatsApp",
+    ganchos: ["Así se pide en tu {n} desde WhatsApp."],
+    pasos: [["Te escriben por WhatsApp", "Tus {c} te escriben por WhatsApp para pedir, ver su pedido o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (hacer un pedido, mis pedidos, preguntas frecuentes) y manda el enlace"], ["Eligen del menú", "Eligen lo que quieren de tu menú.", "Storefront de pedidos"], ["Pagan en dos toques", "Pagan con Apple Pay o tarjeta.", "Pago con Apple Pay o tarjeta"], ["Te llega el pedido", "Y a ti te llega el pedido, ya pagado.", "Pedidos en el iPad del local"]],
+    caption: "Con Aelika tus {c} piden desde WhatsApp, eligen de tu menú y pagan en dos toques." },
+  clases: {
+    name: "Reservar una clase",
+    ganchos: ["Así se reserva una clase en 20 segundos."],
+    pasos: [["Te escriben por WhatsApp", "Tus {c} te escriben por WhatsApp para agendar, ver sus reservas o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (agendar, mis reservas, preguntas frecuentes) y manda el enlace"], ["Eligen su clase", "Ven el horario y eligen su clase.", "Storefront de clases"], ["Reservan y pagan", "Apartan su lugar y pagan ahí mismo.", "Pago con Apple Pay o tarjeta"], ["Les llega su confirmación", "Y les llega su confirmación por WhatsApp.", "Confirmación en el teléfono del cliente"]],
+    caption: "Con Aelika tus {c} ven el horario, reservan su lugar y pagan desde el teléfono." },
+  citas: {
+    name: "Agendar una cita",
+    ganchos: ["Así agenda una cita tu clienta, sin llamarte."],
+    pasos: [["Te escriben por WhatsApp", "Tus {c} te escriben por WhatsApp para agendar, ver sus citas o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (agendar, mis citas, preguntas frecuentes) y manda el enlace"], ["Eligen servicio", "Eligen el servicio.", "Storefront de citas"], ["Eligen día y hora", "Escogen el día y la hora libres.", "Storefront de citas"], ["Cita confirmada", "Y la cita queda confirmada, con recordatorio.", "Confirmación en el teléfono del cliente"]],
+    caption: "Con Aelika tus {c} eligen servicio, día y hora desde tu enlace, y la cita queda confirmada." },
+  encargos: {
+    name: "Encargar para otro día",
+    ganchos: ["Así llegan los encargos de la semana."],
+    pasos: [["Eligen qué y cuándo", "Tu cliente elige qué quiere y para cuándo.", "Storefront de pedidos"], ["Tú confirmas", "Tú confirmas o propones otra hora.", "Panel del negocio en teléfono"], ["Listo el día acordado", "Y el día acordado, pasa por él.", "Comanda impresa"]],
+    caption: "Con Aelika tus clientes encargan para el día y la hora que quieren, y tú confirmas." },
+  domicilio: {
+    name: "Pedir a domicilio",
+    ganchos: ["Así pide a domicilio tu cliente."],
+    pasos: [["Eligen del menú", "Tu cliente elige del menú en tu enlace.", "Storefront de pedidos"], ["Ponen su dirección y pagan", "Pone su dirección y paga.", "Pago con Apple Pay o tarjeta"], ["Te llega para enviar", "Y te llega listo para preparar y enviar.", "Panel del negocio en teléfono"]],
+    caption: "Con Aelika tus clientes piden a domicilio desde tu enlace: eligen, ponen su dirección y pagan." },
+  panel: {
+    name: "El día del negocio en el panel",
+    ganchos: ["Así se ve tu día en Aelika."],
+    pasos: [["Llegan los pedidos", "Los pedidos te llegan a un solo lugar.", "Pedidos en el iPad del local"], ["Ves su estado", "Ves qué está pagado y qué falta.", "Panel del negocio en teléfono"], ["Sale la comanda", "Y la comanda sale lista para preparar.", "Comanda impresa"]],
+    caption: "Con Aelika tus pedidos, citas y cobros llegan a un solo panel, en tu teléfono o en el iPad del mostrador." },
+};
+/* Argumentos de venta: por qué le conviene Aelika al negocio. El primero manda (gancho, problema, titular);
+   todos se dicen en el video (en el paso que indica `en`, si no del último hacia atrás) y van en el caption. Las claves de los antiguos "temas" se conservan. */
+const ARGUMENTOS = {
   "sin-fila": {
-    name: "Pedir y pagar antes de llegar", desc: "Sin fila: el pedido ya está listo", giros: ["cafeterias", "panaderias", "restaurantes"],
-    mensaje: "Tus {c} piden y pagan antes de llegar: solo pasan por su pedido.",
-    titular: "Tus {c} ya pagaron antes de llegar",
+    name: "Sin fila", desc: "Piden y pagan antes de llegar", giros: ["cafeterias", "panaderias", "restaurantes"],
+    mensaje: "Tus {c} piden y pagan antes de llegar: solo pasan por su pedido.", titular: "Tus {c} ya pagaron antes de llegar",
     ganchos: ["¿Tu fila de la mañana espanta {c}?", "Así se ve una {n} sin fila.", "Tus {c} ya pagaron antes de entrar."],
     problema: ["Fila larga, {c} que se van", "La fila de la mañana te cuesta {c} que no esperan."],
-    pasos: [["Piden por WhatsApp", "Tus {c} piden desde WhatsApp antes de llegar.", "Chat de WhatsApp con el bot"], ["Pagan en dos toques", "Pagan con tarjeta o Apple Pay.", "Pago con Apple Pay o tarjeta"], ["Pasan y se lo llevan", "Y solo pasan por su pedido, sin fila.", "Pedidos en el iPad del local"]],
-    caption: "Con Aelika tus {c} piden y pagan desde WhatsApp antes de llegar, y solo pasan por su pedido.", tag: "#sinfila" },
+    frase: "Solo pasan por su pedido, sin hacer fila.", tag: "#sinfila" },
   "whatsapp": {
-    name: "WhatsApp que toma pedidos", desc: "Sin contestar uno por uno", giros: ["todos"],
-    mensaje: "Tu WhatsApp toma pedidos solo, aunque estés atendiendo.",
-    titular: "Tu WhatsApp toma pedidos solo",
-    ganchos: ["¿Contestas WhatsApp mientras cobras?", "Antes: 12 mensajes por pedido. Ahora: uno.", "Tu WhatsApp ya puede tomar pedidos solo."],
+    name: "Tu WhatsApp contesta solo", desc: "Sin responder uno por uno", giros: ["todos"],
+    mensaje: "Tu WhatsApp atiende solo, aunque estés ocupado.", titular: "Tu WhatsApp atiende solo",
+    ganchos: ["¿Contestas WhatsApp mientras cobras?", "Antes: 12 mensajes por pedido. Ahora: uno.", "Tu WhatsApp ya puede atender solo."],
     problema: ["12 mensajes por pedido", "Contestar uno por uno se come tu día."],
-    pasos: [["Te escriben", "Tu cliente te escribe como siempre.", "Chat de WhatsApp con el bot"], ["Elige del menú", "Elige del menú en tu enlace, sin esperar respuesta.", "Storefront de pedidos"], ["Te llega completo", "Y a ti te llega el pedido completo.", "Panel del negocio en teléfono"]],
-    caption: "Con Aelika tu WhatsApp responde, muestra tu menú y te entrega el pedido completo, aunque estés atendiendo.", tag: "#whatsappbusiness" },
+    frase: "Tú no contestas ni un mensaje.", tag: "#whatsappbusiness" },
   "citas": {
-    name: "Citas sin llamadas", desc: "Agendan solos a cualquier hora", giros: ["salones"],
-    mensaje: "Tus {c} agendan solos su cita, a cualquier hora.",
-    titular: "Tus {c} agendan solos",
-    ganchos: ["¿Sigues agendando citas por llamada?", "Tus {c} agendan mientras duermes.", "“¿Tienes lugar el sábado a las 11?”"],
+    name: "Agendan solos, a cualquier hora", desc: "Sin llamadas ni mensajes", giros: ["salones", "gimnasios"],
+    mensaje: "Tus {c} agendan solos, a cualquier hora.", titular: "Tus {c} agendan solos",
+    ganchos: ["¿Sigues agendando por llamada?", "Tus {c} agendan mientras duermes.", "“¿Tienes lugar el sábado a las 11?”"],
     problema: ["Llamadas y mensajes para cada cita", "Agendar por teléfono te interrumpe todo el día."],
-    pasos: [["Te escribe por WhatsApp", "Tu clienta te escribe por WhatsApp para agendar, ver sus citas o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (agendar, mis citas, preguntas frecuentes) y manda el enlace"], ["Eligen servicio", "Tu clienta elige el servicio.", "Storefront de citas"], ["Eligen día y hora", "Escoge el día y la hora libres.", "Storefront de citas"], ["Cita confirmada", "Y la cita queda confirmada, con recordatorio.", "Panel del negocio en teléfono"]],
-    caption: "Con Aelika tus {c} eligen servicio, día y hora desde tu enlace, y la cita queda confirmada sin una sola llamada.", tag: "#citasenlinea" },
+    frase: "Y agendan a cualquier hora, aunque tú estés atendiendo.", tag: "#citasenlinea" },
   "clases": {
-    name: "Clases y cupos", desc: "Reservan su lugar y pagan", giros: ["gimnasios"],
-    mensaje: "Tus {c} reservan su lugar en la clase y pagan desde el teléfono.",
-    titular: "Clase llena, sin mandar mensajes",
-    ganchos: ["¿Llevas los cupos en una libreta?", "Clase llena, sin mandar un solo mensaje.", "Así se reserva una clase en 20 segundos."],
+    name: "Cupos sin libreta", desc: "Los lugares se llenan solos", giros: ["gimnasios"],
+    mensaje: "Los lugares de cada clase se llenan solos, sin libreta.", titular: "Clase llena, sin mandar mensajes",
+    ganchos: ["¿Llevas los cupos en una libreta?", "Clase llena, sin mandar un solo mensaje."],
     problema: ["Cupos en la libreta", "Llevar los lugares a mano termina en clases dobles o vacías."],
-    pasos: [["Te escriben por WhatsApp", "Tus alumnos te escriben por WhatsApp para agendar, ver sus reservas o resolver dudas.", "Chat de WhatsApp: saluda, el asistente contesta con el menú (agendar, mis reservas, preguntas frecuentes) y manda el enlace"], ["Eligen su clase", "Ven el horario y eligen su clase.", "Storefront de clases"], ["Reservan y pagan", "Apartan su lugar y pagan ahí mismo.", "Pago con Apple Pay o tarjeta"], ["Les llega su confirmación", "Y les llega su confirmación por WhatsApp. Tú no contestas ni un mensaje.", "Confirmación en el teléfono del cliente"]],
-    caption: "Con Aelika tus {c} ven el horario, reservan su lugar y pagan desde el teléfono. Tú solo das la clase.", tag: "#reservas" },
+    frase: "Los cupos se llenan solos, sin libreta.", tag: "#reservas" },
+  "adelantado": {
+    name: "Pagan por adelantado", desc: "Nadie te deja plantado", giros: ["gimnasios", "salones", "panaderias", "restaurantes"],
+    mensaje: "Tus {c} pagan al reservar o al pedir: nadie te deja plantado.", titular: "Ya está pagado",
+    ganchos: ["¿Te han dejado plantado con un lugar apartado?", "Si ya pagó, sí llega.", "Cobra antes, no después."],
+    problema: ["Lugares apartados que nadie usa", "Un lugar apartado sin pagar es una venta que se pierde."],
+    frase: "Y como ya pagaron, nadie te deja plantado.", en: "Pago", tag: "#pagosdigitales" },
   "cobros": {
-    name: "Cobrar con tarjeta y Apple Pay", desc: "Desde un enlace, sin transferencias", giros: ["todos"],
-    mensaje: "Cobra con tarjeta o Apple Pay desde un enlace, sin pedir capturas.",
-    titular: "Tu cliente paga en dos toques",
+    name: "Cobras con tarjeta y Apple Pay", desc: "Sin transferencias ni capturas", giros: ["todos"],
+    mensaje: "Cobra con tarjeta o Apple Pay desde un enlace, sin pedir capturas.", titular: "Tu cliente paga en dos toques",
     ganchos: ["¿Todavía pides transferencia y captura?", "Tu cliente paga en dos toques.", "Cobrar ya no es perseguir a nadie."],
     problema: ["Transferencias y capturas", "Revisar capturas y perseguir pagos te quita tiempo."],
-    pasos: [["Recibe su enlace", "Tu cliente recibe su enlace de pago.", "Chat de WhatsApp con el bot"], ["Paga en dos toques", "Paga con tarjeta o Apple Pay.", "Pago con Apple Pay o tarjeta"], ["Pagado, sin revisar", "Y el pedido te llega marcado como pagado.", "Panel del negocio en teléfono"]],
-    caption: "Con Aelika tus clientes pagan con tarjeta o Apple Pay desde un enlace, y tú ves el pedido ya pagado.", tag: "#pagosdigitales" },
-  "encargos": {
-    name: "Encargos para otro día", desc: "Eligen día y hora; tú confirmas", giros: ["panaderias", "tiendas"],
-    mensaje: "Tus {c} encargan para el día y la hora que quieren, y tú confirmas.",
-    titular: "Los encargos de la semana, en orden",
-    ganchos: ["“¿Me apartas un pastel para el sábado?”", "Encargos sin libreta ni recados perdidos.", "Así llegan los encargos de la semana."],
-    problema: ["Recados en la libreta", "Un encargo perdido es un cliente que no vuelve."],
-    pasos: [["Eligen qué y cuándo", "Tu cliente elige qué quiere y para cuándo.", "Storefront de pedidos"], ["Tú confirmas", "Tú confirmas o propones otra hora.", "Panel del negocio en teléfono"], ["Listo el día acordado", "Y el día acordado, pasa por él.", "Comanda impresa"]],
-    caption: "Con Aelika tus clientes encargan para el día y la hora que quieren, tú confirmas, y nada se queda en un recado.", tag: "#encargos" },
-  "domicilio": {
-    name: "Pedidos a domicilio", desc: "Desde tu propio enlace", giros: ["restaurantes", "tiendas"],
-    mensaje: "Tus {c} piden a domicilio desde tu propio enlace, con tu marca.",
-    titular: "Tu propio pedido a domicilio",
-    ganchos: ["¿Tomas pedidos a domicilio por mensaje?", "Tu propio pedido a domicilio, con tu marca.", "Así pide a domicilio tu cliente."],
-    problema: ["Direcciones por mensaje", "Tomar dirección, pedido y pago por chat se presta a errores."],
-    pasos: [["Eligen del menú", "Tu cliente elige del menú en tu enlace.", "Storefront de pedidos"], ["Ponen su dirección y pagan", "Pone su dirección y paga.", "Pago con Apple Pay o tarjeta"], ["Te llega para enviar", "Y te llega listo para preparar y enviar.", "Panel del negocio en teléfono"]],
-    caption: "Con Aelika tus clientes piden a domicilio desde tu enlace: eligen, ponen su dirección y pagan. A ti te llega listo.", tag: "#adomicilio" },
-  "panel": {
-    name: "Todo en un solo lugar", desc: "Pedidos, citas y cobros en tu panel", giros: ["todos"],
-    mensaje: "Todos tus pedidos, citas y cobros en un solo lugar.",
-    titular: "Tu mostrador, en una pantalla",
-    ganchos: ["¿Pedidos en WhatsApp, libreta y caja?", "Tu mostrador, en una pantalla.", "Así se ve tu día en Aelika."],
-    problema: ["Pedidos regados por todos lados", "Entre chats, libreta y caja, algo se pierde."],
-    pasos: [["Llegan los pedidos", "Los pedidos te llegan a un solo lugar.", "Pedidos en el iPad del local"], ["Ves su estado", "Ves qué está pagado y qué falta.", "Panel del negocio en teléfono"], ["Sale la comanda", "Y la comanda sale lista para preparar.", "Comanda impresa"]],
-    caption: "Con Aelika tus pedidos, citas y cobros llegan a un solo panel, en tu teléfono o en el iPad del mostrador.", tag: "#tunegocio" },
+    frase: "Sin transferencias ni capturas que revisar.", en: "Pago", tag: "#pagosdigitales" },
   "sin-app": {
     name: "Sin descargar nada", desc: "Tu enlace o tu QR y listo", giros: ["todos"],
-    mensaje: "Tus {c} compran desde tu enlace o tu QR, sin descargar nada.",
-    titular: "0 apps que descargar",
+    mensaje: "Tus {c} compran desde tu enlace o tu QR, sin descargar nada.", titular: "0 apps que descargar",
     ganchos: ["¿Les pides a tus {c} bajar otra app?", "0 apps que descargar.", "Un QR en tu mostrador y listo."],
     problema: ["Otra app más", "Nadie quiere descargar una app para comprar una vez."],
-    pasos: [["Escanean tu QR", "Tu cliente escanea tu QR o abre tu enlace.", "Entrada desde Instagram/Maps/QR"], ["Piden ahí mismo", "Pide ahí mismo, desde su navegador.", "Storefront de pedidos"], ["Pagan y listo", "Paga y listo. Sin descargar nada.", "Pago con Apple Pay o tarjeta"]],
-    caption: "Con Aelika tus clientes compran desde tu enlace o tu código QR, sin descargar ninguna app.", tag: "#codigoqr" },
+    frase: "Todo desde su teléfono, sin descargar nada.", en: "Storefront", tag: "#codigoqr" },
+  "encargos": {
+    name: "Encargos en orden", desc: "Eligen día y hora; tú confirmas", giros: ["panaderias", "tiendas"], flujo: "encargos",
+    mensaje: "Tus {c} encargan para el día y la hora que quieren, y tú confirmas.", titular: "Los encargos de la semana, en orden",
+    ganchos: ["“¿Me apartas un pastel para el sábado?”", "Encargos sin libreta ni recados perdidos."],
+    problema: ["Recados en la libreta", "Un encargo perdido es un cliente que no vuelve."],
+    frase: "Y ningún encargo se queda en un recado.", tag: "#encargos" },
+  "domicilio": {
+    name: "Tu propio pedido a domicilio", desc: "Desde tu enlace, con tu marca", giros: ["restaurantes", "tiendas"], flujo: "domicilio",
+    mensaje: "Tus {c} piden a domicilio desde tu propio enlace, con tu marca.", titular: "Tu propio pedido a domicilio",
+    ganchos: ["¿Tomas pedidos a domicilio por mensaje?", "Tu propio pedido a domicilio, con tu marca."],
+    problema: ["Direcciones por mensaje", "Tomar dirección, pedido y pago por chat se presta a errores."],
+    frase: "Con tu marca, desde tu propio enlace.", tag: "#adomicilio" },
+  "panel": {
+    name: "Todo en un solo lugar", desc: "Pedidos, citas y cobros en tu panel", giros: ["todos"], flujo: "panel",
+    mensaje: "Todos tus pedidos, citas y cobros en un solo lugar.", titular: "Tu mostrador, en una pantalla",
+    ganchos: ["¿Pedidos en WhatsApp, libreta y caja?", "Tu mostrador, en una pantalla."],
+    problema: ["Pedidos regados por todos lados", "Entre chats, libreta y caja, algo se pierde."],
+    frase: "Y todo te llega a un solo lugar.", tag: "#tunegocio" },
 };
 const ESTILOS = {
   gancho:      { name: "Problema → solución", desc: "Abre con el dolor del dueño", voz: "qRUgOhnxGASxirG4fKjv" },
@@ -370,10 +395,18 @@ const h = (tag, attrs = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null) el.append(kid);
   return el;
 };
-const DEFAULT = { formato: "reel", largo: 25, laminas: 5, tema: "sin-fila", giro: "cafeterias", estilo: "gancho", gancho: 0, ganchoPropio: "",
+const DEFAULT = { formato: "reel", largo: 25, laminas: 5, args: ["sin-fila"], giro: "cafeterias", estilo: "gancho", gancho: 0, ganchoPropio: "",
   cta: "whatsapp", app: true, negocio: false, voz: true, vozId: "", musica: "medida", gemini: true, usarFotos: false, temporada: "", promo: "", feed: false, fotos: [] };
 let S = load() || { ...DEFAULT };
-function load() { try { const v = JSON.parse(localStorage.getItem("estudio-v2") || "null"); return v ? { ...DEFAULT, ...v } : null; } catch { return null; } }
+function load() { try { const v = JSON.parse(localStorage.getItem("estudio-v2") || "null"); return v ? migrar({ ...DEFAULT, ...v }) : null; } catch { return null; } }
+/* respuestas guardadas con el antiguo "tema" (una sola opción) pasan a ser el primer argumento */
+function migrar(v) {
+  if ((!Array.isArray(v.args) || !v.args.length || v.tema) && v.tema && ARGUMENTOS[v.tema]) v.args = [v.tema];
+  delete v.tema;
+  v.args = (Array.isArray(v.args) ? v.args : []).filter((k) => ARGUMENTOS[k]).slice(0, 3);
+  if (!v.args.length) v.args = [...DEFAULT.args];
+  return v;
+}
 function save() { try { localStorage.setItem("estudio-v2", JSON.stringify(S)); } catch {} }
 let db = null, assets = null, dl = null;
 let fotosDb = [], pedidos = [];
@@ -381,25 +414,29 @@ const localFiles = new Map();
 
 const fill = (s) => s.replaceAll("{n}", GIROS[S.giro].negocio).replaceAll("{c}", GIROS[S.giro].clientes);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const ganchos = () => TEMAS[S.tema].ganchos.map((g) => cap(fill(g)));
+const arg0 = () => ARGUMENTOS[S.args[0]];
+const argsSel = () => S.args.map((k) => ARGUMENTOS[k]);
+const flujoKey = () => (argsSel().find((a) => a.flujo) || {}).flujo || GIROS[S.giro].flujo;
+const flujo = () => FLUJOS[flujoKey()];
+const ganchos = () => [...new Set([...arg0().ganchos, ...flujo().ganchos].map((g) => cap(fill(g))))].slice(0, 4);
 const ganchoFinal = () => (S.ganchoPropio.trim() || ganchos()[S.gancho] || ganchos()[0]);
 const vozFinal = () => S.vozId || (S.formato === "historia" ? "htFfPSZGJwjBv1CL0aMD" : ESTILOS[S.estilo].voz);
 
-/* Nombre automático: fecha-formato-negocio-tema (+ -2, -3 si ya existe) */
+/* Nombre automático: fecha-formato-negocio-argumento principal (+ -2, -3 si ya existe) */
 function hoy() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`; }
-function nombreBase() { return [hoy(), FORMATOS[S.formato].abbr, S.giro, S.tema].join("-"); }
+function nombreBase() { return [hoy(), FORMATOS[S.formato].abbr, S.giro, S.args[0]].join("-"); }
 function nombre() {
   const base = nombreBase(); const ids = new Set(pedidos.map((p) => p.id));
   if (!ids.has(base)) return base;
   let i = 2; while (ids.has(`${base}-${i}`)) i++; return `${base}-${i}`;
 }
 
-/* Guion sugerido a partir del tema, estilo y formato */
+/* Guion sugerido: el flujo sale del giro, el gancho y el problema del primer argumento, y los argumentos se dicen en los pasos */
 function guion() {
-  const t = TEMAS[S.tema], cta = CTAS[S.cta];
+  const t = arg0(), fl = flujo(), cta = CTAS[S.cta];
   const g = ganchoFinal();
   const fotoVisual = S.usarFotos && S.fotos.length ? "Foto subida" : (S.gemini ? "Gemini" : "Solo texto");
-  const pasos = t.pasos.map(([p, n, e]) => ({ pantalla: fill(p), narracion: fill(n), visual: e, fuente: S.app ? "Escena de la app" : fotoVisual }));
+  const pasos = fl.pasos.map(([p, n, e]) => ({ pantalla: fill(p), narracion: fill(n), visual: e, fuente: S.app ? "Escena de la app" : fotoVisual }));
   if (!S.negocio) pasos.forEach((p) => { if (/Panel|iPad|Comanda/.test(p.visual)) p.visual = "Confirmación en el teléfono del cliente"; });
   const cierre = { pantalla: cta.texto, narracion: cta.texto + ".", visual: "Cierre de Aelika: logo, frase de marca y CTA", fuente: "Escena de la app" };
   if (S.formato === "post") return [{ pantalla: fill(t.titular), narracion: fill(t.mensaje), visual: S.app ? "Mockup de teléfono con la app" : "Foto protagonista", fuente: S.app ? "Escena de la app" : fotoVisual }];
@@ -407,7 +444,8 @@ function guion() {
     const mid = [];
     if (S.estilo === "gancho") mid.push({ pantalla: fill(t.problema[0]), narracion: fill(t.problema[1]), visual: "El problema en una foto", fuente: fotoVisual });
     pasos.forEach((p, i) => mid.push({ ...p, pantalla: `Paso ${i + 1}: ${p.pantalla}` }));
-    while (mid.length > S.laminas - 2) mid.pop();
+    while (mid.length > S.laminas - 2 - (S.args.length > 1 ? 1 : 0)) mid.pop();
+    if (S.args.length > 1) mid.push({ pantalla: argsSel().map((a) => a.name).join(" · "), narracion: argsSel().map((a) => fill(a.frase)).join(" "), visual: "Lámina de argumentos: 2–3 líneas con un círculo de marca cada una", fuente: "Solo texto" });
     return [{ pantalla: g, narracion: "Desliza →", visual: "Gancho grande", fuente: fotoVisual }, ...mid, { ...cierre, visual: "Lámina de CTA sobre tinta con sello" }];
   }
   if (S.formato === "historia") {
@@ -421,6 +459,13 @@ function guion() {
   if (S.estilo === "gancho" && L >= 20) beats.push({ pantalla: fill(t.problema[0]), narracion: fill(t.problema[1]), visual: "El problema en escena", fuente: fotoVisual, d: 4 });
   // reels paso a paso de 20 s o más: todos los pasos del tema (hasta 4); en 15 s, solo 2
   const nPasos = S.estilo === "anuncio" ? 1 : (L >= 20 ? Math.min(4, pasos.length) : 2);
+  // los argumentos se dicen en los pasos: en el que pide su `en` (p. ej. el pago) o, si no, del último hacia atrás
+  const libres = pasos.slice(0, nPasos);
+  [...argsSel().filter((a) => a.en), ...argsSel().filter((a) => !a.en)].forEach((a) => {
+    let j = a.en ? libres.findIndex((p) => p.visual.includes(a.en)) : -1;
+    if (j < 0) j = libres.length - 1;
+    if (j >= 0) { libres[j].narracion += " " + fill(a.frase); libres.splice(j, 1); }
+  });
   // cierre de 4 s: la voz dice la frase de marca y el CTA, y queda medio segundo de aire (con 2.5 s se sentía abrupto)
   const resto = L - 4 - beats.reduce((a, b) => a + b.d, 0);
   if (S.estilo === "anuncio") beats.push({ pantalla: fill(t.titular), narracion: fill(t.mensaje), visual: pasos[0].visual, fuente: pasos[0].fuente, d: resto });
@@ -430,11 +475,10 @@ function guion() {
 }
 const fmt = (n) => (Math.round(n * 2) / 2).toString();
 function caption() {
-  const t = TEMAS[S.tema];
-  const lines = [ganchoFinal(), fill(t.caption)];
+  const lines = [ganchoFinal(), [fill(flujo().caption), ...argsSel().map((a) => fill(a.frase))].join(" ")];
   if (S.promo.trim()) lines.push(S.promo.trim());
   lines.push(CTAS[S.cta].caption);
-  const tags = [...GIROS[S.giro].tags, t.tag, "#aelika"].slice(0, 5);
+  const tags = [...new Set([...GIROS[S.giro].tags, ...argsSel().map((a) => a.tag)])].slice(0, 4).concat("#aelika");
   return lines.join("\n") + "\n\n" + tags.join(" ");
 }
 
@@ -453,9 +497,18 @@ function renderQuestions() {
   else $("q-largo").replaceChildren();
   $("q-largo").hidden = !$("q-largo").childElementCount;
 
-  // temas: primero los que encajan con el negocio
-  const temas = Object.entries(TEMAS).sort(([, a], [, b]) => fit(b) - fit(a));
-  $("q-tema").replaceChildren(...temas.map(([k, t]) => cardBtn(t.name, t.desc, S.tema === k, () => set({ tema: k, gancho: 0, ganchoPropio: "" }))));
+  // argumentos: primero los que encajan con el negocio; hasta 3, en el orden en que se eligen
+  const args = Object.entries(ARGUMENTOS).sort(([, a], [, b]) => fit(b) - fit(a));
+  $("q-args").replaceChildren(...args.map(([k, a]) => {
+    const i = S.args.indexOf(k), lleno = i < 0 && S.args.length >= 3;
+    const b = cardBtn(a.name, lleno ? "Ya elegiste 3: quita uno" : a.desc, i >= 0, () => {
+      if (i >= 0) { if (S.args.length > 1) set({ args: S.args.filter((x) => x !== k), ...(i === 0 ? { gancho: 0, ganchoPropio: "" } : {}) }); }
+      else if (!lleno) set({ args: [...S.args, k] });
+    });
+    if (i >= 0) b.querySelector("b").prepend(h("span", { class: "ord", text: String(i + 1) }));
+    if (lleno) b.setAttribute("aria-disabled", "true");
+    return b;
+  }));
   $("q-giro").replaceChildren(...Object.entries(GIROS).map(([k, g]) => optBtn(g.name, S.giro === k, () => set({ giro: k }))));
   $("q-estilo").replaceChildren(...Object.entries(ESTILOS).map(([k, e]) => cardBtn(e.name, e.desc, S.estilo === k, () => set({ estilo: k }))));
   $("q-gancho").replaceChildren(...ganchos().map((g, i) => cardBtn(g, null, !S.ganchoPropio.trim() && S.gancho === i, () => { $("gancho-propio").value = ""; set({ gancho: i, ganchoPropio: "" }); })));
@@ -536,9 +589,9 @@ drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove
 
 /* ================= Resumen y prompt ================= */
 function renderSummary() {
-  const f = FORMATOS[S.formato], t = TEMAS[S.tema];
+  const f = FORMATOS[S.formato], t = arg0();
   $("res-nombre").textContent = nombre();
-  $("res-tags").replaceChildren(h("span", { class: "tag f", text: f.name }), h("span", { class: "tag g", text: GIROS[S.giro].name }), h("span", { class: "tag t", text: t.name }), ...(S.temporada ? [h("span", { class: "tag", text: S.temporada })] : []));
+  $("res-tags").replaceChildren(h("span", { class: "tag f", text: f.name }), h("span", { class: "tag g", text: GIROS[S.giro].name }), ...argsSel().map((a) => h("span", { class: "tag t", text: a.name })), ...(S.temporada ? [h("span", { class: "tag", text: S.temporada })] : []));
   $("res-gancho").textContent = ganchoFinal();
   $("res-mensaje").textContent = fill(t.mensaje);
   $("res-cta").textContent = CTAS[S.cta].texto;
@@ -550,15 +603,16 @@ function renderSummary() {
 }
 const cell = (s) => String(s || "").replace(/\|/g, "/").replace(/\n+/g, " ").trim();
 function buildPrompt() {
-  const f = FORMATOS[S.formato], t = TEMAS[S.tema], g = GIROS[S.giro], id = nombre();
+  const f = FORMATOS[S.formato], t = arg0(), g = GIROS[S.giro], id = nombre();
   const L = [];
   L.push(`# Pedido de contenido de Instagram · Aelika`, ``);
-  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía de diseño Aelika Redes (\`guia-redes/project/\`, ${GUIA_URL}). El guion es un punto de partida: mejóralo siguiendo la guía, sin cambiar el tema, el gancho elegido ni la llamada a la acción, y dime qué decidiste.`, ``);
+  L.push(`Usa la skill \`contenido-instagram\` (ficha \`src/videos/marketing/TIPO.md\`) y la guía de diseño Aelika Redes (\`guia-redes/project/\`, ${GUIA_URL}). El guion es un punto de partida: mejóralo siguiendo la guía, sin cambiar los argumentos de venta, el gancho elegido ni la llamada a la acción, y dime qué decidiste.`, ``);
   L.push(`**Pieza:** \`${id}\` (pedido guardado en el estudio: \`pedidos/${id}\`)`);
-  L.push(`**Categorías:** formato \`${S.formato}\` · negocio \`${S.giro}\` · tema \`${S.tema}\`${S.temporada ? ` · temporada ${S.temporada}` : ""}`);
+  L.push(`**Categorías:** formato \`${S.formato}\` · negocio \`${S.giro}\` · argumentos \`${S.args.join(", ")}\` · flujo \`${flujoKey()}\`${S.temporada ? ` · temporada ${S.temporada}` : ""}`);
   L.push(`**Formato:** ${f.name.toLowerCase()} ${f.ratio} ${f.size}${S.formato === "reel" ? `, ${S.largo === 20 ? 25 : S.largo} s${S.feed ? " + versión 4:5 para el feed" : ""}` : ""}${S.formato === "carrusel" ? `, ${S.laminas} láminas` : ""}`);
-  L.push(`**Para:** ${g.name} · **Cómo lo contamos:** ${ESTILOS[S.estilo].name}`);
-  L.push(`**Tema:** ${t.name}`, `**Mensaje principal:** ${fill(t.mensaje)}`, `**Gancho:** ${ganchoFinal()}`, `**CTA:** ${CTAS[S.cta].texto}`);
+  L.push(`**Para:** ${g.name} · **Flujo que se muestra:** ${flujo().name} · **Cómo lo contamos:** ${ESTILOS[S.estilo].name}`);
+  L.push(`**Argumentos de venta** (en orden; el primero manda): ${argsSel().map((a, i) => `${i + 1}. ${a.name} ("${fill(a.frase)}")`).join(" · ")}`);
+  L.push(`**Mensaje principal:** ${fill(t.mensaje)}`, `**Gancho:** ${ganchoFinal()}`, `**CTA:** ${CTAS[S.cta].texto}`);
   if (S.temporada) L.push(`**Temporada:** ${S.temporada}. Adapta el gancho, los visuales y el caption a la fecha sin perder el mensaje.`);
   if (S.promo.trim()) L.push(`**Promoción a mencionar:** ${S.promo.trim()}`);
   L.push(`**Mostrar la app en teléfono:** ${S.app ? "sí" : "no"} · **Mostrar lo que ve el negocio:** ${S.negocio ? "sí" : "no"}`);
@@ -599,25 +653,25 @@ $("btn-go").addEventListener("click", async () => {
   const copied = await copiar();
   if (!db) { $("copy-status").textContent = (copied ? "Copiado" : "Prompt seleccionado") + ". Guardar solo funciona dentro de claude.ai."; return; }
   try {
-    await db.collection("pedidos").doc(id).set({ nombre: id, formato: S.formato, giro: S.giro, tema: S.tema, estilo: S.estilo, temporada: S.temporada || "",
+    await db.collection("pedidos").doc(id).set({ nombre: id, formato: S.formato, giro: S.giro, tema: S.args[0], argumentos: [...S.args], estilo: S.estilo, temporada: S.temporada || "",
       gancho: ganchoFinal(), cta: CTAS[S.cta].texto, caption: caption(), prompt, estado: "pedido", archivos: [], creado: new Date().toISOString(), respuestas: JSON.stringify(S) });
     $("copy-status").textContent = `Guardado como ${id}. ${copied ? "Prompt copiado: pégalo en una sesión de aelika-videos." : "Copia el prompt seleccionado."}`;
   } catch (e) { $("copy-status").textContent = "No se pudo guardar. " + (copied ? "El prompt sí se copió." : ""); }
 });
 
 /* ================= Piezas ================= */
-const filt = { formato: "", giro: "", tema: "", estado: "" };
+const filt = { formato: "", giro: "", tema: "", estado: "" }; // tema = argumento (en pedidos viejos, el tema único)
 function fillFilter(sel, label, entries, key) {
   sel.replaceChildren(h("option", { value: "", text: label }), ...entries.map(([k, v]) => h("option", { value: k, text: v })));
   sel.addEventListener("change", () => { filt[key] = sel.value; renderPieces(); });
 }
 fillFilter($("f-formato"), "Todos los formatos", Object.entries(FORMATOS).map(([k, v]) => [k, v.name]), "formato");
 fillFilter($("f-giro"), "Todos los negocios", Object.entries(GIROS).map(([k, v]) => [k, v.name]), "giro");
-fillFilter($("f-tema"), "Todos los temas", Object.entries(TEMAS).map(([k, v]) => [k, v.name]), "tema");
+fillFilter($("f-tema"), "Todos los argumentos", Object.entries(ARGUMENTOS).map(([k, v]) => [k, v.name]), "tema");
 fillFilter($("f-estado"), "Todos los estados", Object.entries(ESTADOS), "estado");
 function renderPieces() {
   if (!db) return;
-  const list = pedidos.filter((p) => Object.entries(filt).every(([k, v]) => !v || p.data[k] === v));
+  const list = pedidos.filter((p) => Object.entries(filt).every(([k, v]) => !v || p.data[k] === v || (k === "tema" && Array.isArray(p.data.argumentos) && p.data.argumentos.includes(v))));
   if (!list.length) { $("pieces").replaceChildren(h("p", { class: "empty", text: pedidos.length ? "Ninguna pieza con esos filtros." : "Aquí aparecen tus piezas en cuanto guardes el primer pedido." })); return; }
   $("pieces").replaceChildren(...list.map(({ id, data: d }) => {
     const files = Array.isArray(d.archivos) ? d.archivos.filter((a) => a && typeof a.id === "string" && /^[0-9a-f]{32}$/.test(a.id)) : [];
@@ -635,11 +689,11 @@ function renderPieces() {
     const etiqueta = (a) => { const n = String(a.nombre || ""); return isVideo(a) ? (/4x5/.test(n) ? "Video 4:5" : "Video 9:16") : /portada/.test(n) ? "Portada" : (/-(\d+)\.png$/i.exec(n) ? "Lámina " + /-(\d+)\.png$/i.exec(n)[1] : "Imagen"); };
     const btns = files.map((a) => h("button", { type: "button", class: "btn btn-secondary btn-sm", title: "Descargar " + String(a.nombre || "archivo"), text: "↓ " + etiqueta(a), on: { click: () => descargar(a) } }));
     const copyCap = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Copiar caption", on: { click: async (e) => { try { await navigator.clipboard.writeText(String(d.caption || "")); e.target.textContent = "Caption copiado"; } catch { e.target.textContent = "No se pudo copiar"; } } } });
-    const reuse = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Usar de base", on: { click: () => { try { S = { ...DEFAULT, ...JSON.parse(d.respuestas) }; save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} } } });
+    const reuse = h("button", { type: "button", class: "btn btn-secondary btn-sm", text: "Usar de base", on: { click: () => { try { S = migrar({ ...DEFAULT, ...JSON.parse(d.respuestas) }); save(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} } } });
     return h("article", { class: "piece" }, media, h("div", { class: "body" },
       h("span", { class: "pill " + (ESTADOS[d.estado] ? d.estado : "pedido"), text: ESTADOS[d.estado] || "Pedido" }),
       h("b", { text: String(d.gancho || "") }),
-      h("div", { class: "tags" }, h("span", { class: "tag f", text: FORMATOS[d.formato]?.name || "" }), h("span", { class: "tag g", text: GIROS[d.giro]?.name || "" }), h("span", { class: "tag t", text: TEMAS[d.tema]?.name || "" })),
+      h("div", { class: "tags" }, h("span", { class: "tag f", text: FORMATOS[d.formato]?.name || "" }), h("span", { class: "tag g", text: GIROS[d.giro]?.name || "" }), ...(Array.isArray(d.argumentos) ? d.argumentos : [d.tema]).filter((k) => ARGUMENTOS[k]).map((k) => h("span", { class: "tag t", text: ARGUMENTOS[k].name }))),
       h("span", { class: "name", text: id }),
       h("div", { class: "row" }, estado, copyCap, reuse, ...btns)));
   }));

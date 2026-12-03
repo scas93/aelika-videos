@@ -16,14 +16,17 @@ que manda en lo que la guía no cambie. Cuando un aprendizaje de aquí se confir
 
 ## Nombres, categorías y dónde se guardan
 
-- **Nombre automático** (lo pone el estudio, nadie lo inventa): `AAAAMMDD-formato-negocio-tema`, p. ej.
+- **Nombre automático** (lo pone el estudio, nadie lo inventa): `AAAAMMDD-formato-negocio-argumento`, p. ej.
   `20261202-reel-cafeterias-sin-fila`; si ya existe ese día, `-2`, `-3`. Se usa igual en todos lados: carpeta del repo,
   `out/`, documento del estudio. El id de la composición de Remotion es `Ig` + el nombre en CamelCase sin la fecha
   (p. ej. `IgReelCafeteriasSinFila`), con sufijo si se repite.
 - **Categorías:** formato (`reel`, `carrusel`, `post`, `historia`), negocio (`todos`, `cafeterias`, `panaderias`,
-  `restaurantes`, `tiendas`, `gimnasios`, `salones`, `b2b`), tema (`sin-fila`, `whatsapp`, `citas`, `clases`, `cobros`,
-  `encargos`, `domicilio`, `panel`, `sin-app`) y temporada opcional. Los temas y negocios viven en el estudio
-  (`estudio/estudio-contenido.html`, constantes `TEMAS` y `GIROS`): un tema nuevo se agrega ahí.
+  `restaurantes`, `tiendas`, `gimnasios`, `salones`, `b2b`), argumentos de venta (1 a 3, en orden: `sin-fila`, `whatsapp`,
+  `citas`, `clases`, `adelantado`, `cobros`, `sin-app`, `encargos`, `domicilio`, `panel`) y temporada opcional. El giro decide el
+  **flujo** que se ve en la app (`pedir`, `clases`, `citas`; `encargos`, `domicilio` y `panel` los trae su argumento); el primer
+  argumento da el gancho, el problema y el titular, y cada argumento tiene una `frase` que se dice en un paso del video y va en el
+  caption. Viven en el estudio (`estudio/estudio-contenido.html`, constantes `GIROS`, `FLUJOS` y `ARGUMENTOS`): uno nuevo se
+  agrega ahí. El nombre usa el primer argumento.
 - **Dónde se guarda cada cosa:**
   - **Repo** (`src/videos/marketing/<nombre>/`): la fuente: `brief.md` con el pedido, config de Remotion, guion de
     narración. Con eso se regenera la pieza.
@@ -142,7 +145,7 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     a sangre en 1080×1350 se ve bien con el velo.
   - **El pedido puede no estar en el estudio:** el prompt decía `pedidos/<nombre>` pero el documento no existía (se copió
     el prompt sin guardarlo). Si falta, créalo con `ArtifactData set` y los campos del estudio (`nombre, formato, giro,
-    tema, estilo, temporada, gancho, cta, caption, prompt, estado, archivos, creado, respuestas`).
+    tema, argumentos, estilo, temporada, gancho, cta, caption, prompt, estado, archivos, creado, respuestas`).
   - **Post de una lámina:** el gancho va en la imagen como eyebrow y el texto principal como titular; el "paso a paso"
     cabe en una línea de 3 pasos numerados con el trío de marca. El texto de apoyo del pedido repetía el mensaje
     principal: no se puso en la imagen (el caption lo cuenta).
@@ -201,6 +204,11 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
     {1.45, 0.66} sobre la burbuja del menú. Narración ≤ 6 s para ese paso.
   - Con WhatsApp + 4 pasos el reel llega a 30 s: es el tope. Si hace falta aire, se juntan "Apartan" y "Pagan" en un paso.
   - El estudio ya pone el paso de WhatsApp primero en los temas `clases` y `citas`, y el largo por omisión es 25 s.
+
+- **2026-12-03 · Estudio con argumentos de venta** (pedido del usuario): el orden de las preguntas es qué hacemos · giro ·
+  argumentos de venta (1–3) · cómo lo contamos · gancho · CTA · preguntas rápidas · fotos. Antes un solo "tema" mezclaba el
+  flujo y el argumento; ahora el giro pone el flujo y los argumentos ponen lo que se dice (como "Tú no contestas ni un
+  mensaje"). Los pedidos guardan `argumentos: [...]` y `tema` = el primero (los pedidos viejos siguen filtrando).
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

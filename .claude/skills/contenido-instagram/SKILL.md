@@ -19,7 +19,7 @@ description: Produce contenido de Instagram para la cuenta de Aelika — reels, 
 - Pregunta solo si algo contradice la ficha (p. ej. una función que Aelika no tiene) o falta un asset imprescindible.
 - Si el prompt menciona `pedidos/<id>`, ese pedido está guardado en el estudio: puedes leerlo con `ArtifactData`
   (`action: "get"`, `collection: "pedidos"`) y, al entregar, cambiar su `estado` a `enviado` o `publicado` si el usuario lo pide.
-- Usa el **nombre que trae el prompt** (`AAAAMMDD-formato-negocio-tema`); no inventes otro. Marca el pedido como
+- Usa el **nombre que trae el prompt** (`AAAAMMDD-formato-negocio-argumento`); no inventes otro. Marca el pedido como
   `en-produccion` en el estudio (`ArtifactData` `update` de `pedidos/<nombre>`, campo `estado`).
 - Crea `src/videos/marketing/<pieza>/brief.md` y **pega ahí el prompt original completo**, más tus decisiones.
 

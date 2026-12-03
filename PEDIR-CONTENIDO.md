@@ -6,10 +6,11 @@
 
 Usa la skill `contenido-instagram` (ficha `src/videos/marketing/TIPO.md`).
 
-**Pieza:** `AAAAMMDD-formato-negocio-tema` (el estudio lo pone solo; a mano, sigue esa forma)
+**Pieza:** `AAAAMMDD-formato-negocio-argumento` (el estudio lo pone solo; a mano, sigue esa forma)
 **Formato:** reel 9:16 · post 4:5 · carrusel 4:5 (N láminas) · historia 9:16
 **Objetivo:** alcance / mensajes por WhatsApp / demos agendadas / registro
-**Audiencia:** giro y tipo de negocio
+**Audiencia:** giro y tipo de negocio (decide el flujo que se ve en la app)
+**Argumentos de venta:** 1 a 3, en orden; el primero da el gancho y cada uno se dice en un paso
 **Mensaje principal:** un solo beneficio
 **Gancho (0–3 s o lámina 1):**
 **CTA:**
