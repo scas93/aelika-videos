@@ -26,8 +26,9 @@ export type PhoneScene = {
   subtitles?: Sub[];
   /** momentos con nombre dentro de la escena (frames locales), p. ej. {pay: 660}; sirven de ancla a la narración */
   marks?: Record<string, number>;
-  /** de quién es el teléfono en esta escena (videos con varias perspectivas); se mantiene hasta que otra escena la cambie */
-  perspective?: Perspective;
+  /** de quién es el teléfono en esta escena (videos con varias perspectivas); se mantiene hasta que otra escena la cambie.
+   *  `null` la quita (p. ej. en pantallas de título que no son de nadie) */
+  perspective?: Perspective | null;
 };
 
 /** Etiqueta sobre el teléfono: "CLIENTE", "KARMELE · PEDIDOS"… */

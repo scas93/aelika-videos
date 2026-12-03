@@ -32,6 +32,8 @@ export type TabletData = {
     note?: string;
   };
   clock?: string;
+  /** ícono de "Esperando pedidos…" (por defecto ☕) */
+  idleIcon?: string;
   perspective?: Perspective;
   subtitles?: Partial<Record<'open' | 'arrive' | 'detail', string>>;
 };
@@ -135,7 +137,7 @@ const Screen: React.FC<{d: TabletData; f: number}> = ({d, f}) => {
       <div style={{position: 'absolute', top: 58, bottom: 0, left: 250, right: 0, padding: '14px 18px'}}>
         {detail <= 0 ? (
           <div style={{height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontSize: 15, gap: 10}}>
-            <div style={{fontSize: 34}}>☕</div>
+            <div style={{fontSize: 34}}>{d.idleIcon ?? '☕'}</div>
             Esperando pedidos…
           </div>
         ) : (
@@ -188,7 +190,8 @@ const Screen: React.FC<{d: TabletData; f: number}> = ({d, f}) => {
   );
 };
 
-const Tablet: React.FC<{d: TabletData; duration: number}> = ({d, duration}) => {
+/** Marco del iPad horizontal (capa sobre el lienzo); `screen` dibuja la interfaz a 740 px de ancho. */
+export const TabletFrame: React.FC<{duration: number; screen: (f: number) => React.ReactNode}> = ({duration, screen}) => {
   const f = useCurrentFrame();
   const {colors} = useBrand();
   const inn = prog(f, 0, 14);
@@ -214,7 +217,7 @@ const Tablet: React.FC<{d: TabletData; duration: number}> = ({d, duration}) => {
       >
         <div style={{position: 'absolute', left: B, top: B, right: B, bottom: B, borderRadius: 26, overflow: 'hidden', background: '#fff'}}>
           <div style={{position: 'absolute', left: 0, top: 0, width: LW, height: LH, transform: `scale(${SC})`, transformOrigin: '0 0'}}>
-            <Screen d={d} f={f} />
+            {screen(f)}
           </div>
         </div>
         <div style={{position: 'absolute', top: IH / 2 - 5, left: 8, width: 8, height: 8, borderRadius: '50%', background: '#2c2c30'}} />
@@ -222,6 +225,8 @@ const Tablet: React.FC<{d: TabletData; duration: number}> = ({d, duration}) => {
     </AbsoluteFill>
   );
 };
+
+const Tablet: React.FC<{d: TabletData; duration: number}> = ({d, duration}) => <TabletFrame duration={duration} screen={(f) => <Screen d={d} f={f} />} />;
 
 export const tabletOrders = (d: TabletData): PhoneScene => {
   const sub = d.subtitles ?? {};

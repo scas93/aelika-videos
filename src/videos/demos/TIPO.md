@@ -17,6 +17,25 @@ Se manda **uno a uno** al prospecto (WhatsApp, correo, reunión), no se publica 
 | **Personalizada** | Para un prospecto concreto | Reales del prospecto (nombre, logo, menú, precios, reseñas). Si no hay, se quitan, no se inventan | Casa Occidente, Detona, La Carnicería Lira |
 | **Genérica de giro** | Para mandar a muchos negocios del mismo giro | Marca ficticia; datos de ejemplo permitidos. La narración **no** menciona el nombre del negocio, para reutilizarla al personalizar | Pulso Studio (fitness) |
 
+## Estructura de beneficios (preferida desde 2026-12-03)
+
+El que compra es el **dueño**, no su cliente: el video vende **beneficios para el negocio** y el flujo del cliente
+solo sirve de prueba. Orden (base `super-generico`):
+
+1. **Gancho** con el dolor del dueño (pregunta) → 2. **Dolor de hoy** (`painScene`: bandeja saturada + 4 tarjetas)
+→ 3. **La solución en una frase** (`solutionScene` con los 3 beneficios) → 4–6. **Tres beneficios**, cada uno con
+`chapterScene` y su prueba en pantalla, **más del lado del negocio** (iPad/panel) que del cliente → 7. **Antes vs. con Aelika**
+(`beforeAfterScene`) → outro con llamada.
+
+| Giro | Dolor del gancho | 1 · Ahorras tiempo | 2 · Cobras seguro | 3 · Vendes más |
+|---|---|---|---|---|
+| Súper / carnicería | WhatsApp y teléfono saturados | Pedido completo al iPad (`tabletOrders`) | Llega pagado; transferencias solas (`tabletPayments`) | Campañas y recompra (`tabletCampaign`) |
+| Panadería | Encargos por WhatsApp que se pierden | Solicitud con hora, confirmación en el panel | Pago al confirmar | Encargos de temporada, recordatorios |
+| Café | Filas en hora pico | Pedido directo a barra / iPad | Pagado antes de preparar | Lealtad, más pedidos en hora pico |
+
+- El flujo del cliente va **recortado** (`trimScene`) y con subtítulos dichos desde el negocio (`withSubs`): "Nadie de tu equipo anota nada".
+- **Sin precio** en el video (se deja para la llamada); el CTA es "Agendemos 15 minutos".
+
 ## Onboarding: qué preguntar
 
 Pregunta solo lo que falte (revisa primero lo que el usuario ya dio). Guarda las respuestas en
@@ -55,6 +74,7 @@ Pregunta solo lo que falte (revisa primero lo que el usuario ya dio). Guarda las
 | Pedido para recoger con confirmación (dos perspectivas) | `karmele` | WhatsApp → `pickupStorefront` (solicitud) → aviso a la encargada → `orderPanelReview` (confirmar o proponer hora) → propuesta por WhatsApp → `pickupPay` (aceptar y pagar con tarjeta) → confirmación |
 | Cafetería para recoger ya (genérica, dos perspectivas con iPad) | `cafe-aurora` | `entryPoints` → WhatsApp → `pickupStorefront` con `now` (pagar en tienda o tarjeta/Apple Pay) → confirmación → aviso en el teléfono del local → `tabletOrders` (iPad) |
 | Pide y pasa a recoger sin fila (cafetería genérica) | `cafe-aurora-recoger` | WhatsApp → `pickupStorefront` con `now.times` (ahorita / 30 / 45 / 60 min / otra hora; en tienda, tarjeta o Apple Pay) → aviso al encargado → `orderPanelView` (teléfono) → `tabletOrders` (iPad) |
+| **Estructura de beneficios** (le habla al dueño; súper genérico) | `super-generico` | `painScene` → `solutionScene` → `chapterScene` + WhatsApp + `ordersStorefront` recortado + `tabletOrders` → `chapterScene` + `tabletPayments` → `chapterScene` + `tabletCampaign` + oferta por WhatsApp → `beforeAfterScene` |
 | App real grabada | `grabacion/` (Karmele, Banetto) | Otro método: ver skill `video-grabacion` |
 
 ## Reglas de calidad
@@ -92,3 +112,4 @@ Agrega aquí, con fecha, lo que aprendas en cada demo. Es la memoria de este tip
 - **2026-11-24 · Maké (terminado)** — Aprobado tras 4 versiones. Lo que más pesó: checkout formal por pasos, recoger otro día con horarios cada hora, y del lado del negocio teléfono → tablet → comanda impresa. Si el repo avanzó en otra sesión, no forzar el push: reconstruir sobre `main` y reusar las piezas existentes.
 - **2026-11-24 · Fuerza Gym** — En gimnasios el lado del negocio **no** usa WhatsApp: todo pasa en el panel de Aelika (notificación "¡Clase llena!" → detalle con asistentes, paquete y lista de espera; módulo "Clases de la semana" en calendario con coach y asistencia). Que el cliente reserve el **último lugar** conecta las dos perspectivas. Un calendario semanal en tablet necesita acercamiento (`weekClassesTablet` hace zoom a la clase destacada) para leerse en el celular. La API de Wikimedia limita búsquedas seguidas: espaciarlas y reusar fotos ya acreditadas de otra demo.
 - **2026-12-03 · Alekka (repostería, personalizada)** — El usuario puede mandar el menú como imagen y las fotos en una **carpeta de Google Drive** compartida: se lista con `drive.google.com/embeddedfolderview?id=<carpeta>` y se baja cada archivo con `drive.usercontent.google.com/download?id=<archivo>&export=download` (los dos hosts ya están permitidos). Las fotos de estudio vienen verticales con el producto chico: arma hojas de contacto con el número de archivo para elegir y recorta cuadrado al producto (umbral de oscuros + `-trim`). Para "recoger hoy u otro día" usa el checkout por pasos con `firstLabel: 'HOY'` y `slotsOff`. Si un dato real no está en la web (dirección, Instagram), pídelo al usuario en vez de inventarlo. Reusa las frases de voz idénticas de otra demo copiando sus MP3 y genera solo las nuevas (`--only`).
+- **2026-12-03 · Súper genérico (estructura de beneficios)** — El usuario pidió dejar de contar el flujo del cliente y hablarle al dueño: problema → 3 beneficios para el negocio → antes/después → llamada (ver "Estructura de beneficios"). Decisiones: **sin precio** en el video, competir contra **WhatsApp y teléfono manual**, y se vale mostrar funciones de Fase 2. Escenas nuevas en `src/scenes/negocio.tsx` (dolor, solución, capítulo, pagos y campañas en iPad, antes/después) y `trimScene` (`src/scenes/trim.tsx`) para recortar escenas largas. `perspective: null` quita la etiqueta de perspectiva en pantallas de título. Para una marca ficticia, Gemini da fotos de producto limpias y parejas (fondo gris claro, sin etiquetas); el logo se hizo en SVG y se rasterizó con Chromium (ImageMagick no tiene `rsvg`).

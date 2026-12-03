@@ -37,9 +37,10 @@ export const buildTimeline = (cfg: VideoConfig) => {
   // perspectiva vigente por tramo (se hereda hasta que una escena la cambie)
   const persp: {a: number; b: number; p: Perspective}[] = [];
   for (const s of scenes) {
-    if (!s.perspective) continue;
-    if (persp.length) persp[persp.length - 1].b = s.start;
-    persp.push({a: s.start, b: phoneEnd, p: s.perspective});
+    if (s.perspective === undefined) continue;
+    const prev = persp[persp.length - 1];
+    if (prev && prev.b === phoneEnd) prev.b = s.start;
+    if (s.perspective) persp.push({a: s.start, b: phoneEnd, p: s.perspective});
   }
   return {scenes, phoneEnd, addonsLen, outroStart, taps, zooms, subs, persp, total: (cfg.cover ? COVER_LEN : 0) + flowStart(cfg) + outroStart + OUTRO_LEN};
 };

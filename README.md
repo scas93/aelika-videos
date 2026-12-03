@@ -196,3 +196,13 @@ Otros canales que todavía no existen: Facebook (página y Messenger) y post o r
 - `pickupStorefront({now: {steps: {customer, month, days, pickDay, slots, pickSlot, pickupLabel}}})`: checkout formal en 4 pasos (Carrito › Tus datos › Recogida › Pago). Marcas: `data`, `pickup`, `pay`, `card`, `applePay`, `done`.
   Para recoger el mismo día: `firstLabel: 'HOY'` (el primer día dice HOY en vez de MAÑANA) y `slotsOff: [0, 1]` (horarios que ya pasaron, tachados); con `readyAt` que empiece con "hoy" la confirmación dice "Pasa por él hoy a las…" (Alekka).
 - `classFullPanel({...})` (teléfono) y `weekClassesTablet({...})` (tablet): panel de Aelika para estudios y gimnasios: notificación de clase llena → detalle; calendario semanal con coach y asistencia. `classesStorefront` ahora usa `detail.duration` en las tarjetas y muestra "¡Último lugar!".
+
+### Novedades (Súper genérico, 2026-12-03): estructura de beneficios
+
+- `src/scenes/negocio.tsx`: escenas a pantalla completa para demos que le hablan al dueño:
+  `painScene` (bandeja de WhatsApp saturada → 4 tarjetas de dolor; marcas `chats, cards`), `solutionScene` (logo + frase + 3 beneficios; `len`, `chipsAt`),
+  `chapterScene` ("Beneficio 1 de 3"), `tabletPayments` (iPad · Pagos: cobrado hoy, por cobrar $0, transferencia que se confirma sola; marcas `arrive, paid`),
+  `tabletCampaign` (iPad · Campañas: audiencia → enviar → resultados; marcas `send, results`) y `beforeAfterScene` (antes vs. con Aelika; marca `rows`).
+- `trimScene(escena, [[desde, hasta], …])` (`src/scenes/trim.tsx`): deja solo esos tramos de una escena (corte seco) y recorre toques, zooms, subtítulos y marcas. `withSubs` cambia sus subtítulos.
+- `TabletFrame` (exportado de `tablet-orders.tsx`): el marco del iPad para dibujar otras vistas del panel. `tabletOrders` acepta `idleIcon`.
+- `perspective: null` en una escena quita la etiqueta de perspectiva hasta que otra escena ponga una.
