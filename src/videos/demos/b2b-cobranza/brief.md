@@ -7,7 +7,7 @@
 ## Decisiones del usuario
 - Genérico; giro de ejemplo: **distribuidora mayorista**.
 - ERP: no uno neutro; "nos conectamos al ERP que ya usa tu empresa, como Odoo, SAP o CONTPAQi" (nombres en texto, sin logos).
-- Ligas de pago con la imagen del negocio por **correo y WhatsApp** (lo que más le acomode); pago con **tarjeta, transferencia u OXXO**;
+- Ligas de pago con la imagen del negocio por **correo y WhatsApp** (lo que más le acomode); pago con **tarjeta, transferencia o tienda de conveniencia** (no decir OXXO);
   la info del pago **regresa al negocio** (su ERP).
 - Reglas: decir que nos adecuamos a cualquiera que tenga el negocio y mostrar las cuatro: crédito y vencimientos, pagos parciales,
   recordatorios programados, descuento por pronto pago.

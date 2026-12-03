@@ -14,7 +14,7 @@ import {TabletFrame} from './tablet-orders';
  * COBRANZA B2B conectada al ERP (estructura de beneficios, le habla a la empresa que cobra):
  *  - `erpSyncScene`: nos conectamos al ERP que ya usa (Odoo, SAP, CONTPAQi…) → cada pedido por cobrar sale con su liga → correo o WhatsApp → el pago regresa al ERP, que timbra la factura.
  *  - `emailInvoice`: el correo que le llega al cliente, con la imagen del negocio.
- *  - `payLinkScene`: la liga de pago (descuento por pronto pago, pagar total o abonar, tarjeta / transferencia / OXXO).
+ *  - `payLinkScene`: la liga de pago (descuento por pronto pago, pagar total o abonar, tarjeta / transferencia / tienda de conveniencia).
  *  - `rulesTablet`: el panel con las reglas de cobranza del negocio (crédito, parciales, recordatorios, pronto pago).
  * El regreso del pago al ERP se muestra con `tabletPayments` (labels de pedido; "Factura timbrada").
  */
@@ -197,7 +197,7 @@ const EmailScreen: React.FC<{d: EmailData}> = ({d}) => {
           </div>
           {d.promo && <div style={{marginTop: 10, borderRadius: 10, background: '#e9f7ef', color: '#1e6b3f', fontSize: 13.5, fontWeight: 600, padding: '8px 10px'}}>{d.promo}</div>}
           <div style={{marginTop: 16, height: 48, borderRadius: 12, background: colors.accent, color: '#fff', fontSize: 16.5, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>Pagar pedido</div>
-          <div style={{marginTop: 10, fontSize: 12, color: '#8e8e93', textAlign: 'center'}}>Tarjeta · Transferencia · OXXO</div>
+          <div style={{marginTop: 10, fontSize: 12, color: '#8e8e93', textAlign: 'center'}}>Tarjeta · Transferencia · Tienda de conveniencia</div>
         </div>
       </div>
       <HomeIndicator />
@@ -226,7 +226,7 @@ export type PayLinkData = {
   terms: string;
   /** descuento por pronto pago */
   discount?: {label: string; pct: number};
-  /** método que elige: 0 tarjeta, 1 transferencia, 2 OXXO */
+  /** método que elige: 0 tarjeta, 1 transferencia, 2 tienda de conveniencia */
   pick?: number;
   clabe?: string;
   statusTime?: string;
@@ -248,7 +248,7 @@ const PayLinkScreen: React.FC<{d: PayLinkData}> = ({d}) => {
   const methods: [string, string, string][] = [
     ['card', 'Tarjeta', 'Crédito o débito'],
     ['building', 'Transferencia', 'SPEI · se confirma sola'],
-    ['store', 'Efectivo en OXXO', 'Con tu referencia de pago'],
+    ['store', 'Tienda de conveniencia', 'En efectivo, con tu referencia'],
   ];
   return (
     <div style={{position: 'absolute', inset: 0, background: colors.paper, color: colors.dark, overflow: 'hidden'}}>
@@ -286,18 +286,18 @@ const PayLinkScreen: React.FC<{d: PayLinkData}> = ({d}) => {
         )}
       </div>
       {/* pagar total o abonar */}
-      <div style={{position: 'absolute', top: 400, left: 16, right: 16, height: 40, borderRadius: 12, background: '#ececef', display: 'flex', padding: 3, boxSizing: 'border-box'}}>
+      <div style={{position: 'absolute', top: d.discount ? 400 : 360, left: 16, right: 16, height: 40, borderRadius: 12, background: '#ececef', display: 'flex', padding: 3, boxSizing: 'border-box'}}>
         {['Pagar el total', 'Abonar una parte'].map((t, i) => (
           <div key={t} style={{flex: 1, borderRadius: 9, background: i === 0 ? '#fff' : 'transparent', boxShadow: i === 0 ? '0 1px 3px rgba(0,0,0,.12)' : 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: i === 0 ? 700 : 500, color: i === 0 ? colors.dark : colors.muted}}>
             {t}
           </div>
         ))}
       </div>
-      <div style={{position: 'absolute', top: 458, left: 18, fontSize: 15, fontWeight: 700}}>¿Cómo quieres pagar?</div>
+      <div style={{position: 'absolute', top: (d.discount ? 458 : 418), left: 18, fontSize: 15, fontWeight: 700}}>¿Cómo quieres pagar?</div>
       {methods.map(([icon, t, sub], i) => {
         const on = i === pick && f >= T.tap;
         return (
-          <div key={t} style={{position: 'absolute', top: 488 + i * 66, left: 16, right: 16, height: 58, borderRadius: 14, background: '#fff', border: `${on ? 2 : 1}px solid ${on ? colors.dark : colors.line}`, display: 'flex', alignItems: 'center', gap: 12, padding: '0 14px', boxSizing: 'border-box', transform: on && f < T.tap + 6 ? 'scale(.97)' : 'none'}}>
+          <div key={t} style={{position: 'absolute', top: (d.discount ? 488 : 448) + i * 66, left: 16, right: 16, height: 58, borderRadius: 14, background: '#fff', border: `${on ? 2 : 1}px solid ${on ? colors.dark : colors.line}`, display: 'flex', alignItems: 'center', gap: 12, padding: '0 14px', boxSizing: 'border-box', transform: on && f < T.tap + 6 ? 'scale(.97)' : 'none'}}>
             <div style={{width: 36, height: 36, borderRadius: 10, background: colors.light, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
               <Icono name={icon} size={20} color={colors.dark} />
             </div>
@@ -363,12 +363,12 @@ export const payLinkScene = (d: PayLinkData): PhoneScene => {
     enter: 'up',
     Component: () => <PayLinkScreen d={d} />,
     perspective: d.perspective,
-    taps: [{f: T.tap, x: 195, y: 488 + (d.pick ?? 1) * 66 + 29}],
+    taps: [{f: T.tap, x: 195, y: (d.discount ? 488 : 448) + (d.pick ?? 1) * 66 + 29}],
     zooms: [{a: T.zoomA, b: T.zoomB, x: 195, y: 330, s: 1.35}],
     marks: {open: 0, methods: T.zoomB, transfer: T.sheet, paid: T.paid},
     subtitles: [
       {at: 0, text: s.open ?? 'Ve su pedido, su monto y su fecha límite…'},
-      {at: T.zoomB, text: s.methods ?? '…y paga con tarjeta, transferencia u OXXO.'},
+      {at: T.zoomB, text: s.methods ?? '…y paga con tarjeta, transferencia o en tienda.'},
       {at: T.sheet + 10, text: s.transfer ?? 'La transferencia se confirma sola.'},
       {at: T.paid, text: s.done ?? 'Listo: pagado, sin mandar comprobante.'},
     ],

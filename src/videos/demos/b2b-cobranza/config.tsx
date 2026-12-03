@@ -6,7 +6,7 @@ import {beforeAfterScene, chapterScene, painScene, solutionScene, tabletPayments
  * COBRANZA B2B GENÉRICA · demo con ESTRUCTURA DE BENEFICIOS (misma fórmula que `super-generico`), le habla a la empresa que cobra.
  *   dolor de hoy (perseguir pagos, comprobantes, conciliar y capturar) → la solución en una frase → 3 beneficios → antes vs. con Aelika.
  *   1 · Cobras más rápido: nos conectamos a su ERP (Odoo, SAP, CONTPAQi…) → cada pedido por cobrar sale con su liga de pago con la
- *       imagen del negocio, por correo o WhatsApp (solo es el canal) → el cliente paga con tarjeta, transferencia u OXXO.
+ *       imagen del negocio, por correo o WhatsApp (solo es el canal) → el cliente paga con tarjeta, transferencia o en tienda de conveniencia.
  *   2 · Se adapta a tus reglas: crédito y vencimientos, pagos parciales, recordatorios programados, descuento por pronto pago.
  *   3 · Cero captura: le regresamos la info de cada pago al ERP, ya conciliado, y el ERP timbra la factura (la factura NO la hacemos).
  * El dolor es que la empresa persigue a sus clientes (correos, llamadas); el pronto pago solo se menciona en las reglas.
@@ -151,7 +151,7 @@ export const b2bCobranza: VideoConfig = {
       rows: [
         {time: '8:51', order: 'P-1038', customer: 'Café Central', method: 'Tarjeta', amount: 6280},
         {time: '8:30', order: 'P-1035', customer: 'Hotel Real', method: 'Transferencia', amount: 32900},
-        {time: '8:12', order: 'P-1031', customer: 'Abarrotes Lupita', method: 'OXXO', amount: 4150},
+        {time: '8:12', order: 'P-1031', customer: 'Abarrotes Lupita', method: 'Tienda', amount: 4150},
         {time: '7:58', order: 'P-1029', customer: 'Taquería Don Beto', method: 'Transferencia', amount: 9870},
         {time: '7:40', order: 'P-1027', customer: 'Fonda La Güera', method: 'Tarjeta', amount: 5320},
       ],
@@ -163,7 +163,7 @@ export const b2bCobranza: VideoConfig = {
       kicker: 'TU COBRANZA',
       rows: [
         {before: 'Escribirle y llamarle a cada cliente', after: 'La liga le llega sola, con tu imagen'},
-        {before: 'Pedir y revisar comprobantes', after: 'Paga con tarjeta, transferencia u OXXO'},
+        {before: 'Pedir y revisar comprobantes', after: 'Paga con tarjeta, transferencia o en tienda'},
         {before: 'Capturar cada pago en el ERP', after: 'Tu ERP lo recibe y timbra la factura'},
         {before: 'Recordatorios a mano', after: 'Recordatorios con tus reglas, solos'},
       ],
