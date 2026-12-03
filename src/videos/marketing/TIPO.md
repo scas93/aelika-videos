@@ -210,5 +210,14 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   flujo y el argumento; ahora el giro pone el flujo y los argumentos ponen lo que se dice (como "Tú no contestas ni un
   mensaje"). Los pedidos guardan `argumentos: [...]` y `tema` = el primero (los pedidos viejos siguen filtrando).
 
+- **2026-12-03 · 20261203-post-b2b-conciliacion (primer post con argumentos de venta):**
+  - **Problema → solución en un post:** el problema va en el eyebrow ("Sin cruzar depósitos a mano") y el gancho, que es la
+    solución, de titular. El argumento 1 va en la bajada; el 2 y el 3, como **palomitas** (`puntos` de `PostFoto`), no
+    numerados: los argumentos no son pasos.
+  - **Las frases de los argumentos se repiten en el caption** pero hay que unirlas: pegadas tal cual empiezan dos oraciones
+    con "Y". En B2B se dice "catálogo", no "menú" (convendría que el estudio lo cambie por giro).
+  - **Foto B2B:** pedir "una tabla con hojas en la mano" da el problema (papeles, conciliar a mano) sin texto legible; pedir
+    "sin etiquetas legibles en las cajas" funcionó.
+
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)
