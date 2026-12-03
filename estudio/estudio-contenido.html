@@ -342,6 +342,18 @@ const ARGUMENTOS = {
     ganchos: ["¿Cierras el día cuadrando pagos contra pedidos?", "Tu conciliación se hace sola.", "Ni un pago sin su pedido."],
     problema: ["Cuadrar pagos a mano", "Revisar el banco y cuadrar cada pago con su pedido te quita horas."],
     frase: "Y cada pago queda conciliado solo con su pedido.", tag: "#contabilidad" },
+  "erp": {
+    name: "Nos conectamos con tu ERP", desc: "Pedidos y pagos entran solos a tu sistema", giros: ["b2b", "tiendas"],
+    mensaje: "Aelika se conecta con tu ERP: pedidos y pagos entran solos a tu sistema, sin capturarlos dos veces.", titular: "Directo a tu ERP",
+    ganchos: ["¿Capturas cada pedido dos veces?", "Del WhatsApp a tu ERP, sin capturar nada.", "Tu ERP ya recibe los pedidos solo."],
+    problema: ["Capturar todo dos veces", "Pasar cada pedido a mano a tu sistema es lento y se presta a errores."],
+    frase: "Y todo entra directo a tu ERP, sin capturar nada.", tag: "#erp" },
+  "cobranza": {
+    name: "Reglas de cobranza a tu medida", desc: "Crédito, recordatorios y pronto pago", giros: ["b2b", "tiendas"], en: "Pago",
+    mensaje: "Tú pones las reglas de cobranza: crédito por cliente, recordatorios de pago y descuento por pronto pago.", titular: "La cobranza, con tus reglas",
+    ganchos: ["¿Sigues persiguiendo pagos por WhatsApp?", "La cobranza, con tus reglas.", "Crédito, recordatorios y pronto pago, en automático."],
+    problema: ["Perseguir pagos vencidos", "Recordarle a cada cliente que te debe se come tu semana."],
+    frase: "Con tus reglas de cobranza: crédito, recordatorios de pago y descuento por pronto pago.", tag: "#cobranza" },
   "sin-app": {
     name: "Sin descargar nada", desc: "Tu enlace o tu QR y listo", giros: ["todos"],
     mensaje: "Tus {c} compran desde tu enlace o tu QR, sin descargar nada.", titular: "0 apps que descargar",

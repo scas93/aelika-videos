@@ -22,7 +22,7 @@ que manda en lo que la guía no cambie. Cuando un aprendizaje de aquí se confir
   (p. ej. `IgReelCafeteriasSinFila`), con sufijo si se repite.
 - **Categorías:** formato (`reel`, `carrusel`, `post`, `historia`), negocio (`todos`, `cafeterias`, `panaderias`,
   `restaurantes`, `tiendas`, `gimnasios`, `salones`, `b2b`), argumentos de venta (1 a 3, en orden: `sin-fila`, `whatsapp`,
-  `citas`, `clases`, `adelantado`, `cobros`, `conciliacion`, `sin-app`, `encargos`, `domicilio`, `panel`) y temporada opcional. El giro decide el
+  `citas`, `clases`, `adelantado`, `cobros`, `conciliacion`, `erp`, `cobranza`, `sin-app`, `encargos`, `domicilio`, `panel`) y temporada opcional. El giro decide el
   **flujo** que se ve en la app (`pedir`, `clases`, `citas`; `encargos`, `domicilio` y `panel` los trae su argumento); el primer
   argumento da el gancho, el problema y el titular, y cada argumento tiene una `frase` que se dice en un paso del video y va en el
   caption. Viven en el estudio (`estudio/estudio-contenido.html`, constantes `GIROS`, `FLUJOS` y `ARGUMENTOS`): uno nuevo se
