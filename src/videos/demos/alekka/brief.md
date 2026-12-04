@@ -23,7 +23,7 @@ Tus clientes hacen sus pedidos para hoy o con anticipación, de la manera más s
 ## Assets y origen
 
 - **Menú y precios:** imágenes del menú que mandó el usuario (brownies, galletas, pasteles, panqués, coffee bar).
-- **Fotos:** sesión de fotos de Alekka (carpeta de Google Drive del usuario, `ALEKKA_2026_NOV_FP-*.jpg`): caja Dubai 6, Brownie Dubai 23,
+- **Fotos:** sesión de fotos de Alekka (carpeta de Google Drive del usuario, id `1h_cXClGsPHG7_n2v9JZLahJ2O8PLxMhS`, archivos `ALEKKA_2026_NOV_FP-*.jpg`, originales 4672×7008): caja Dubai 6, Brownie Dubai 23,
   Blondie Lotus 13, Brownie chocolate 22, galletas Pistache 30, Red Velvet rellena 28, Lotus 31, Nutella 32; portada 98 (brownies sobre verde).
 - **Logo:** oso + ALEKKA recortado del encabezado del menú (`public/alekka/logo.png`).
 - **Colores:** verde del menú `#20362d` y crema `#fbf8ee`.
@@ -38,3 +38,4 @@ Tus clientes hacen sus pedidos para hoy o con anticipación, de la manera más s
 ## Historial
 
 - v1: base Maké; recoge HOY con horarios pasados tachados; voz reusada de Maké salvo frases 1 y 5.
+- 2026-12-04: fotos para el catálogo real de Alekka: recortes cuadrados de hasta 2000 px desde los originales, con el nombre del producto (`fotos-catalogo-alekka/`, ignorada por git; se entregó como zip).

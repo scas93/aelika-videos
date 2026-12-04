@@ -5,3 +5,7 @@ out/
 
 # Música con licencia de terceros: no se redistribuye en el repo
 public/musica/
+
+# Fotos preparadas para catálogos de clientes: se entregan al usuario, no se versionan
+fotos-catalogo-*/
+fotos-catalogo-*.zip
