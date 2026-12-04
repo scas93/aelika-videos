@@ -23,6 +23,9 @@ const makePieza = (cfg: PiezaConfig) => {
   };
   return Comp;
 };
+// Duración larga a propósito: las láminas con un teléfono fijo congelan una escena de las demos en su cuadro N (Freeze),
+// y Remotion no muestra nada de un cuadro que pasa del largo de la composición. Las láminas siguen en los cuadros 0…n-1.
+const PIEZA_DUR = 3000;
 const PIEZA_ENTRIES = PIEZAS.map((cfg) => ({cfg, Comp: makePieza(cfg)}));
 
 // Reels: 9:16 y, con `feed`, 4:5 nativo
@@ -42,7 +45,7 @@ export const RemotionRoot: React.FC = () => (
     ))}
     <Folder name="Piezas">
       {PIEZA_ENTRIES.map(({cfg, Comp}) => (
-        <Composition key={cfg.id} id={cfg.id} component={Comp} durationInFrames={cfg.laminas.length} fps={FPS} {...PIEZA_SIZES[cfg.formato]} />
+        <Composition key={cfg.id} id={cfg.id} component={Comp} durationInFrames={PIEZA_DUR} fps={FPS} {...PIEZA_SIZES[cfg.formato]} />
       ))}
     </Folder>
     <Folder name="Reels">

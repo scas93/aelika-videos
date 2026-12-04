@@ -74,6 +74,14 @@ La voz, los subtítulos y los efectos se anclan a un bloque: `{bloque: 2, at: 0.
 `<nombre>-portada.png` en `out/marketing/<nombre>/`, con el audio a -14 LUFS; `npm run check -- <Id> --sheet` revisa archivos, voz
 encimada o fuera del video, largo de subtítulos y arma `out/<Id>-hoja.png` (zonas seguras en rojo) y `out/<Id>-4x5-hoja.png`.
 
+**Láminas con la app** (carruseles, historias fijas, posts con teléfono): `src/scenes/laminas.tsx` — `LaminaGancho` (foto con velo
+y gancho, "Desliza →", espacio para el sticker de encuesta), `LaminaTelefono` (eyebrow/paso, titular, cuerpo y teléfono),
+`LaminaPuntos` (argumentos con el trío), `LaminaCta` (logo, titular y píldora) y `PostFotoTelefono` (gancho en tarjeta, foto en
+mosaico y teléfono). Todas en 1080×1350 o 1080×1920 (`h`) y con `look`. El teléfono es `TelefonoFijo`
+(`src/marketing/telefono-fijo.tsx`): congela cualquier escena de las demos en un cuadro (`frame`), con `alto`, `recorte` y `desde`
+para enseñarla grande. Por eso las composiciones de piezas duran 3000 cuadros (las láminas siguen en los cuadros 0…n-1).
+Escenas compartidas de una campaña: `src/videos/marketing/c20261207-rosca/escenas.tsx`.
+
 Generadores para contenido de Instagram (ver `src/videos/marketing/TIPO.md`):
 - `NODE_USE_ENV_PROXY=1 node scripts/imagen.mjs "<prompt>" salida.png --aspect 4:5 [--ref foto.jpg]`: imagen con Gemini (necesita la network secret de `generativelanguage.googleapis.com`).
 - `NODE_USE_ENV_PROXY=1 node scripts/musica.mjs "<prompt>" salida.mp3 --seconds 30`: música instrumental con ElevenLabs Music; `--sfx "<descripción>"` para efectos cortos.

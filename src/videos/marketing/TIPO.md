@@ -112,6 +112,8 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   `src/videos/marketing/index.ts`: una composición con **un frame por lámina**, en la carpeta *Piezas* de Remotion Studio.
   `npm run render -- <Id>` saca un PNG por lámina en `out/marketing/<nombre>/`; `npm run check -- <Id> --sheet` revisa
   fotos, palabras por texto (máx. 8) y hace la hoja de láminas con el recorte 3:4 del perfil marcado en rojo.
+  - Láminas con teléfono (carruseles, historias fijas, posts con la app): `src/scenes/laminas.tsx` (`LaminaGancho`,
+    `LaminaTelefono`, `LaminaPuntos`, `LaminaCta`, `PostFotoTelefono`); base: `20261209-carrusel-panaderias-encargos`.
   - Base: `20261202-post-cafeterias-sin-fila` (post con foto a sangre, escena `src/scenes/post-foto.tsx`: el gancho como
     titular con frase resaltada, bajada, pasos numerados, píldora de CTA y logo). Copia su carpeta y cambia `config.tsx`.
   - Tokens y piezas sueltas de la guía (colores `P`, escala `T`, `Lienzo`, `FotoSangre`, `Velo`, `PildoraCta`) en
@@ -245,6 +247,25 @@ de la sesión → Edit → Network secrets). Sin ella, `imagen.mjs` responde 403
   en `por-revisar`; el usuario aprueba o pide cambios en la vista **Semana**, programa las aprobadas en Meta Business
   Suite y las marca `programada` y luego `publicada`. Historias: `encuesta` (pregunta + sticker de encuesta) o `demo`
   (pantalla del flujo + "Responde DEMO"); los stickers se ponen al programar.
+
+- **2026-12-04 · Campaña c20261207-pedidos-de-rosca-de-reyes (primera campaña completa, 7 piezas en una sesión):**
+  - **Un negocio de ejemplo para toda la serie:** las escenas de la app viven una vez en `c20261207-rosca/escenas.tsx`
+    (panadería ficticia *La Espiga*, chat del asistente, encargo para el 6 de enero, pago) y las 7 piezas las importan. Ahorra
+    tiempo y hace que la semana se lea como serie; cada pieza cambia la foto de Gemini, el gancho y el corte.
+  - **Flujo `encargos` sin mostrar al negocio:** `pickupStorefront` en modo solicitud (sin cobro) + `pickupPay` sin `proposal`
+    (va directo al pago). Cuadros útiles: chat 36–200 (menú y enlace) · storefront 24–120 (roscas al carrito) y 432–500 (día y
+    hora) · enviado ~780 · pago 4–66 y 150–284 (pagado → confirmado). `pickupStorefront` ya acepta `month` (antes decía "nov" fijo).
+  - **Láminas con la app:** `TelefonoFijo` congela una escena de las demos en un cuadro (`Freeze`); se ve grande y recortado
+    (`recorte`, `desde` para enseñar la parte de abajo del chat). Las composiciones de piezas duran 3000 cuadros: con 1 cuadro por
+    lámina, la escena congelada en el cuadro 520 salía vacía (Remotion no pinta cuadros más allá del largo).
+  - **Encuesta = historia fija** (PNG con ~520 px libres para el sticker); **"Responde DEMO" = historia en video** con la plantilla
+    de reel (14 s, su zona segura cubre la de historia). Una pista de música y los efectos sirvieron para ambos videos.
+  - **Gemini con temporada:** pedir "roscas de reyes" en vitrinas, racks y cajas kraft "sin marcas" funcionó a la primera en las
+    13 imágenes (6 de producto a 1:1 para el storefront y 7 tomas); las libretas salen con letra borrosa si se pide "ilegible".
+  - **Para el estudio:** los ganchos de la campaña no se adaptan a la narrativa ("un pastel para el sábado", "un lugar apartado"
+    en una campaña de roscas). Se dejaron tal cual (regla del pedido) y la narrativa entró por la bajada, el caption y la foto;
+    convendría que el estudio proponga ganchos de la temporada. También: el pedido de reel pedía 25 s, pero con el paso de
+    WhatsApp y el bloque del problema el reel queda en ~29 s; el de "post con foto" pedía mockup de teléfono a la vez.
 
 (Agrega aquí, con fecha y nombre de la pieza, lo que aprendas en cada pieza de Instagram:
 qué funcionó, qué pidió cambiar el usuario, prompts de Gemini o de música que salieron bien.)

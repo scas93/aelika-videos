@@ -28,6 +28,8 @@ export type PickupData = {
   /** días: [etiqueta, número, deshabilitado?] */
   days?: [string, string, boolean?][];
   pickDay?: number;
+  /** mes corto bajo cada día (por defecto "nov") */
+  month?: string;
   dayLong?: string;
   /** horarios del día elegido: [hora, lleno?] */
   slots?: [string, boolean?][];
@@ -383,7 +385,7 @@ const Schedule: React.FC<{f: number; d: PickupData}> = ({f, d}) => {
           return (
             <div key={i} style={{width: 62, height: 58, borderRadius: 12, border: `1.5px solid ${on ? colors.dark : colors.line}`, background: on ? colors.dark : off ? '#f1f1f1' : '#fff', color: on ? '#fff' : off ? '#b5b5b5' : colors.dark, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box'}}>
               <div style={{fontSize: 12.5, fontWeight: 600}}>{lab}</div>
-              <div style={{fontSize: 11.5, opacity: 0.8}}>{off ? 'sin cupo' : `${num} nov`}</div>
+              <div style={{fontSize: 11.5, opacity: 0.8}}>{off ? 'sin cupo' : `${num} ${d.month ?? 'nov'}`}</div>
             </div>
           );
         })}
