@@ -38,4 +38,4 @@ Tus clientes hacen sus pedidos para hoy o con anticipación, de la manera más s
 ## Historial
 
 - v1: base Maké; recoge HOY con horarios pasados tachados; voz reusada de Maké salvo frases 1 y 5.
-- 2026-12-04: fotos para el catálogo real de Alekka: recortes cuadrados de hasta 2000 px desde los originales, con el nombre del producto (`fotos-catalogo-alekka/`, ignorada por git; se entregó como zip). Después se agregaron Brownie de coco (FP-19), Pastel de Chocolate con Nuez (FP-80) y Pastel de Conejito Turín Chico (FP-78, 2 conejitos) y Grande (FP-79, 3 conejitos).
+- 2026-12-04: fotos para el catálogo real de Alekka: recortes cuadrados de hasta 2000 px desde los originales, con el nombre del producto (`fotos-catalogo-alekka/`, ignorada por git; se entregó como zip). Después se agregaron Brownie de coco (FP-19), Pastel de Chocolate con Nuez (FP-46, redondo con azúcar glass y nuez; solo hay fotos en el café, se le puso fondo de estudio con Gemini `gemini-3-pro-image-preview` a 2K; FP-80 es un panqué, no este pastel) y Pastel de Conejito Turín Chico (FP-78, 2 conejitos) y Grande (FP-79, 3 conejitos).
