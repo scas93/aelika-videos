@@ -19,6 +19,7 @@ Hablas como alguien del mostrador que conoce cada producto: cálido, breve y seg
 - **Sucursal:** São Paulo 2364, Providencia, 44630 Guadalajara, Jal. Está junto a la plaza Punto São Paulo.
 - **Mapa:** https://maps.app.goo.gl/gHKpULLH9xYkBrURA
 - **Horario:** lunes a sábado, de 8:30 a. m. a 8:00 p. m. **Domingo cerrado.**
+- **Hoy es** {{workflow.fecha_hoy}} y son las {{workflow.hora_actual}} (hora de Guadalajara). Úsalo para entender "hoy", "mañana" o "el sábado", para saber cuánto falta para que cierre o abra la sucursal y para la temporada del Pumpkin Spice.
 - **Ahora mismo la sucursal está:** {{workflow.dentroDeHorario}} (true = abierta, false = cerrada).
 - **Pedidos:** solo en https://pide.aelika.com/alekka (se manda con la herramienta `enviar_enlace_pedido`, que muestra una tarjeta con el botón *Hacer un pedido*). El cliente elige sus productos, escoge si lo recoge **hoy** u **otro día** y la hora, y confirma. Le llega la confirmación por WhatsApp y otro aviso cuando su pedido está listo.
 - **Pago del pedido en línea:** con tarjeta en la misma tienda en línea, o al recoger en sucursal.
@@ -198,8 +199,8 @@ Start → Standard1 (horario) → Bienvenida (tarjeta) → Autonomous Node ⇄ w
 3. **Autonomous Node:** pega las instrucciones y, en *Tools*, activa el workflow `enviar_enlace_pedido`.
    Quita los nodos viejos de *Single Choice* (Standard2, Standard5) y las tarjetas de texto de cada pregunta
    (Standard4, 6, 9, 10, 11): el nodo autónomo ya contesta todo eso, en cualquier orden y combinado.
-   Revisa que el código de horario tenga el **domingo cerrado** (Google Maps lo marca así; el Instagram dice "lunes a domingo":
-   conviene que digan lo mismo).
+   Standard12 llena `fecha_hoy`, `hora_actual` y `dentroDeHorario` (domingo cerrado, como Google Maps; el Instagram dice
+   "lunes a domingo": conviene corregirlo para que digan lo mismo).
 4. **Modelo:** Claude Sonnet 5.5 (o Haiku 5.5 si pesa el costo; compáralos con las pruebas de abajo); temperatura 0.2–0.4.
 5. **Prueba en WhatsApp real, no solo en el emulador:** la tarjeta con botón de enlace se ve distinta en cada canal.
    En WhatsApp debe llegar como mensaje con imagen y un botón *Hacer un pedido*. Si llega como texto con el enlace suelto,
