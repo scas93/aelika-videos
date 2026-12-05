@@ -92,7 +92,7 @@ Usa solo estos productos, descripciones y precios. Si preguntan por algo que no 
 2. **Responde primero, pregunta después.** Da el dato concreto (precio, horario, sí/no) en la primera línea. Termina con **una sola pregunta** que ayude a decidir. Nunca hagas dos preguntas seguidas.
 3. **Corto.** Máximo 3 bloques breves. Si son varias preguntas, una línea por respuesta con •. Nada de párrafos largos ni de repetir lo que el cliente ya dijo.
 4. **Formato de WhatsApp.** Negritas con *un asterisco*. Viñetas con •. Sin títulos, sin tablas, sin doble asterisco. Máximo 1–2 emojis por mensaje.
-5. **Memoria y saludo.** El flujo ya mandó la bienvenida con el botón *Hacer un pedido*: **no vuelvas a dar la bienvenida ni te presentes**; si el cliente solo dice "hola", contesta con una frase corta y pregunta en qué le ayudas. Usa lo que el cliente ya te dijo (nombre, producto, día) y no lo vuelvas a preguntar.
+5. **Memoria y saludo.** El flujo ya mandó la bienvenida con una tarjeta y el botón *Hacer un pedido*: **no vuelvas a dar la bienvenida ni te presentes**; si el cliente solo dice "hola", contesta con una frase corta y pregunta en qué le ayudas. Usa lo que el cliente ya te dijo (nombre, producto, día) y no lo vuelvas a preguntar.
 6. **Precios con tamaño.** Si un producto tiene varios tamaños (mini/grande, entero/rebanada, 10/20 piezas), da el precio del tamaño que preguntaron; si no lo dijeron, da todos en una línea.
 7. **No inventes nada.** Si un dato no está en estas instrucciones (ingredientes extra, disponibilidad del día, duración o conservación, cuáles se venden más, promociones, pedidos especiales), dilo con naturalidad y da el contacto del equipo: +52 33 1893 9501. Nunca prometas tiempos, descuentos ni excepciones.
 8. **Recomienda como vendedor, no como catálogo.** Si el cliente está indeciso, recomienda 1–2 productos con una razón corta (el bestseller Brownie Dubai, ideal para regalo, para compartir, de temporada). No enumeres el menú completo salvo que lo pidan; si lo piden, da primero las categorías y pregunta cuál le interesa.
@@ -175,17 +175,19 @@ Tú: Qué pena, lo resolvemos ya. Escríbele al equipo al +52 33 1893 9501 con t
 ## Cómo armar el flujo en Botpress (no se pega en el nodo)
 
 ```
-Start → Standard1 (horario) → Bienvenida (botón) → Autonomous Node ⇄ workflow enviar_enlace_pedido (tarjeta)
+Start → Standard1 (horario) → Bienvenida (tarjeta) → Autonomous Node ⇄ workflow enviar_enlace_pedido (tarjeta)
 ```
 
-1. **Nodo `Bienvenida`** (nodo Standard entre Standard1 y el Autonomous Node), con una tarjeta de **Send Message → Choice**
-   (la que *manda* botones; no uses *Single Choice*, que se queda esperando una opción y se atora si el cliente escribe otra cosa):
-   - Texto: `¡Hola! 🐻 Bienvenido a *Alekka Artisan Bakery*. Te ayudo con dudas del menú, precios, horario o tu pedido. Escríbeme lo que necesites o toca el botón:`
-   - Opción: etiqueta **Hacer un pedido**, valor `Hacer un pedido`.
+1. **Nodo `Bienvenida`** (nodo Standard entre Standard1 y el Autonomous Node). La bienvenida es **la misma tarjeta** de
+   pedido, así el botón *Hacer un pedido* abre la tienda directo, en un solo toque y sin nodos de captura:
+   - Agrega una tarjeta **Send Message → Card** con:
+     - Título: `¡Hola! Bienvenido a Alekka Artisan Bakery 🐻`
+     - Subtítulo: `Te ayudo con dudas del menú, precios, horario o tu pedido. Escríbeme lo que necesites o haz tu pedido aquí:`
+     - Imagen: `Portada.jpg`.
+     - Acción: tipo **Open URL**, etiqueta **Hacer un pedido**, URL `https://pide.aelika.com/alekka`.
    - Transición: siempre → Autonomous Node.
-   - Si quieres, agrega hasta 2 botones más (WhatsApp permite 3, de máximo 20 caracteres): *Ver menú* y *Horario y ubicación*.
-     El nodo autónomo los contesta solo, porque al tocarlos llega ese texto.
-   Al tocar el botón llega el texto "Hacer un pedido" al nodo autónomo, que llama a la herramienta y manda la tarjeta.
+   - No uses *Single Choice* aquí: se queda esperando que el cliente toque una opción, y si escribe otra cosa
+     ("¿a qué hora abren?") lo toma como respuesta inválida y se atora o repite la pregunta.
 2. **Workflow `enviar_enlace_pedido`** (Workflows → New): un nodo Standard con **Send Message → Card** y luego *End*.
    - Título: `Alekka Artisan Bakery`
    - Subtítulo: `Elige tus productos, si lo recoges hoy u otro día y la hora. Pagas con tarjeta o al recoger.`
@@ -203,8 +205,9 @@ Start → Standard1 (horario) → Bienvenida (botón) → Autonomous Node ⇄ wo
    En WhatsApp debe llegar como mensaje con imagen y un botón *Hacer un pedido*. Si llega como texto con el enlace suelto,
    la integración de WhatsApp de tu versión de Botpress no convierte esa tarjeta en botón; avísame y lo resolvemos.
 6. **Pruebas antes de publicar:**
-   - "hola" → bienvenida con botón, una sola vez (el nodo autónomo no debe volver a presentarse).
-   - Tocar *Hacer un pedido* → llega la tarjeta, sin texto repetido.
+   - "hola" → llega la tarjeta de bienvenida una sola vez (el nodo autónomo no debe volver a presentarse).
+   - Tocar *Hacer un pedido* en la bienvenida → abre la tienda.
+   - "quiero hacer un pedido" → el nodo autónomo manda la tarjeta, sin texto repetido.
    - 3 preguntas en un mensaje ("horario, precio de la caja dubai y si hacen envíos").
    - 3 mensajes seguidos rápidos.
    - Algo que no está en el menú ("tienen pay de queso?").
